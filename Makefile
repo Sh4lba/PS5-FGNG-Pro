@@ -1086,3 +1086,45 @@ $(BUILD)/host/carga_test.ok: tests/host/carga_test.c tests/host/carga_gpu.h test
 	@for i in 0 1 2; do PARTE=$$i $(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/carga/pieza.img & p="$$p $$!"; done; \
 	    for i in $$p; do wait $$i || mal=1; done; test -z "$$mal"
 	@touch $@
+
+# --- la integracion (integra/): el nucleo de FGNG con las mejoras medidas en el prototipo de 28 a 56 (tools/nucleo_integrado.py dice cuales
+# y las pone en una copia), y el cargador que lo mete en el juego. core/ no cambia: las pruebas anteriores salen iguales, byte a byte
+INT := $(BUILD)/integra
+INT_F := $(INT)/fuente
+INT_NGS := $(VRR)/shaders/snap_medio.ngs $(VRR)/shaders/resolve_atajo.ngs $(INT)/resolve_atajo10.ngs
+INT_CORE := $(patsubst %,$(INT_F)/%,$(CORE_C))
+INT_BLOBS = $(call fsr3_blob_defs,release) \
+    $(foreach p,clear prep keys write down up holes guard_ref guard_mask guard_grow guard_rec guard_apply ui_mask ui_check ui_hud0 ui_hud1 \
+        ui_motion0 ui_motion1,-DNG_MOTION_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/motion/$(p).ngs"') \
+    -DNG_MOTION_SNAP='"$(VRR)/shaders/snap_medio.ngs"' -DNG_MOTION_RESOLVE='"$(VRR)/shaders/resolve_atajo.ngs"' \
+    -DNG_MOTION_RESOLVE_HDR='"$(INT)/resolve_atajo10.ngs"' \
+    $(foreach p,view fill copy blend overlay overlay_hdr,-DNG_PROBE_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/probe/$(p).ngs"') \
+    $(foreach p,sharpen sharpen_hdr,-DNG_POST_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/post/$(p).ngs"') \
+    $(foreach p,text text_hdr,-DNG_TEXT_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/text/$(p).ngs"') \
+    -DNG_TEXT_FONT='"$(BUILD)/text_font.bin"' -DNG_TEXT_PICTURE='"$(BUILD)/text_sunset.bin"' -DNG_TEXT_CARD='"$(CARD_GLYPHS)"'
+
+$(INT_F)/.ok: tools/nucleo_integrado.py $(CORE_C) $(wildcard core/* common/* gpu/* switches/* shaders/motion/* shaders/integra/*) \
+              shaders/prototipo/atajo.glsl
+	$(PY) tools/nucleo_integrado.py $(@D)
+	@touch $@
+$(INT)/resolve_atajo10.ngs: $(INT_F)/.ok tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	node tools/mac/un_shader.js $(INT_F)/shaders/resolve_atajo.comp $(BUILD)/release/gen $@ -DATAJO=16.0 -DNG_HDR=1
+$(INT)/core/core.img: $(INT_F)/.ok $(INT_NGS) $(BUILD)/release/core/core.img
+	@mkdir -p $(@D)
+	for f in $(INT_CORE); do $(BLOB_CC) $(BLOB_FLAGS) -DNG_TIEMPOS_GPU -fPIE -fvisibility=hidden -c $$f -o $(@D)/$$(basename $$f .c).o || exit 1; done
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIE $(INT_BLOBS) -c $(INT_F)/core/blobs.S -o $(@D)/blobs.o
+	ld.lld -pie --no-dynamic-linker -z norelro -z notext --apply-dynamic-relocs -e ng_core_entry -T core/core.ld \
+	    -o $(@D)/core.elf $(patsubst %.c,$(@D)/%.o,$(notdir $(CORE_C))) $(@D)/blobs.o
+	llvm-objcopy -O binary $(@D)/core.elf $(@D)/core.whole
+	$(PY) tools/check_blob.py cut $(@D)/core.whole $@
+	$(PY) tools/check_blob.py core $(@D)/core.elf $@
+
+# el mismo nucleo para este ordenador, y con el las piezas que se le enganchan al juego: el cambio de imagen y el escalador
+INT_NAT := $(INT)/nativo
+$(INT_NAT)/.ok: $(INT)/core/core.img tools/nucleo_nativo.py
+	@mkdir -p $(@D)
+	d=$$(pwd) && cd $(INT_F) && $(PY) $$d/tools/nucleo_nativo.py $$d/$(@D)
+	for f in $(patsubst core/%,$(INT_NAT)/%,$(filter core/%,$(CORE_C))) $(INT_NAT)/stub.c $(INT_F)/gpu/ng_gpu_words.c $(INT_F)/common/ng_switch.c; do \
+	    $(HOSTCC) -std=gnu11 -O2 -g -fvisibility=hidden $(WARN) -DNG_TIEMPOS_GPU -I$(INT_F)/core -c $$f -o $(@D)/$$(basename $$f .c).o || exit 1; done
+	$(HOSTCC) -c $(INT_NAT)/blobs.S -o $(INT_NAT)/blobs.o $(INT_BLOBS)
+	@touch $@
