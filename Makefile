@@ -86,7 +86,7 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
       $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
       $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok $(BUILD)/host/lectura_hilos_test.ok \
-      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/seguimiento_test.ok $(BUILD)/host/presupuesto_test.ok $(BUILD)/host/ritmo_vrr_test.ok $(METAL_TEST)
+      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/seguimiento_test.ok $(BUILD)/host/presupuesto_test.ok $(BUILD)/host/ritmo_vrr_test.ok $(BUILD)/host/prototipo_vrr_test.ok $(METAL_TEST)
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -890,7 +890,16 @@ $(VRR)/host/.ok: $(VRR_C) $(VRR_H) $(wildcard prototipo/mac/consola_falsa.*) $(V
 VRR_LINK = $(VRR)/host/consola_falsa.o $(VRR_FAKE) $(VRR)/host/paso_resolve_atajo.o $(VRR)/host/paso_snap_medio.o \
            $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
 
-VRR_PARTES := imagen programa tropiezos rechazos faltas
+# cargas y costes de FGNG, en tres procesos; escribe el CSV que se le pide: make barrer-vrr CSV=...
+$(VRR)/barrer_vrr: prototipo/mac/barrer_vrr.cpp $(VRR)/host/.ok
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 $(WARN) -DPROTOTIPO_VRR -Itests/host -o $@ $< $(VRR_LINK)
+barrer-vrr: $(VRR)/barrer_vrr
+	@test -n "$(CSV)" || { echo "falta CSV=archivo"; exit 1; }
+	@for p in 0 1 2; do $< $(BUILD)/release/shaders $$p 3 > $(VRR)/barrido$$p.csv & eval "id_$$p=$$!"; done; for p in 0 1 2; do eval "wait \$$id_$$p" || exit 1; done
+	@{ echo "origen,carga,ms_de_mas,ritmo,fgng_ms,siesta_ms,reales,interpolados,mostrados,paso_ms,desviacion_ms,p99_ms,maximo_ms,se_aparta_ms,se_aparta95_ms,repetidas,imagenes,desorden,reales_sin_ensenar,espera_ms,espera95_ms,gpu_ms,fallos"; \
+	   cat $(VRR)/barrido[012].csv | LC_ALL=C sort -t, -k2,2 -k6,6n -k3,3n -k4,4 -k5,5n; } > $(CSV)
+
+VRR_PARTES := imagen medida programa tropiezos rechazos faltas
 $(BUILD)/host/prototipo_vrr_test.ok: tests/host/prototipo_vrr_test.cpp $(VRR)/host/.ok
 	@mkdir -p $(foreach p,$(VRR_PARTES),$(VRR)/salida/$(p))
 	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -DPROTOTIPO_VRR -Itests/host -o $(BUILD)/host/prototipo_vrr_test tests/host/prototipo_vrr_test.cpp $(VRR_LINK)

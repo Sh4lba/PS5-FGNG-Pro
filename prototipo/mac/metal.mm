@@ -5,6 +5,11 @@
  *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
  *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
  *     mapa      cuantos pixeles van por el atajo            foto      el generado, el real y la diferencia, en la carpeta <n>
+ *   metal <carpeta .metal> <variante> recorrido|parpadeo|pelicula|fotograma <w> <h> <rw> <rh> <fps> seguido|deprisa|giros <primero> <paso> <cuantos>
+ *     recorrido la imagen a lo largo de un tramo del prototipo de 28 a 56 (prototipo/vrr), con su misma camara
+ *     parpadeo  cuanto cambia el error de un fotograma generado al siguiente (paso 1)
+ *     fotograma como foto, del fotograma <primero>; <cuantos> es la carpeta
+ *     pelicula  esos fotogramas en rgba8 por la salida: el real, el generado, el real, ...
  *
  * Los shaders son los de FGNG traducidos por tools/mac/glsl2msl.py; la lista de pasadas, la de prototipo/plan.c. Esta GPU no es la de la
  * consola: lo que vale de aqui es que parte del total se lleva cada pasada y cuanto baja al cambiarla, no los milisegundos. */
@@ -16,12 +21,15 @@
 #include "medir.cpp"
 #undef main
 #include "variantes.hpp"
+#include "../vrr/parejas.h"
 #include "../../core/motion_flags.h"
 
 namespace {
 
 const char *const kNombres[PLAN_SHADERS] = { "color", "vectores", "snap", "prep", "clear", "keys", "write", "down", "up", "holes", "resolve" };
 constexpr NSUInteger kMuestras = 2 * (PLAN_MAX + 4);
+
+const movimiento *recorrido = nullptr; /* la camara del prototipo de la consola; si no, la de medir.cpp */
 
 [[noreturn]] void muere(const std::string &que) { std::fprintf(stderr, "metal: %s\n", que.c_str()); std::exit(2); }
 
@@ -129,7 +137,8 @@ private:
     }
     std::vector<uint8_t> escena(double cuando)
     {
-        const escena_bloque b = scene_at(cuando, size_);
+        const int32_t tam[5] = { size_.w, size_.h, size_.rw, size_.rh, size_.rw };
+        const escena_bloque b = recorrido ? movimiento_en(recorrido, cuando / game_fps, (cuando - 1.0) / game_fps, tam, 28, 56) : scene_at(cuando, size_);
         std::vector<uint8_t> v(sizeof b);
         std::memcpy(v.data(), &b, sizeof b);
         return v;
@@ -344,11 +353,102 @@ double por_el_atajo(const std::string &carpeta, const Variante &v, Size size, in
     return 100.0 * si / (32.0 * grupos);
 }
 
+const movimiento *busca_recorrido(const std::string &n)
+{
+    return n == "seguido" ? &SEGUIDO : n == "deprisa" ? &DEPRISA : n == "giros" ? &GIROS : nullptr;
+}
+
+/* a lo largo de un tramo: la imagen entera, la sombra del coche y la parte que esta mal; y lo que gira la camara alli */
+int recorre(const std::string &carpeta, const Variante &v, Size size, const std::string &cual, int primero, int paso, int cuantos)
+{
+    Tarjeta g(carpeta, size, v);
+    for (int i = 0; i < cuantos; i++) {
+        const int n = primero + i * paso;
+        g.prepara(n), g.genera(n);
+        const Picture x = g.lee("dst"), real = g.lee("real"), antes = g.lee("older");
+        const double giro = (movimiento_angulo(recorrido, n / game_fps) - movimiento_angulo(recorrido, (n - 1) / game_fps)) * game_fps / GRADOS;
+        std::printf("%s,%s,%g,%d,%.1f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n", v.nombre, cual.c_str(), game_fps, n, giro, psnr(x, real), psnr(antes, real),
+                    sombra(x, real, size), sombra(antes, real, size), wrong_part(x, real, size), wrong_part(antes, real, size));
+        std::fflush(stdout);
+    }
+    return 0;
+}
+
+/* cuanto cambia el error de un fotograma generado al siguiente: un fallo que esta quieto molesta menos que uno que parpadea. En niveles de 0 a 255 */
+int parpadeo(const std::string &carpeta, const Variante &v, Size size, const std::string &cual, int primero, int cuantos)
+{
+    Tarjeta g(carpeta, size, v);
+    std::vector<int16_t> antes, ahora;
+    for (int n = primero; n < primero + cuantos; n++) {
+        g.prepara(n), g.genera(n);
+        const Picture x = g.lee("dst"), real = g.lee("real");
+        ahora.resize(x.size());
+        double cuadrados = 0.0;
+        long mucho = 0;
+        for (size_t i = 0; i < x.size(); i++) {
+            ahora[i] = i % 4 == 3 ? int16_t{ 0 } : static_cast<int16_t>(x[i] - real[i]);
+            const int cambio = antes.empty() ? 0 : ahora[i] - antes[i];
+            cuadrados += cambio * cambio, mucho += i % 4 == 0 && std::abs(cambio) > 48;
+        }
+        if (!antes.empty())
+            std::printf("%s,%s,%g,%d,%.3f,%.3f\n", v.nombre, cual.c_str(), game_fps, n, std::sqrt(cuadrados / (static_cast<double>(x.size()) * 0.75)),
+                        400.0 * static_cast<double>(mucho) / static_cast<double>(x.size()));
+        antes.swap(ahora);
+    }
+    return 0;
+}
+
+int foto(const std::string &carpeta, const Variante &v, Size size, int par, const std::string &donde)
+{
+    Tarjeta g(carpeta, size, v);
+    g.prepara(par), g.genera(par);
+    const Picture x = g.lee("dst"), real = g.lee("real");
+    return write_ppm(donde + "/generado.ppm", x, size) && write_ppm(donde + "/real.ppm", real, size) &&
+                   write_ppm(donde + "/error-x4.ppm", difference(x, real), size) ? 0 : 1;
+}
+
+int pelicula(const std::string &carpeta, const Variante &v, Size size, int primero, int cuantos)
+{
+    Tarjeta g(carpeta, size, v);
+    for (int n = primero; n < primero + cuantos; n++) {
+        g.prepara(n), g.genera(n);
+        for (const char *cual : { "older", "dst" }) {
+            const Picture p = g.lee(cual);
+            if (std::fwrite(p.data(), 1, p.size(), stdout) != p.size())
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/* las parejas que mide la consola son las del Mac: la misma camara, en los dos fotogramas y en el de en medio */
+int misma_camara()
+{
+    int mal = 0;
+    const Size size{ 3840, 2160, 2560, 1440 };
+    const int32_t tam[5] = { size.w, size.h, size.rw, size.rh, size.rw };
+    for (const pareja &p : PAREJAS) {
+        const int n = static_cast<int>(p.centro + 0.5);
+        const movimiento m = pareja_movimiento(&p);
+        game_fps = p.fps;
+        movement.speed = p.velocidad, movement.turn = p.giro * GRADOS, movement.centre = p.centro;
+        for (const double cuando : { -0.5, 0.0, 0.5 }) {
+            const escena_bloque a = scene_at(n - 0.5 + cuando, size), b = movimiento_en(&m, cuando / p.fps, (cuando - 1.0) / p.fps, tam, 30, 60);
+            const float *const x = &a.cam_now[0], *const y = &b.cam_now[0];
+            for (int i = 0; i < 4; i++)
+                mal += std::abs(x[i] - y[i]) > 1e-3f || std::abs(a.cam_before[i] - b.cam_before[i]) > 1e-3f || std::abs(a.turn[i] - b.turn[i]) > 1e-5f;
+        }
+    }
+    std::printf("camara de la consola: %s\n", mal ? "MAL" : "bien");
+    game_fps = 30.0;
+    return mal;
+}
+
 /* la prueba: la GPU hace la imagen de la CPU, y la version barata no sale peor que FGNG ni toca mas la interfaz */
 int prueba(const std::string &carpeta)
 {
     const Size size{ 1920, 1080, 1280, 720 };
-    int mal = paridad(carpeta, *busca_variante("fgng"));
+    int mal = paridad(carpeta, *busca_variante("fgng")) + misma_camara();
     for (const Prueba &q : { Prueba{ 30, 0, 100, 0 }, Prueba{ 15, 0, 200, 0 }, Prueba{ 30, 0, 100, 90 } }) {
         double db[2], suelo[2];
         int hud[2], copia = 0;
@@ -367,15 +467,6 @@ int prueba(const std::string &carpeta)
     return mal != 0;
 }
 
-int foto(const std::string &carpeta, const Variante &v, Size size, int par, const std::string &donde)
-{
-    Tarjeta g(carpeta, size, v);
-    g.prepara(par), g.genera(par);
-    const Picture x = g.lee("dst"), real = g.lee("real");
-    return write_ppm(donde + "/generado.ppm", x, size) && write_ppm(donde + "/real.ppm", real, size) &&
-                   write_ppm(donde + "/error-x4.ppm", difference(x, real), size) ? 0 : 1;
-}
-
 } // namespace
 
 int main(int argc, char **argv)
@@ -389,13 +480,26 @@ int main(int argc, char **argv)
             return paridad(carpeta, *v);
         if (modo == "prueba")
             return prueba(carpeta);
-        if (argc < 14)
+        if (argc < 13)
             muere("faltan datos");
         const Size size{ number(argv[4]), number(argv[5]), number(argv[6]), number(argv[7]) };
         game_fps = std::strtod(argv[8], nullptr);
+        if (modo == "recorrido" || modo == "pelicula" || modo == "parpadeo" || modo == "fotograma") {
+            recorrido = busca_recorrido(argv[9]);
+            if (!recorrido || argc != 13)
+                muere("uso: al principio de metal.mm");
+            if (modo == "fotograma")
+                return foto(carpeta, *v, size, number(argv[10]), argv[12]);
+            if (modo == "parpadeo")
+                return parpadeo(carpeta, *v, size, argv[9], number(argv[10]), number(argv[12]));
+            return modo == "pelicula" ? pelicula(carpeta, *v, size, number(argv[10]), number(argv[12]))
+                                      : recorre(carpeta, *v, size, argv[9], number(argv[10]), number(argv[11]), number(argv[12]));
+        }
         std::vector<Prueba> pruebas;
         for (int i = 10; i + 3 < argc; i += 4)
             pruebas.push_back({ number(argv[i]), number(argv[i + 1]), std::strtod(argv[i + 2], nullptr), std::strtod(argv[i + 3], nullptr) });
+        if (pruebas.empty())
+            muere("faltan datos");
         mueve(pruebas[0], pruebas[0].par);
         if (modo == "coste")
             return coste(carpeta, *v, size, number(argv[9]), pruebas);
