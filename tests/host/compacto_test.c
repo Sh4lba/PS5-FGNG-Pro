@@ -184,12 +184,12 @@ static uint64_t pide(uint64_t mib)
 static void prueba_reserva(void)
 {
     struct cp_bloque *b = nuevo();
-    EXPECT(pide(6236) == 0 && reservas == 1 && pedido_reserva[0] == 5788 * MIB && b->reservas == 1 && b->recortadas == 1);
+    EXPECT(pide(6236) == 0 && reservas == 1 && pedido_reserva[0] == 6236 * MIB - CP_RECORTE && b->reservas == 1 && b->recortadas == 1);
     EXPECT(pide(68) == 0 && pedido_reserva[1] == 68 * MIB && b->reservas == 1); /* las demas, tal cual */
     EXPECT(pide(5999) == 0 && pide(6401) == 0 && b->reservas == 1);
     b = nuevo(); /* la recortada se niega (aqui, todo se niega): se pide la entera, y el juego recibe la respuesta */
     s.niega_reserva_mayor = 0;
-    EXPECT(pide(6236) == 0x80020023u && reservas == 2 && pedido_reserva[0] == 5788 * MIB && pedido_reserva[1] == 6236 * MIB);
+    EXPECT(pide(6236) == 0x80020023u && reservas == 2 && pedido_reserva[0] == 6236 * MIB - CP_RECORTE && pedido_reserva[1] == 6236 * MIB);
     EXPECT(b->recortadas == 0 && b->recorte_rc == (int32_t)0x80020023);
 }
 

@@ -82,7 +82,7 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
       $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
       $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok $(BUILD)/host/lectura_hilos_test.ok \
-      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok
+      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/presupuesto_test.ok
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -849,3 +849,39 @@ check-release: loader
 
 clean:
 	rm -rf $(BUILD)
+
+# --- la medicion desde fuera (cronologia/): cuando esta abierta la lista de ordenes del juego. Solo lee: sin piezas, sin
+# escrituras y sin parar el juego. No genera nada. El programa de la consola no puede llevar ninguna funcion que escriba en
+# otro proceso o cambie sus permisos (tools/check_solo_lee.py)
+CRONOLOGIA_C := cronologia/cronologia.c cronologia/busca.c
+CRONOLOGIA_H := $(wildcard cronologia/*.h) lectura/bloque.h sonda/posiciones.h
+
+cronologia: $(BUILD)/cronologia/medicion.elf
+
+$(BUILD)/cronologia/medicion.elf: cronologia/ps5.c $(CRONOLOGIA_C) $(CRONOLOGIA_H) sonda/comun_ps5.h tools/check_solo_lee.py \
+                                  $(BUILD)/host/cronologia_test.ok $(BUILD)/host/presupuesto_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	@mkdir -p $(@D)
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o $@ cronologia/ps5.c $(CRONOLOGIA_C)
+	$(PY) tools/check_solo_lee.py $@ cronologia
+
+$(BUILD)/host/cronologia_test.ok: tests/host/cronologia_test.c $(CRONOLOGIA_C) $(CRONOLOGIA_H)
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(WARN) -I. \
+	    -o $(@:.ok=) tests/host/cronologia_test.c $(CRONOLOGIA_C)
+	$(@:.ok=)
+	@touch $@
+
+# --- el presupuesto de memoria (presupuesto/): la pieza unica y las peticiones de memoria de FGNG, sacadas de su codigo sin
+# cambiarlas, contra la memoria directa de la consola simulada
+PRESUPUESTO_T := nucleo movimiento interfaz fsr3 efectos
+$(BUILD)/host/presupuesto_test.ok: tests/host/presupuesto_test.c $(wildcard presupuesto/*.[ch]) compacto/lanza.c compacto/bloque.h \
+                                   core/entry.c core/motion.c core/ui.c core/fsr3.c core/show.c core/core.h tools/trozos_memoria.py
+	@mkdir -p $(@D) $(BUILD)/presupuesto
+	$(PY) tools/trozos_memoria.py $(BUILD)/presupuesto
+	for t in $(PRESUPUESTO_T); do $(HOSTCC) -std=gnu11 -O1 -g $(WARN) -Wno-unused-variable -Wno-unused-but-set-variable -I. \
+	    -c -o $(BUILD)/presupuesto/$$t.o $(BUILD)/presupuesto/$$t.c || exit 1; done
+	$(HOSTCC) -std=gnu11 -O1 -g $(WARN) -DCP_EN_EL_MAC -I. -o $(@:.ok=) tests/host/presupuesto_test.c presupuesto/directa.c \
+	    compacto/lanza.c gpu/ng_gpu_words.c $(PRESUPUESTO_T:%=$(BUILD)/presupuesto/%.o)
+	$(@:.ok=)
+	@touch $@

@@ -25,10 +25,12 @@
 #define CP_ENTRADA_RESERVA  8u /* por donde entrega su reserva de video (sceAmprAmmGiveDirectMemory) */
 
 /* Lo que se pide de menos en la reserva de video de 6.236 MiB. FGNG necesita, con el juego a 2560 x 1440: sus seis bloques
- * (191,25 MiB), el nucleo (0,625), su memoria de GPU (2), la de trabajo del movimiento (180, core/motion.c, work_take) y
- * 64 que ese mismo codigo exige que queden libres: 437,9. Los 256 de la prueba de arranque no bastan: sin la memoria de
- * trabajo FGNG no calcula el movimiento. En las versiones que admite, FGNG libera 1.024 (games/gta6/game.c) */
-#define CP_RECORTE (448ull << 20)
+ * (191,25 MiB), el nucleo (0,625), su memoria de GPU (2), la de trabajo del movimiento (180, core/motion.c, work_take), las
+ * mascaras de la interfaz (8, core/ui.c, ui_take) y 64 que ese mismo codigo exige que queden libres, todo seguido: 446 en la
+ * simulacion (tests/host/presupuesto_test.c). Con los 448 que se propusieron antes cabe si FGNG empieza ya a 2560 x 1440; si
+ * empieza a menos, las mascaras le cierran el paso al subir. 592 es el menor probado en el que eso no pasa, y le deja al juego
+ * 5.644 MiB, 754 mas que el maximo medido en la consola. En las versiones que admite, FGNG libera 1.024 (games/gta6/game.c) */
+#define CP_RECORTE (592ull << 20)
 
 #define CP_COMPARTIDO 0x1000u /* lo que ocupan los datos compartidos de FGNG (loader/games.c, shared_bytes) */
 
