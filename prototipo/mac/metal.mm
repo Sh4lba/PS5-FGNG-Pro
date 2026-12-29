@@ -12,10 +12,14 @@
  *     fotograma como foto, del fotograma <primero>; <cuantos> es la carpeta
  *     pelicula  esos fotogramas en rgba8 por la salida: el real, el generado, el real, ...
  *
+ * Las variantes de 10 bits (variantes.hpp, diez) usan imagenes como las del juego: el alfa, siempre 3, y la interfaz sin marcar. PQ=n: ademas con la
+ * curva de HDR, el blanco a n nits. Las medidas de calidad se hacen igual, con la imagen devuelta a 8 bits.
+ *
  * Los shaders son los de FGNG traducidos por tools/mac/glsl2msl.py; la lista de pasadas, la de prototipo/plan.c. Esta GPU no es la de la
  * consola: lo que vale de aqui es que parte del total se lleva cada pasada y cuanto baja al cambiarla, no los milisegundos. */
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#include <array>
 #include <map>
 #define Size MedirSize /* macOS ya tiene un Size */
 #define main medir_main
@@ -29,6 +33,43 @@ namespace {
 
 const char *const kNombres[PLAN_SHADERS] = { "color", "vectores", "snap", "prep", "clear", "keys", "write", "down", "up", "holes", "resolve" };
 constexpr NSUInteger kMuestras = 2 * (PLAN_MAX + 4);
+constexpr uint32_t kUiHdr = 256u, kGruposHud = 128u; /* shaders/common/ng_hud.glsl: UI_HDR, HUD_GROUPS */
+
+int del_entorno(const char *n) { const char *const v = std::getenv(n); return v && std::string(v) != "0" ? number(v) : 0; }
+
+/* un color de la escena (0..1, sRGB) como codigo de 10 bits: tal cual, o con la curva PQ y el blanco a `nits` */
+class Curva {
+public:
+    explicit Curva(int nits) : nits_(nits)
+    {
+        for (size_t i = 0; i < ida_.size(); i++)
+            ida_[i] = static_cast<uint16_t>(std::lround(1023.0 * pone(static_cast<double>(i) / static_cast<double>(ida_.size() - 1))));
+        for (size_t i = 0; i < vuelta_.size(); i++)
+            vuelta_[i] = static_cast<uint8_t>(std::lround(255.0 * std::clamp(quita(static_cast<double>(i) / 1023.0), 0.0, 1.0)));
+    }
+    int codigo(double v) const { return ida_[static_cast<size_t>(std::clamp(v, 0.0, 1.0) * static_cast<double>(ida_.size() - 1) + 0.5)]; }
+    uint8_t ocho(uint32_t c) const { return vuelta_[c & 1023u]; }
+
+private:
+    static constexpr double kM1 = 2610.0 / 16384.0, kM2 = 2523.0 / 32.0, kC1 = 3424.0 / 4096.0, kC2 = 2413.0 / 128.0, kC3 = 2392.0 / 128.0;
+    double pone(double v) const
+    {
+        if (nits_ <= 0)
+            return v;
+        const double luz = (v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4)) * nits_ / 10000.0, m = std::pow(luz, kM1);
+        return std::pow((kC1 + kC2 * m) / (1.0 + kC3 * m), kM2);
+    }
+    double quita(double c) const
+    {
+        if (nits_ <= 0)
+            return c;
+        const double n = std::pow(c, 1.0 / kM2), luz = std::pow(std::max(n - kC1, 0.0) / (kC2 - kC3 * n), 1.0 / kM1) * 10000.0 / nits_;
+        return luz <= 0.0031308 ? 12.92 * luz : 1.055 * std::pow(luz, 1.0 / 2.4) - 0.055;
+    }
+    int nits_;
+    std::array<uint16_t, 4096> ida_{};
+    std::array<uint8_t, 1024> vuelta_{};
+};
 
 const movimiento *recorrido = nullptr; /* la camara del prototipo de la consola; si no, la de medir.cpp */
 
@@ -38,7 +79,8 @@ struct Programa { id<MTLComputePipelineState> p; std::vector<std::string> bufere
 
 class Tarjeta {
 public:
-    Tarjeta(const std::string &carpeta, Size size, const Variante &v) : v_(v), size_(size), campo_(v.campo(size)), carpeta_(carpeta)
+    Tarjeta(const std::string &carpeta, Size size, const Variante &v) : v_(v), size_(size), campo_(v.campo(size)), carpeta_(carpeta),
+        curva_(del_entorno("PQ"))
     {
         d_ = MTLCreateSystemDefaultDevice(), cola_ = [d_ newCommandQueue];
         if (plan_layout(&s_, size.w, size.h, campo_.rw, campo_.rh) != 0)
@@ -47,7 +89,9 @@ public:
         bufer("NgSnap", s_.snap), bufer("NgDil", s_.dilated), bufer("NgKeys", s_.keys), bufer("NgField", s_.field);
         bufer("NgUiBuf", s_.ui_buffer), bufer("NgUiState", s_.ui_state), bufer("EscMotion", dibujo), bufer("EscDepth", dibujo);
         for (const char *n : { "older", "newer", "real", "dst" })
-            imagenes_[n] = imagen(MTLPixelFormatRGBA8Unorm, size.w, size.h);
+            imagenes_[n] = imagen(v.diez ? MTLPixelFormatRGB10A2Unorm : MTLPixelFormatRGBA8Unorm, size.w, size.h);
+        if (v.diez)
+            imagenes_["escena"] = imagen(MTLPixelFormatRGBA32Float, size.w, size.h);
         imagenes_["motion"] = imagen(MTLPixelFormatRG16Float, size.rw, size.rh);
         imagenes_["depth"] = imagen(MTLPixelFormatR32Float, size.rw, size.rh);
         MTLCounterSampleBufferDescriptor *c = [MTLCounterSampleBufferDescriptor new];
@@ -61,7 +105,9 @@ public:
     void prepara(int nuevo) /* los dos fotogramas del juego, el de en medio y sus vectores */
     {
         dibuja(nuevo - 1, "older"), dibuja(nuevo, "newer"), dibuja(nuevo - 0.5, "real");
-        ensucia("older", 1u), ensucia("newer", 2u);
+        if (!v_.diez)
+            ensucia("older", 1u), ensucia("newer", 2u);
+        cuadro_++;
         for (int f : { nuevo - 1, nuevo }) {
             const id<MTLCommandBuffer> b = [cola_ commandBuffer];
             pasada(b, "vectores", size_.rw, size_.rh, nullptr, escena(f), "dst", -1);
@@ -82,16 +128,25 @@ public:
         const int n = plan_frame(lista, &s_, static_cast<uint32_t>((nuevo - 1) % PLAN_SLOTS), static_cast<uint32_t>(nuevo % PLAN_SLOTS), kMiddle, 1);
         for (plan_pass &p : lista)
             p.block.flags = (p.block.flags & ~motion_rule_flags(0, 63, 0)) | motion_rule_flags(0, v_.hold, 0);
+        struct Hecha { std::string nombre; int w, h; const plan_motion *bloque; };
+        std::vector<Hecha> pasadas;
+        for (int i = 0; i < n; i++) {
+            if (v_.diez && lista[i].shader == PLAN_RESOLVE) /* core/ui.c, ui_passes: antes del resolve, una vez por fotograma del juego */
+                pasadas.push_back({ "hud0", 1, 1, &lista[i].block }), pasadas.push_back({ "hud1", static_cast<int>(kGruposHud) * 8, 8, &lista[i].block });
+            pasadas.push_back({ kNombres[lista[i].shader], lista[i].width, lista[i].height, &lista[i].block });
+        }
+        instantanea_ = lista[n - 1].block.cur;
         const id<MTLCommandBuffer> b = [cola_ commandBuffer];
-        for (int i = 0; i < n; i++)
-            pasada(b, kNombres[lista[i].shader], lista[i].width, lista[i].height, &lista[i].block, {}, "dst", i);
+        int m = 0;
+        for (const Hecha &p : pasadas)
+            pasada(b, p.nombre, p.w, p.h, p.bloque, {}, "dst", m++);
         corre(b);
         std::map<std::string, double> ms;
-        NSData *const datos = [horas_ resolveCounterRange:NSMakeRange(0, static_cast<NSUInteger>(2 * n))];
+        NSData *const datos = [horas_ resolveCounterRange:NSMakeRange(0, static_cast<NSUInteger>(2 * m))];
         const auto *const t = static_cast<const MTLCounterResultTimestamp *>(datos.bytes);
-        for (int i = 0; i < n; i++)
-            ms[kNombres[lista[i].shader]] += static_cast<double>(t[2 * i + 1].timestamp - t[2 * i].timestamp) / 1e6;
-        ms["todo"] = static_cast<double>(t[2 * n - 1].timestamp - t[0].timestamp) / 1e6;
+        for (int i = 0; i < m; i++)
+            ms[pasadas[static_cast<size_t>(i)].nombre] += static_cast<double>(t[2 * i + 1].timestamp - t[2 * i].timestamp) / 1e6;
+        ms["todo"] = static_cast<double>(t[2 * m - 1].timestamp - t[0].timestamp) / 1e6;
         return ms;
     }
 
@@ -100,6 +155,13 @@ public:
         Picture p(static_cast<size_t>(size_.w) * static_cast<size_t>(size_.h) * 4);
         [imagenes_[nombre] getBytes:p.data() bytesPerRow:static_cast<NSUInteger>(size_.w) * 4
                          fromRegion:MTLRegionMake2D(0, 0, static_cast<NSUInteger>(size_.w), static_cast<NSUInteger>(size_.h)) mipmapLevel:0];
+        for (size_t i = 0; v_.diez && i < p.size(); i += 4) { /* de vuelta a 8 bits; la marca del real, aparte: en la imagen no esta */
+            uint32_t c;
+            std::memcpy(&c, &p[i], 4);
+            for (size_t k = 0; k < 3; k++)
+                p[i + k] = curva_.ocho(c >> (10 * k));
+            p[i + 3] = nombre == "real" ? marca_[i / 4] : 0;
+        }
         return p;
     }
 
@@ -147,8 +209,43 @@ private:
     void dibuja(double cuando, const std::string &donde)
     {
         const id<MTLCommandBuffer> b = [cola_ commandBuffer];
-        pasada(b, "color", size_.w, size_.h, nullptr, escena(cuando), donde, -1);
+        pasada(b, "color", size_.w, size_.h, nullptr, escena(cuando), v_.diez ? "escena" : donde, -1);
         corre(b);
+        if (v_.diez)
+            a_diez(donde);
+    }
+    /* la escena recien dibujada, a la imagen `donde` de 10 bits; con el alfa siempre puesto y, si se pide, RUIDO en los dos del juego */
+    void a_diez(const std::string &donde)
+    {
+        const size_t n = static_cast<size_t>(size_.w) * static_cast<size_t>(size_.h);
+        const MTLRegion todo = MTLRegionMake2D(0, 0, static_cast<NSUInteger>(size_.w), static_cast<NSUInteger>(size_.h));
+        std::vector<float> de(n * 4);
+        std::vector<uint32_t> a(n);
+        [imagenes_["escena"] getBytes:de.data() bytesPerRow:static_cast<NSUInteger>(size_.w) * 16 fromRegion:todo mipmapLevel:0];
+        const int ruido = donde == "real" ? 0 : del_entorno("RUIDO") * 4;
+        uint32_t x = (donde == "older" ? 1u : 2u) * 2654435761u;
+        marca_.resize(n);
+        for (size_t i = 0; i < n; i++) {
+            a[i] = 3u << 30;
+            for (size_t k = 0; k < 3; k++) {
+                x ^= x << 13, x ^= x >> 17, x ^= x << 5;
+                const int sucio = ruido ? static_cast<int>(x % static_cast<uint32_t>(2 * ruido + 1)) - ruido : 0;
+                a[i] |= static_cast<uint32_t>(std::clamp(curva_.codigo(static_cast<double>(de[i * 4 + k])) + sucio, 0, 1023)) << (10 * k);
+            }
+            if (donde == "real")
+                marca_[i] = de[i * 4 + 3] > 0.5f ? 255 : 0;
+        }
+        [imagenes_[donde] replaceRegion:todo mipmapLevel:0 withBytes:a.data() bytesPerRow:static_cast<NSUInteger>(size_.w) * 4];
+    }
+    /* el bloque de la interfaz: el del prototipo o, con 10 bits, el que escribe el nucleo (core/ui.c, ui_frame y write_block) */
+    plan_ui bloque_ui() const
+    {
+        plan_ui u = plan_ui_block(&s_);
+        if (v_.diez) {
+            u.flags |= kUiHdr | motion_hud_flags(NG_DEF_hud_fix, 1, u.flags);
+            u.frame = cuadro_, u.snapB = instantanea_;
+        }
+        return u;
     }
     /* RUIDO=n: cada color de cada pixel, hasta n de 255 arriba o abajo, distinto en cada fotograma. La escena es mas limpia que un juego */
     void ensucia(const std::string &cual, uint32_t semilla)
@@ -207,7 +304,7 @@ private:
         [c setComputePipelineState:p.p];
         NSUInteger i = 0;
         for (const std::string &n : p.buferes) {
-            const plan_ui ui = plan_ui_block(&s_);
+            const plan_ui ui = bloque_ui();
             if (n == "NgMotion")
                 [c setBytes:bloque length:sizeof *bloque atIndex:i];
             else if (n == "NgUi")
@@ -240,6 +337,9 @@ private:
     std::map<std::string, id<MTLBuffer>> buferes_;
     std::map<std::string, id<MTLTexture>> imagenes_;
     std::map<std::string, Programa> programas_;
+    Curva curva_;
+    std::vector<uint8_t> marca_;
+    uint32_t cuadro_ = 2, instantanea_ = 0;
 };
 
 int paridad(const std::string &carpeta, const Variante &v)
@@ -270,7 +370,11 @@ void mueve(const Prueba &q, int par)
 /* la variante y FGNG tal cual, un fotograma cada una: asi las dos van a la misma frecuencia de la GPU, que cambia con el trabajo que tiene */
 int coste(const std::string &carpeta, const Variante &v, Size size, int veces, const std::vector<Prueba> &pruebas)
 {
-    Tarjeta g(carpeta, size, v), fgng(carpeta, size, *busca_variante("fgng"));
+    const char *const otra = std::getenv("CONTRA"); /* con que se compara: FGNG en el mismo formato, si no se dice otra */
+    const Variante *const contra = busca_variante(otra ? otra : v.diez ? "diez" : "fgng");
+    if (!contra)
+        muere("CONTRA: no es una variante");
+    Tarjeta g(carpeta, size, v), fgng(carpeta, size, *contra);
     for (const Prueba &q : pruebas) {
         mueve(q, q.par), g.prepara(q.par), fgng.prepara(q.par);
         std::map<std::string, std::vector<double>> suya, de_fgng;
@@ -286,6 +390,8 @@ int coste(const std::string &carpeta, const Variante &v, Size size, int veces, c
         for (auto &[n, x] : suya) {
             std::vector<double> &y = de_fgng[n];
             std::sort(x.begin(), x.end()), std::sort(y.begin(), y.end());
+            if (y.empty()) /* una pasada que la otra version no tiene */
+                y.push_back(0.0);
             std::printf("%s,%g,%g,%s,%.3f,%.3f\n", v.nombre, q.velocidad, q.giro, n.c_str(), x[x.size() / 2], y[y.size() / 2]);
         }
     }

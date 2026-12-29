@@ -40,6 +40,14 @@ P
 inc="-Ishaders/motion -Ishaders/common -Ishaders/prototipo -Ibuild/release/gen"
 for u in 4 8 16 24 250; do python3 -I tools/mac/glsl2msl.py $B/shaders/atajo.comp resolve $B/resolve_atajo$u.metal $inc -DATAJO=$u.0; python3 -I tools/mac/glsl2msl.py $B/shaders/mapa.comp resolve $B/resolve_mapa$u.metal $inc -DATAJO=$u.0; done
 for v in sinreglas sinrelleno sinretener suelo apie apieatajo; do python3 -I tools/mac/glsl2msl.py $B/shaders/$v.comp resolve $B/resolve_$v.metal $inc; done
+# las imagenes del juego son de 10 bits: el resolve de FGNG para ellas, sus dos pasadas que buscan la interfaz, y el nucleo integrado con su atajo
+msl motion/uihud.comp hud0 hud0 -DHALF=0;       msl motion/uihud.comp hud1 hud1 -DHALF=1
+msl motion/resolve.comp resolve resolve10 -DNG_HDR=1
+python3 -I tools/nucleo_integrado.py $B/integra
+python3 -I tools/mac/mapas10.py $B/integra/shaders
+inc10="-I$B/integra/shaders -Ishaders/common -Ibuild/release/gen"
+for v in resolve_atajo viejo mapa mapaviejo; do python3 -I tools/mac/glsl2msl.py $B/integra/shaders/$v.comp resolve $B/resolve10_$v.metal $inc10 -DNG_HDR=1 -DATAJO=16.0; done
+for u in 4 8; do python3 -I tools/mac/glsl2msl.py $B/integra/shaders/resolve_atajo.comp resolve $B/resolve10_atajo$u.metal $inc10 -DNG_HDR=1 -DATAJO=$u.0; done
 O=(); for n in color vectores snap prep clear keys write down up holes resolve plan; do O+=(build/host/prototipo/$n.o); done
 c++ -std=gnu++20 -O2 -ffp-contract=off -fobjc-arc -Wall -Wextra -Werror -Wno-unused-function -Itests/host -o $B/metal prototipo/mac/metal.mm "${O[@]}" \
     -framework Metal -framework Foundation

@@ -10,6 +10,7 @@ struct Variante {
     int divide; /* el campo de movimiento, a 1/divide del tamano al que dibuja el juego */
     int hold; /* hold_fix */
     std::map<std::string, std::string> otros; /* pasadas con otro programa */
+    bool diez = false; /* imagenes de 10 bits, como las del juego: sin marca de interfaz en el alfa */
 
     template <typename S> S campo(S s) const { return S{ s.w, s.h, s.rw / divide, s.rh / divide }; }
     std::string archivo(const std::string &pasada) const
@@ -46,6 +47,15 @@ inline const Variante *busca_variante(const std::string &n)
         { "campo2atajo16", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve_atajo16" } } },
         { "campo2atajo8h43", 2, 43, { { "snap", "snap_medio" }, { "resolve", "resolve_atajo8" } } },
         { "campo2atajo8pie", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve_apieatajo" } } },
+        /* con imagenes de 10 bits: FGNG; lo que lleva el nucleo integrado; y el atajo del prototipo, que ahi no se toma nunca */
+        { "diez", 1, NG_DEF_hold_fix, { { "resolve", "resolve10" } }, true },
+        { "diezcampo2", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10" } }, true },
+        { "integrado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" } }, true },
+        { "integrado4", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_atajo4" } }, true },
+        { "integrado8", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_atajo8" } }, true },
+        { "integradoviejo", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_viejo" } }, true },
+        { "mapadiez", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_mapa" } }, true },
+        { "mapaviejo", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_mapaviejo" } }, true },
     };
     for (const Variante &v : todas)
         if (n == v.nombre)
