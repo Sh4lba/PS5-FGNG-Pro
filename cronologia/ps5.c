@@ -74,6 +74,28 @@ static int mapa(void *ctx, struct cro_zona *z, int max)
     return n;
 }
 
+/* los numeros y nombres de los hilos del juego, de la lista de procesos del sistema */
+static int hilos(void *ctx, struct cro_hilo_sistema *h, int max)
+{
+    const struct consola *c = ctx;
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID | KERN_PROC_INC_THREAD, c->pid };
+    size_t bytes = 0;
+    int n = 0;
+    uint8_t *b = lista(mib, &bytes);
+    if (!b)
+        return -1;
+    for (uint8_t *p = b; n < max && p + sizeof(struct kinfo_proc) <= b + bytes; n++) {
+        const struct kinfo_proc *k = (const struct kinfo_proc *)p;
+        if (k->ki_structsize <= 0)
+            break;
+        h[n].numero = (uint32_t)k->ki_tid;
+        snprintf(h[n].nombre, sizeof h[n].nombre, "%.*s", (int)sizeof k->ki_tdname, k->ki_tdname);
+        p += k->ki_structsize;
+    }
+    free(b);
+    return n;
+}
+
 static int abierto(void *ctx)
 {
     const struct consola *c = ctx;
@@ -153,7 +175,7 @@ int main(void)
     c.informe = fopen(CARPETA "/medicion.txt", "w");
     if (!c.informe)
         klog_printf(ETIQUETA "no se puede crear el informe: %s; queda en este registro\n", strerror(errno));
-    const struct cro_sistema s = { leer, mapa, abierto, ahora_us, esperar_us, linea, fotograma, mirada, &c, base, "consola" };
+    const struct cro_sistema s = { leer, mapa, hilos, abierto, ahora_us, esperar_us, linea, fotograma, mirada, &c, base, "consola" };
     struct cro_resultado r;
     const enum cro_final f = cro_mide(&s, &r);
     al_archivo(&c, &c.foto, "fotogramas.csv", CRO_COLUMNAS_FOTOGRAMA);

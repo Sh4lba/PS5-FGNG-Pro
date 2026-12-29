@@ -22,10 +22,7 @@
 #define MIRADAS_GUARDADAS 30000u
 #define COSTE_MAX_US     20000u /* una mirada que tarda esto no es normal */
 #define COSTES_MAX       50u    /* y tantas asi, tampoco */
-/* La primera lectura vio abierta la lista del hilo que llama al escalador el 14 % de las veces, mirando en momentos
- * cualesquiera. Un hilo que la tiene abierta casi siempre, o casi nunca, es otro: se cuenta, pero no decide */
-#define ABIERTA_MIN      0.02
-#define ABIERTA_MAX      0.45
+#define AVISO_MIN        0.05  /* por fotograma: miradas con el aviso, o cambios en su lista, para creer que un hilo es el del escalador */
 
 /* Lo que se ve de una lista a lo largo de un fotograma. Una lista que sigue abierta al cambiar de fotograma cuenta en el
  * que empieza, no en los dos: si no, una de cada dos pareceria todas */
@@ -45,7 +42,9 @@ struct foto {
 struct medida {
     const struct cro_sistema *s;
     struct cro_mapa mapa;
-    uint64_t contexto[CRO_CONTEXTOS];
+    uint64_t bloque[CRO_CONTEXTOS], contexto[CRO_CONTEXTOS], bytes[CRO_CONTEXTOS]; /* los dos ultimos, de la mirada anterior */
+    uint32_t contextos[CRO_CONTEXTOS], escribe[CRO_CONTEXTOS], avisos[CRO_CONTEXTOS]; /* cambios; miradas con aviso y lista */
+    struct cro_hilos hilos;
     struct cro_marca marca;
     struct cro_resultado *r;
     struct foto f;
@@ -109,29 +108,34 @@ static void cierra_foto(struct medida *m, uint64_t hasta)
     fila_fotograma(m, hasta, juzgado, visto);
 }
 
-static void apunta_mirada(struct medida *m, uint32_t c, enum cro_estado e, const struct lec_lista *l, uint64_t t, uint64_t coste, int nueva)
+static void apunta_mirada(struct medida *m, uint32_t c, const struct cro_vista *v, uint64_t t, uint64_t coste, int nueva)
 {
     if (m->guardadas >= MIRADAS_GUARDADAS)
         return;
     m->guardadas++;
     char fila[120];
-    snprintf(fila, sizeof fila, "%s,%llu,%llu,%d,%u,%s,%llu", m->s->origen, (unsigned long long)(t - m->inicio), (unsigned long long)coste,
-             nueva, c + 1, cro_nombre_estado[e], (unsigned long long)(e == CRO_BIEN ? l->sube - l->fondo : 0));
+    snprintf(fila, sizeof fila, "%s,%llu,%llu,%d,%u,%s,%llu,%u,%d", m->s->origen, (unsigned long long)(t - m->inicio),
+             (unsigned long long)coste, nueva, c + 1, cro_nombre_estado[v->estado], (unsigned long long)v->bytes, m->contextos[c], v->aviso);
     m->s->mirada(m->s->ctx, fila);
 }
 
 /* La lista, y otra vez si ha cambiado de estado: el juego puede estar escribiendola justo entonces, y una lectura partida
  * por la mitad no es un estado de la lista */
-static enum cro_estado mira(struct medida *m, uint32_t c, struct lec_lista *l)
+static struct cro_vista mira(struct medida *m, uint32_t c)
 {
-    enum cro_estado e = cro_mira_lista(m->s, &m->mapa, m->contexto[c], l);
-    if (e != m->antes[c]) {
-        const enum cro_estado otra = cro_mira_lista(m->s, &m->mapa, m->contexto[c], l);
-        m->r->partidas += otra != e;
-        e = otra;
+    struct cro_vista v = cro_mira(m->s, &m->mapa, m->bloque[c]);
+    if (v.estado != m->antes[c]) {
+        const struct cro_vista otra = cro_mira(m->s, &m->mapa, m->bloque[c]);
+        m->r->partidas += otra.estado != v.estado;
+        v = otra;
     }
-    m->antes[c] = e;
-    return e;
+    m->antes[c] = v.estado;
+    m->contextos[c] += v.contexto && v.contexto != m->contexto[c];
+    m->contexto[c] = v.contexto ? v.contexto : m->contexto[c];
+    m->escribe[c] += v.bytes != m->bytes[c] && v.bytes;
+    m->avisos[c] += v.estado == CRO_BIEN && v.bytes && v.aviso;
+    m->bytes[c] = v.bytes;
+    return v;
 }
 
 /* `antes`: como estaba en la mirada anterior. Al llegar una marca, lo que se cierra es del fotograma que acaba */
@@ -152,10 +156,11 @@ static void suma(struct seguida *l, enum cro_estado antes, enum cro_estado e, ui
         l->ultima_abierta = t;
 }
 
-static void empieza_foto(struct medida *m, uint64_t t)
+/* `hueco`: el que hubo justo antes de ver la marca. Tambien es suyo: la lista pudo cerrarse en ese rato */
+static void empieza_foto(struct medida *m, uint64_t t, uint64_t hueco)
 {
     memset(&m->f, 0, sizeof m->f);
-    m->f.desde = t;
+    m->f.desde = t, m->f.hueco = hueco;
     m->empezado = 1, m->en_reposo = 0;
 }
 
@@ -164,7 +169,7 @@ static int una_mirada(struct medida *m)
 {
     uint32_t v = 0;
     enum cro_estado antes[CRO_CONTEXTOS], e[CRO_CONTEXTOS];
-    struct lec_lista l[CRO_CONTEXTOS];
+    struct cro_vista l[CRO_CONTEXTOS];
     const uint64_t t = ahora(m);
     if (t < m->ultima) {
         m->retrocede = 1;
@@ -174,7 +179,7 @@ static int una_mirada(struct medida *m)
         return -1;
     memcpy(antes, m->antes, sizeof antes);
     for (uint32_t c = 0; c < m->r->contextos; c++)
-        if ((e[c] = mira(m, c, &l[c])) == CRO_SIN_LEER)
+        if ((l[c] = mira(m, c), e[c] = l[c].estado) == CRO_SIN_LEER)
             return -1;
     const uint64_t hueco = t - m->ultima, coste = ahora(m) - t;
     const int nueva = m->r->miradas && v != m->valor;
@@ -187,14 +192,14 @@ static int una_mirada(struct medida *m)
     if (nueva) {
         if (m->empezado)
             cierra_foto(m, t);
-        empieza_foto(m, t);
+        empieza_foto(m, t, m->en_reposo ? 0 : hueco);
     }
     m->f.miradas++;
     m->tiempo_total += hueco;
     for (uint32_t c = 0; c < m->r->contextos; c++) {
         suma(&m->f.lista[c], antes[c], e[c], t, nueva);
         m->tiempo[c] += e[c] == CRO_BIEN ? hueco : 0;
-        apunta_mirada(m, c, e[c], &l[c], t, coste, nueva);
+        apunta_mirada(m, c, &l[c], t, coste, nueva);
     }
     m->ultima = t;
     m->lentas += coste > COSTE_MAX_US;
@@ -263,12 +268,12 @@ static enum cro_final juzga(const struct cro_resultado *r)
 {
     if (r->juzgados < FOTOGRAMAS_MIN || r->juzgados * 3 < r->fotogramas)
         return CRO_MUESTREO;
-    if (!r->posibles) /* se han seguido hilos, pero ninguno se parece al del escalador */
-        return CRO_DUDOSA;
+    if (!r->posibles)
+        return CRO_OTRO_HILO;
     const double uno = (double)r->vistos / r->juzgados, alguno = (double)r->vistos_en_alguno / r->juzgados;
     if (uno >= 0.9)
         return CRO_SIEMPRE;
-    if (alguno >= 0.9)
+    if (alguno >= 0.9 || (r->con_aviso && r->al_cambiar >= 0.85)) /* o entre mas hilos de los que se pueden seguir */
         return CRO_REPARTIDA;
     return alguno <= 0.6 ? CRO_A_VECES : CRO_DUDOSA;
 }
@@ -278,11 +283,11 @@ static void resume(struct medida *m)
     struct cro_resultado *r = m->r;
     uint32_t p = 0;
     uint8_t posibles = 0;
-    for (uint32_t c = 0; c < r->contextos; c++) {
-        const double abierta = m->tiempo_total ? (double)m->tiempo[c] / (double)m->tiempo_total : 0.0;
-        if (abierta >= ABIERTA_MIN && abierta <= ABIERTA_MAX)
+    for (uint32_t c = 0; c < r->contextos; c++) /* el aviso es la mejor pista; sin el, al menos que su lista se use */
+        r->con_aviso |= m->avisos[c] >= AVISO_MIN * r->fotogramas && m->avisos[c];
+    for (uint32_t c = 0; c < r->contextos; c++)
+        if (m->escribe[c] > 1 && m->escribe[c] >= AVISO_MIN * r->fotogramas && (!r->con_aviso || (m->avisos[c] >= AVISO_MIN * r->fotogramas && m->avisos[c])))
             posibles |= (uint8_t)(1u << c), r->posibles++;
-    }
     for (uint32_t c = 1; c < r->contextos; c++) {
         const int este = posibles >> c & 1, aquel = posibles >> p & 1;
         if (este > aquel || (este == aquel && m->vistos[c] > m->vistos[p]))
@@ -335,9 +340,11 @@ static void informa(const struct medida *m)
     cro_di(m->s, "fotogramas: %u (%.1f reales por segundo, 0 interpolados); juzgados %u, sin juicio por huecos %u", r->fotogramas,
            r->fps, r->juzgados, r->fotogramas - r->juzgados);
     for (uint32_t c = 0; c < r->contextos; c++)
-        cro_di(m->s, "  hilo %u: abierta en %.1f %% de los fotogramas, en %.1f %% de las marcas, %.1f %% del tiempo", c + 1, m->vistos[c] / j,
-               m->marcados[c] / j, m->tiempo_total ? 100.0 * (double)m->tiempo[c] / (double)m->tiempo_total : 0.0);
-    cro_di(m->s, "hilos cuya lista podria ser la del escalador: %u de %u", r->posibles, r->contextos);
+        cro_di(m->s, "  hilo %u: abierta en %.1f %% de los fotogramas, en %.1f %% de las marcas, %.1f %% del tiempo; su lista crece %u veces, con el aviso %u miradas, cambia de contexto %u veces",
+               c + 1, m->vistos[c] / j, m->marcados[c] / j, m->tiempo_total ? 100.0 * (double)m->tiempo[c] / (double)m->tiempo_total : 0.0,
+               m->escribe[c], m->avisos[c], m->contextos[c]);
+    cro_di(m->s, "podrian ser el del escalador: %u de %u, %s", r->posibles, r->contextos,
+           r->con_aviso ? "porque llevan su aviso" : "solo porque su lista se usa; el aviso no se ha visto");
     cro_di(m->s, "lista del hilo %u abierta: en %.1f %% de los fotogramas, en %.1f %% de las marcas, %.1f %% del tiempo", r->principal,
            r->vistos / j, r->en_la_marca / j, r->abierta * 100);
     cro_di(m->s, "abierta en algun hilo: %.1f %% de los fotogramas; tras la marca sigue abierta %.2f ms (mediana)", r->vistos_en_alguno / j,
@@ -352,10 +359,11 @@ const char *cro_texto(enum cro_final f)
         [CRO_SIN_LISTA] = "no se ha encontrado el hilo de dibujo; esto no dice nada de su lista",
         [CRO_SIN_MARCA] = "no se ve cuando cambia de fotograma; no se puede juzgar",
         [CRO_MUESTREO] = "no concluyente: demasiados huecos entre miradas (error de muestreo)",
-        [CRO_SIEMPRE] = "la lista se abre en todos los fotogramas; el 14 % era un error de muestreo",
-        [CRO_REPARTIDA] = "la lista se abre en todos los fotogramas, pero no siempre en el mismo hilo",
-        [CRO_A_VECES] = "la lista solo se abre en algunos fotogramas; es del juego, no de la medida",
-        [CRO_DUDOSA] = "la lista falta en una parte de los fotogramas; hay que mirar fotogramas.csv",
+        [CRO_SIEMPRE] = "el hilo seguido abre su lista en todos los fotogramas",
+        [CRO_REPARTIDA] = "la lista se abre en todos los fotogramas, pero no siempre en los hilos seguidos",
+        [CRO_A_VECES] = "el hilo seguido solo abre su lista en algunos fotogramas; no es un hueco de la medida",
+        [CRO_OTRO_HILO] = "los hilos seguidos no se parecen al del escalador; esto no dice nada de su lista",
+        [CRO_DUDOSA] = "al hilo seguido le falta la lista en una parte de los fotogramas; hay que mirar fotogramas.csv",
         [CRO_CERRADO] = "el juego se ha cerrado durante la medida",
         [CRO_ANOMALIA] = "parada por precaucion",
     };
@@ -374,7 +382,10 @@ enum cro_final cro_mide(const struct cro_sistema *s, struct cro_resultado *r)
         f = CRO_SIN_MARCA;
         if (cro_busca_marca(s, &m.mapa, &m.marca) == 0) {
             m.base_fps = m.marca.por_s;
-            const int hilos = cro_contextos(s, &m.mapa, &m.marca, m.contexto);
+            int hilos = cro_busca_hilos(s, &m.mapa, &m.marca, &m.hilos);
+            r->hilos = m.hilos.n, r->numerados = m.hilos.numerados;
+            if (hilos == 0)
+                hilos = cro_elige(s, &m.mapa, &m.marca, &m.hilos, m.bloque, &r->al_cambiar);
             r->contextos = hilos > 0 ? (uint32_t)hilos : 0;
             if (hilos < 0)
                 f = CRO_ANOMALIA, m.motivo = "el juego va mas lento mientras se busca";
@@ -389,6 +400,8 @@ enum cro_final cro_mide(const struct cro_sistema *s, struct cro_resultado *r)
         informa(&m);
         if (f == CRO_SIEMPRE)
             f = juzga(r);
+        if (f >= CRO_SIEMPRE && f <= CRO_DUDOSA && !r->con_aviso)
+            m.motivo = "sin confirmar que ese hilo sea el del escalador";
     }
     cro_di(s, "RESULTADO (%s): %s%s%s", s->origen, cro_texto(f), m.motivo ? ": " : "", m.motivo ? m.motivo : "");
     return f;

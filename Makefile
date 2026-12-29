@@ -859,7 +859,7 @@ clean:
 # --- la medicion desde fuera (cronologia/): cuando esta abierta la lista de ordenes del juego. Solo lee: sin piezas, sin
 # escrituras y sin parar el juego. No genera nada. El programa de la consola no puede llevar ninguna funcion que escriba en
 # otro proceso o cambie sus permisos (tools/check_solo_lee.py)
-CRONOLOGIA_C := cronologia/cronologia.c cronologia/busca.c
+CRONOLOGIA_C := cronologia/cronologia.c cronologia/busca.c cronologia/hilos.c cronologia/elige.c
 CRONOLOGIA_H := $(wildcard cronologia/*.h) lectura/bloque.h sonda/posiciones.h
 
 cronologia: $(BUILD)/cronologia/medicion.elf
