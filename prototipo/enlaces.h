@@ -23,6 +23,9 @@ struct enlaces {
     struct ng_image motion, depth; /* linear, RG16F and R32F: the scene writes them as buffers, snap samples them */
     struct ng_image older, newer, dst;
     struct enlace_buffer snap, dilated, keys, field, ui_buffer, ui_state;
+#ifdef PROTOTIPO_VRR
+    struct ng_image load; /* linear, rgba8: what the work for nothing writes */
+#endif
 };
 
 /* A frame's words, blocks and tables, in one piece of memory: seen by the CPU at `cpu`, by the GPU at `gpu` */
@@ -45,5 +48,15 @@ int enlaces_check(const struct ngs_header *shader, enum plan_shader which);
 /* the barrier and the pass. scene: the block of the scene's two passes; ui: the resolve's second block */
 void cinta_scene(struct cinta *c, enum plan_shader which, const struct escena_bloque *scene, const struct enlaces *r);
 void cinta_pass(struct cinta *c, const struct plan_pass *pass, const struct plan_ui *ui, const struct enlaces *r);
+
+#ifdef PROTOTIPO_VRR
+/* carga/carga.comp's block: shaders/common/ng_frame.glsl's, where the shown width carries the turns of the loop */
+struct enlace_carga {
+    int32_t render[2], turns, unused;
+    float phase;
+    int32_t rest[11];
+};
+void cinta_load(struct cinta *c, uint32_t turns, const struct enlaces *r);
+#endif
 
 #endif

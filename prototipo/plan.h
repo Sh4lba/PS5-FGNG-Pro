@@ -19,8 +19,15 @@ extern "C" {
 #define PLAN_SLOTS  3  /* snapshots kept apart, as FGNG keeps them */
 #define PLAN_MAX    (5 + 2 * (PLAN_LEVELS - 1))
 
+/* PROTOTIPO_VRR: the prototype for 28 to 56 (prototipo/vrr) has three shaders more. Without it nothing here changes */
 enum plan_shader { PLAN_COLOR, PLAN_VECTORS, PLAN_SNAP, PLAN_PREP, PLAN_CLEAR, PLAN_KEYS, PLAN_WRITE, PLAN_DOWN, PLAN_UP,
-                   PLAN_HOLES, PLAN_RESOLVE, PLAN_SHADERS };
+                   PLAN_HOLES, PLAN_RESOLVE,
+#ifdef PROTOTIPO_VRR
+                   PLAN_SNAP_HALF,     /* shaders/prototipo/snap_medio.comp */
+                   PLAN_RESOLVE_SHORT, /* the resolve with shaders/prototipo/atajo.glsl */
+                   PLAN_LOAD,          /* carga/carga.comp: work for nothing, of a known length */
+#endif
+                   PLAN_SHADERS };
 
 /* shaders/common/ng_motion.glsl's block */
 struct plan_motion {

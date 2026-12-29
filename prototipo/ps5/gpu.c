@@ -24,6 +24,9 @@
 #define SHADER(name) extern const unsigned char name[]; extern const unsigned name##_len;
 SHADER(proto_color) SHADER(proto_vectores) SHADER(proto_snap) SHADER(proto_prep) SHADER(proto_clear) SHADER(proto_keys)
 SHADER(proto_write) SHADER(proto_down) SHADER(proto_up) SHADER(proto_holes) SHADER(proto_resolve)
+#ifdef PROTOTIPO_VRR
+SHADER(proto_snap_medio) SHADER(proto_resolve_atajo) SHADER(proto_carga)
+#endif
 
 static const struct { const unsigned char *file; const unsigned *bytes; } files[PLAN_SHADERS] = {
     [PLAN_COLOR] = { proto_color, &proto_color_len }, [PLAN_VECTORS] = { proto_vectores, &proto_vectores_len },
@@ -32,6 +35,11 @@ static const struct { const unsigned char *file; const unsigned *bytes; } files[
     [PLAN_WRITE] = { proto_write, &proto_write_len }, [PLAN_DOWN] = { proto_down, &proto_down_len },
     [PLAN_UP] = { proto_up, &proto_up_len },          [PLAN_HOLES] = { proto_holes, &proto_holes_len },
     [PLAN_RESOLVE] = { proto_resolve, &proto_resolve_len },
+#ifdef PROTOTIPO_VRR
+    [PLAN_SNAP_HALF] = { proto_snap_medio, &proto_snap_medio_len },
+    [PLAN_RESOLVE_SHORT] = { proto_resolve_atajo, &proto_resolve_atajo_len },
+    [PLAN_LOAD] = { proto_carga, &proto_carga_len },
+#endif
 };
 
 struct command_buffer { /* the library's: words go in at `up` */
@@ -164,6 +172,34 @@ void gpu_wait(uint32_t frame)
     finished = frame;
     sums_add(s);
 }
+
+#ifdef PROTOTIPO_VRR
+_Static_assert((GPU_GROUPS + 1u) * 8u <= LINE, "a frame's stamps are one line");
+
+int gpu_done(uint32_t frame)
+{
+    if (frame <= finished)
+        return 1;
+    const volatile uint32_t *const marker = slots[frame % SLOTS].marker;
+    consola_flush((const void *)marker, LINE);
+    if (*marker != frame)
+        return 0;
+    gpu_wait(frame);
+    return 1;
+}
+
+struct gpu_ticks gpu_ticks(uint32_t frame)
+{
+    struct gpu_ticks t = { 0 };
+    const struct slot *const s = &slots[frame % SLOTS];
+    if (s->frame != frame || frame > finished)
+        return t;
+    t.start = s->stamps[0];
+    for (uint32_t i = 0; i < s->marks; i++)
+        t.end[s->group[i]] = s->stamps[i + 1];
+    return t;
+}
+#endif
 
 void gpu_drain(void)
 {

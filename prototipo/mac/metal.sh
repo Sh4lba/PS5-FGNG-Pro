@@ -10,6 +10,7 @@ msl motion/clear.comp prep prep -DPREP=1;       msl motion/clear.comp clear clea
 msl motion/scatter.comp keys keys;              msl motion/scatter.comp write write -DWRITE=1
 msl motion/down.comp down down;                 msl motion/up.comp up up
 msl motion/holes.comp holes holes;              msl motion/resolve.comp resolve resolve
+python3 -I tools/mac/pon_atajo.py $B/shaders/atajo.comp
 python3 -I - "$B/shaders" <<'P'
 import sys
 r = open("shaders/motion/resolve.comp").read()
@@ -20,9 +21,8 @@ def cambia(s, *pares):
         s = s.replace(a, b)
     return s
 leido = "    // this pixel in A and in B: read once here"
-atajo = cambia(r, ("void main()\n", '#include "atajo.glsl"\n\nvoid main()\n'), (leido, "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + leido))
+atajo = open(sys.argv[1] + "/atajo.comp").read() # tools/mac/pon_atajo.py: la misma copia que lleva el prototipo de la consola
 relleno, retiene = "    if (prev)\n        fill_fix(", "!on_minimap(c, 40.0, K, mapLarge) && !passHold)"
-open(sys.argv[1] + "/atajo.comp", "w").write(atajo)
 sin_relleno, sin_retener = (relleno, "    if (false)\n        fill_fix("), (retiene, "false)")
 for nombre, pares in (("sinreglas", (sin_relleno, sin_retener)), ("sinrelleno", (sin_relleno,)), ("sinretener", (sin_retener,))):
     open(sys.argv[1] + "/" + nombre + ".comp", "w").write(cambia(r, *pares))

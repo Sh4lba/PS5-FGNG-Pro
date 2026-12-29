@@ -126,6 +126,40 @@ int pantalla_flip(uint32_t picture, uint64_t nombre)
     return 0;
 }
 
+#ifdef PROTOTIPO_VRR
+#define FULL_TRIES 8    /* as core/pace.c: a millisecond later, eight times */
+#define FULL_US    1000
+
+int pantalla_lanza(uint32_t picture, uint64_t nombre)
+{
+    int result = consola.video_flip(handle, (int32_t)picture, ON_VBLANK, (int64_t)nombre);
+    for (int i = 0; i < FULL_TRIES && (uint32_t)result == QUEUE_FULL; i++) {
+        usleep(FULL_US);
+        result = consola.video_flip(handle, (int32_t)picture, ON_VBLANK, (int64_t)nombre);
+    }
+    if (result != 0) {
+        consola_log("Pantalla: sceVideoOutSubmitFlip devuelve 0x%x", (unsigned)result);
+        return result;
+    }
+    last.sent = 1, last.picture = picture, last.nombre = nombre;
+    return 0;
+}
+
+int pantalla_cada(uint32_t refreshes)
+{
+    const int result = consola.video_set_flip_rate(handle, (int32_t)refreshes - 1);
+    if (result != 0)
+        consola_log("Pantalla: sceVideoOutSetFlipRate devuelve 0x%x", (unsigned)result);
+    return result;
+}
+
+uint64_t pantalla_a_la_vista(void)
+{
+    uint64_t status[STATUS_WORDS] = { 0 };
+    return consola.video_flip_status(handle, status) == 0 ? status[STATUS_NAME] : 0;
+}
+#endif
+
 /* a refusal is no failure: the picture stays on the screen, which only goes at its own pace */
 void pantalla_hold(void)
 {

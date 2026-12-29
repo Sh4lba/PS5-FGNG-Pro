@@ -19,7 +19,11 @@
 #else
 #define CONSOLA_APP    0
 #endif
+#ifdef PROTOTIPO_VRR
+#define CONSOLA_FOLDER     "/data/fgng-prototipo-vrr" /* the older prototype's results stay where they are */
+#else
 #define CONSOLA_FOLDER     "/data/fgng-prototipo"
+#endif
 #define CONSOLA_FOLDER_OWN "/download0" /* an application's own, when it is not given /data */
 
 /* the functions of the console's libraries, looked up by name: a missing one is told in the log, by its name */

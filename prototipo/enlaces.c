@@ -4,10 +4,19 @@
 #include <string.h>
 
 #define BINDINGS    10
+#ifdef PROTOTIPO_VRR
+#define RESOLVES(shader) ((shader) == PLAN_RESOLVE || (shader) == PLAN_RESOLVE_SHORT)
+#else
+#define RESOLVES(shader) ((shader) == PLAN_RESOLVE)
+#endif
 #define PIECE_ALIGN 256u /* a block or a table never shares a cache line with another's */
 
 enum what { NOTHING, SCENE_BLOCK, MOTION_BLOCK, UI_BLOCK, MOTION, DEPTH, MOTION_OUT, DEPTH_OUT, SNAP, DILATED, KEYS, FIELD,
-            UI_BUFFER, UI_STATE, OLDER, NEWER, DST, WHATS };
+            UI_BUFFER, UI_STATE, OLDER, NEWER, DST,
+#ifdef PROTOTIPO_VRR
+            LOAD_BLOCK, LOAD_OUT,
+#endif
+            WHATS };
 
 /* what each shader has at each binding (the shaders' own sources; core/motion.c binds the same) */
 static const uint8_t wanted[PLAN_SHADERS][BINDINGS] = {
@@ -22,12 +31,20 @@ static const uint8_t wanted[PLAN_SHADERS][BINDINGS] = {
     [PLAN_UP]      = { MOTION_BLOCK, FIELD },
     [PLAN_HOLES]   = { MOTION_BLOCK, SNAP, KEYS, FIELD },
     [PLAN_RESOLVE] = { MOTION_BLOCK, OLDER, NEWER, SNAP, KEYS, FIELD, DST, UI_BUFFER, UI_BLOCK, UI_STATE },
+#ifdef PROTOTIPO_VRR
+    [PLAN_SNAP_HALF] = { MOTION_BLOCK, MOTION, DEPTH, SNAP },
+    [PLAN_RESOLVE_SHORT] = { MOTION_BLOCK, OLDER, NEWER, SNAP, KEYS, FIELD, DST, UI_BUFFER, UI_BLOCK, UI_STATE },
+    [PLAN_LOAD]    = { LOAD_BLOCK, LOAD_OUT },
+#endif
 };
 
 static const uint8_t kinds[WHATS] = {
     [SCENE_BLOCK] = NGS_UNIFORM_BUFFER, [MOTION_BLOCK] = NGS_UNIFORM_BUFFER, [UI_BLOCK] = NGS_UNIFORM_BUFFER,
     [MOTION] = NGS_SAMPLED_IMAGE, [DEPTH] = NGS_SAMPLED_IMAGE, [OLDER] = NGS_SAMPLED_IMAGE, [NEWER] = NGS_SAMPLED_IMAGE,
     [DST] = NGS_STORAGE_IMAGE,
+#ifdef PROTOTIPO_VRR
+    [LOAD_BLOCK] = NGS_UNIFORM_BUFFER, [LOAD_OUT] = NGS_STORAGE_IMAGE,
+#endif
     [MOTION_OUT] = NGS_STORAGE_BUFFER, [DEPTH_OUT] = NGS_STORAGE_BUFFER, [SNAP] = NGS_STORAGE_BUFFER,
     [DILATED] = NGS_STORAGE_BUFFER, [KEYS] = NGS_STORAGE_BUFFER, [FIELD] = NGS_STORAGE_BUFFER,
     [UI_BUFFER] = NGS_STORAGE_BUFFER, [UI_STATE] = NGS_STORAGE_BUFFER,
@@ -71,6 +88,10 @@ static void describe(uint32_t entry[12], unsigned what, const struct enlaces *r,
     case OLDER:        ng_desc_sampled_image(entry, &r->older, NG_BILINEAR); break;
     case NEWER:        ng_desc_sampled_image(entry, &r->newer, NG_BILINEAR); break;
     case DST:          ng_desc_storage_image(entry, &r->dst); break;
+#ifdef PROTOTIPO_VRR
+    case LOAD_BLOCK:   ng_desc_uniform_buffer(entry, b->first, b->first_bytes); break;
+    case LOAD_OUT:     ng_desc_storage_image(entry, &r->load); break;
+#endif
     case MOTION_OUT:   put_buffer(entry, r->motion.address, (uint32_t)(r->motion.bytes / 4u)); break;
     case DEPTH_OUT:    put_buffer(entry, r->depth.address, (uint32_t)(r->depth.bytes / 4u)); break;
     case SNAP:         put_buffer(entry, r->snap.at, r->snap.words); break;
@@ -136,6 +157,15 @@ void cinta_scene(struct cinta *c, enum plan_shader which, const struct escena_bl
 void cinta_pass(struct cinta *c, const struct plan_pass *pass, const struct plan_ui *ui, const struct enlaces *r)
 {
     const uint64_t first = put_block(c, &pass->block, sizeof pass->block);
-    const struct blocks b = { first, pass->shader == PLAN_RESOLVE ? put_block(c, ui, sizeof *ui) : 0, sizeof pass->block };
+    const struct blocks b = { first, RESOLVES(pass->shader) ? put_block(c, ui, sizeof *ui) : 0, sizeof pass->block };
     put_pass(c, pass->shader, pass->width, pass->height, &b, r);
 }
+
+#ifdef PROTOTIPO_VRR
+void cinta_load(struct cinta *c, uint32_t turns, const struct enlaces *r)
+{
+    const struct enlace_carga block = { .render = { (int32_t)r->load.width, (int32_t)r->load.height }, .turns = (int32_t)turns, .phase = 0.5f };
+    const struct blocks b = { put_block(c, &block, sizeof block), 0, sizeof block };
+    put_pass(c, PLAN_LOAD, block.render[0], block.render[1], &b, r);
+}
+#endif

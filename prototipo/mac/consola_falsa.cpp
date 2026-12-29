@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <mutex>
 
 #include "glsl.hpp"
@@ -28,6 +29,9 @@ struct consola_api consola;
 #define SHADER(name) unsigned char name[0x10000]; unsigned name##_len;
 SHADER(proto_color) SHADER(proto_vectores) SHADER(proto_snap) SHADER(proto_prep) SHADER(proto_clear) SHADER(proto_keys)
 SHADER(proto_write) SHADER(proto_down) SHADER(proto_up) SHADER(proto_holes) SHADER(proto_resolve)
+#ifdef PROTOTIPO_VRR
+SHADER(proto_snap_medio) SHADER(proto_resolve_atajo) SHADER(proto_carga)
+#endif
 #undef SHADER
 }
 
@@ -43,6 +47,10 @@ PASS(pass_down)
 PASS(pass_up)
 PASS(pass_holes)
 PASS(pass_resolve)
+#ifdef PROTOTIPO_VRR
+PASS(pass_snap_medio)
+PASS(pass_resolve_atajo)
+#endif
 
 namespace falsa {
 namespace {
@@ -74,7 +82,19 @@ const Shader kShaders[PLAN_SHADERS] = {
     { "motion/up", proto_up, &proto_up_len, glsl::pass_up::run },
     { "motion/holes", proto_holes, &proto_holes_len, glsl::pass_holes::run },
     { "motion/resolve", proto_resolve, &proto_resolve_len, glsl::pass_resolve::run },
+#ifdef PROTOTIPO_VRR
+    { "../../vrr/shaders/snap_medio", proto_snap_medio, &proto_snap_medio_len, glsl::pass_snap_medio::run },
+    { "../../vrr/shaders/resolve_atajo", proto_resolve_atajo, &proto_resolve_atajo_len, glsl::pass_resolve_atajo::run },
+    { "../../vrr/shaders/carga", proto_carga, &proto_carga_len, nullptr },
+#endif
 };
+#ifdef PROTOTIPO_VRR
+bool is_snap(int shader) { return shader == PLAN_SNAP || shader == PLAN_SNAP_HALF; }
+bool is_resolve(int shader) { return shader == PLAN_RESOLVE || shader == PLAN_RESOLVE_SHORT; }
+#else
+bool is_snap(int shader) { return shader == PLAN_SNAP; }
+bool is_resolve(int shader) { return shader == PLAN_RESOLVE; }
+#endif
 
 struct Dispatch {
     int shader;
@@ -98,6 +118,8 @@ struct Flip {
 };
 
 struct Console {
+    int each = 1;               /* refreshes a picture stays at least (the flip rate, plus one) */
+    double shown_at = 0.0;      /* the refresh the picture came with */
     Settings settings;
     State state;
     uint64_t now = 1000000000;
@@ -113,6 +135,9 @@ struct Console {
     std::map<uint64_t, double> holds;          /* which moment (1/60 s) is in a picture */
     std::map<uint32_t, double> snap, snap_from; /* ... in a snapshot, and the one its vectors lead back to */
     double vectors = -1.0, vectors_from = -1.0;
+    int32_t vectors_w = 0, vectors_h = 0;       /* the size the scene wrote its vectors at */
+    std::map<uint32_t, int> snap_shader;        /* which copy filled a snapshot */
+    uint32_t chance = 1;
     /* the watcher's thread: it and the prototype take turns, by the made-up clock */
     std::mutex lock;
     std::condition_variable turn;
@@ -186,14 +211,27 @@ void follow(const Dispatch &d)
         if (d.shader == PLAN_COLOR)
             con->holds[image(d, 1).address] = moment_of(scene.cam_now);
         else
-            con->vectors = moment_of(scene.cam_now), con->vectors_from = moment_of(scene.cam_before);
+            con->vectors = moment_of(scene.cam_now), con->vectors_from = moment_of(scene.cam_before),
+            con->vectors_w = scene.render[0], con->vectors_h = scene.render[1];
         return;
     }
+#ifdef PROTOTIPO_VRR
+    if (d.shader == PLAN_LOAD)
+        return;
+#endif
     plan_motion block;
     std::memcpy(&block, buffer(d, 0), sizeof block);
-    if (d.shader == PLAN_SNAP)
-        con->snap[block.cur] = con->vectors, con->snap_from[block.cur] = con->vectors_from;
-    if (d.shader != PLAN_RESOLVE)
+    if (is_snap(d.shader))
+        con->snap[block.cur] = con->vectors, con->snap_from[block.cur] = con->vectors_from, con->snap_shader[block.cur] = d.shader;
+#ifdef PROTOTIPO_VRR /* the optimised passes go together: the field at half the vectors' size, copied by the pass that halves it */
+    const int part = is_snap(d.shader) ? (d.shader == PLAN_SNAP_HALF ? 2 : 1) : is_resolve(d.shader) ? (d.shader == PLAN_RESOLVE_SHORT ? 2 : 1) : 0;
+    if (part && (block.render[0] * part != con->vectors_w || block.render[1] * part != con->vectors_h))
+        fault("%s with a field of %d x %d for vectors of %d x %d", kShaders[d.shader].file, block.render[0], block.render[1], con->vectors_w, con->vectors_h);
+    if (is_resolve(d.shader) && (con->snap_shader[block.cur] != con->snap_shader[block.prev] ||
+                                 (con->snap_shader[block.cur] == PLAN_SNAP_HALF) != (d.shader == PLAN_RESOLVE_SHORT)))
+        fault("%s with the other version's vectors", kShaders[d.shader].file);
+#endif
+    if (!is_resolve(d.shader))
         return;
     const double older = con->holds[image(d, 1).address], newer = con->holds[image(d, 2).address];
     if (!same(con->snap[block.cur], newer) || !same(con->snap[block.prev], older) || !same(con->snap_from[block.cur], older))
@@ -205,12 +243,12 @@ void follow(const Dispatch &d)
 /* a picture's bytes when nothing is drawn: brighter with time, so the prototype's check has something to compare */
 void paint(const Dispatch &d)
 {
-    if (!con->pictures.empty() || (d.shader != PLAN_COLOR && d.shader != PLAN_RESOLVE))
+    if (!con->pictures.empty() || (d.shader != PLAN_COLOR && !is_resolve(d.shader)))
         return;
     const Image i = image(d, d.shader == PLAN_COLOR ? 1 : 6);
     ng_image size;
     ng_image_tiled(&size, NG_FMT_RGBA8, static_cast<uint32_t>(i.w), static_cast<uint32_t>(i.h));
-    const double value = con->holds[i.address] * 2.0 + (d.shader == PLAN_RESOLVE ? 1.0 : 0.0);
+    const double value = con->holds[i.address] * 2.0 + (is_resolve(d.shader) ? 1.0 : 0.0);
     std::memset(reinterpret_cast<void *>(static_cast<uintptr_t>(i.address)), static_cast<int>(value), size.bytes);
 }
 
@@ -279,6 +317,10 @@ void execute(const Dispatch &d)
     switch (d.shader) {
     case PLAN_COLOR:   draw_into(1); break;
     case PLAN_VECTORS: env.EscMotion = words(2), env.EscDepth = words(3); break;
+#ifdef PROTOTIPO_VRR
+    case PLAN_LOAD:    return;
+    case PLAN_SNAP_HALF:
+#endif
     case PLAN_SNAP:    env.motion = sample(1, one, true), env.depth = sample(2, two, false), env.NgSnap = words(3); break;
     case PLAN_PREP:    env.NgKeys = words(1), env.NgField = words(2), env.NgSnap = words(3), env.NgDil = words(4); break;
     case PLAN_CLEAR:   env.NgKeys = words(1), env.NgField = words(2); break;
@@ -287,6 +329,9 @@ void execute(const Dispatch &d)
     case PLAN_DOWN:
     case PLAN_UP:      env.NgField = words(1); break;
     case PLAN_HOLES:   env.NgSnap = words(1), env.NgKeys = words(2), env.NgField = words(3); break;
+#ifdef PROTOTIPO_VRR
+    case PLAN_RESOLVE_SHORT:
+#endif
     case PLAN_RESOLVE:
         env.older = sample(1, one, false), env.newer = sample(2, two, false);
         env.NgSnap = words(3), env.NgKeys = words(4), env.NgField = words(5);
@@ -311,11 +356,35 @@ int shader_at(uint64_t code)
     return -1;
 }
 
-double cost_ms(int shader)
+#ifdef PROTOTIPO_VRR
+double cost_ms(const Dispatch &d)
 {
+    const Settings &s = con->settings;
+    const double part = con->vectors_w ? static_cast<double>(d.w) * d.h / (static_cast<double>(con->vectors_w) * con->vectors_h) : 1.0;
+    switch (d.shader) {
+    case PLAN_COLOR:         return s.scene_ms * con->share;
+    case PLAN_VECTORS:       return s.vectors_ms * con->share;
+    case PLAN_SNAP:          return s.snap_ms * con->share;
+    case PLAN_SNAP_HALF:     return s.snap_ms * con->share;
+    case PLAN_HOLES:         return s.field_ms * part * con->share; /* for the whole field */
+    case PLAN_RESOLVE:       return s.resolve_ms * con->share;
+    case PLAN_RESOLVE_SHORT: return s.short_resolve_ms * con->share;
+    case PLAN_LOAD: {
+        int32_t turns;
+        std::memcpy(&turns, buffer(d, 0) + offsetof(enlace_carga, turns), sizeof turns);
+        return turns / s.turns_per_ms;
+    }
+    default: return 0.0;
+    }
+}
+#else
+double cost_ms(const Dispatch &d)
+{
+    const int shader = d.shader;
     const double passes = shader <= PLAN_VECTORS ? con->settings.scene_ms / 2.0 : con->settings.make_ms / (PLAN_MAX + 1.0);
     return passes * con->share;
 }
+#endif
 
 Work read_words(const uint32_t *at, uint32_t count)
 {
@@ -346,9 +415,9 @@ Work read_words(const uint32_t *at, uint32_t count)
                               static_cast<int>(at[1] * h->workgroup[0]), static_cast<int>(at[2] * h->workgroup[1]) };
             if (regs[0xb81c] != h->workgroup[0] || regs[0xb820] != h->workgroup[1])
                 fault("%s runs with other groups", kShaders[shader].file);
-            if (shader == PLAN_COLOR || shader == PLAN_RESOLVE)
+            if (shader == PLAN_COLOR || is_resolve(shader))
                 work.written.push_back(image(d, shader == PLAN_COLOR ? 1 : 6).address);
-            t += cost_ms(shader) * kNsPerMs;
+            t += cost_ms(d) * kNsPerMs;
             work.ops.push_back({ Op::Run, d, 0, 0, 0 });
         } else if (code == 0x49u) {
             const uint32_t data = at[2] >> 29;
@@ -391,10 +460,11 @@ void finish(const Work &work)
 
 /* the next refresh, by what is queued now: with VRR it waits for a picture, up to the longest one (as the PS5 Pro did on
  * 29 December 2026: 47.9 Hz with a range of 48 to 60 and nothing sent) */
+bool held(double refresh) { return refresh < con->shown_at + (con->each - 0.5) * con->settings.refresh_ms * kNsPerMs; }
 double next_refresh()
 {
     const double shortest = con->last_refresh + con->settings.refresh_ms * kNsPerMs;
-    if (con->settings.longest_ms <= 0.0)
+    if (con->settings.longest_ms <= 0.0 || held(shortest))
         return shortest;
     const double longest = con->last_refresh + con->settings.longest_ms * kNsPerMs;
     return con->queue.empty() ? longest : std::clamp(static_cast<double>(con->queue.front().asked_at), shortest, longest);
@@ -418,17 +488,23 @@ void gpu_idle(const char *when)
 void refresh()
 {
     con->last_refresh = next_refresh();
-    if (con->queue.empty())
+#ifdef PROTOTIPO_VRR
+    if (con->settings.stuck_at > 0 && con->state.flips >= con->settings.stuck_at)
         return;
+#endif
+    if (con->queue.empty() || held(con->last_refresh))
+        return;
+    con->shown_at = con->last_refresh;
     con->shown = con->queue.front();
     con->queue.pop_front();
     con->shown_us = con->now / 1000u + kOwnTimeOffsetUs;
     con->state.flips++;
     if (being_written(con->shown.picture))
         fault("a picture is shown before the GPU has finished it");
-    const double moment = static_cast<double>(con->shown.name >> 1 & 0xffffffffu), held = con->holds[con->shown.picture];
-    if (con->shown.name >> 33 <= 100u && !same(moment, held))
-        fault("the picture shown as moment %.0f holds %.2f", moment, held);
+    const double in_it = con->holds[con->shown.picture];
+    const double moment = con->settings.moment ? con->settings.moment(con->shown.name) : static_cast<double>(con->shown.name >> 1 & 0xffffffffu);
+    if (con->shown.name >> 33 <= 100u && !same(moment, in_it))
+        fault("the picture shown as moment %.0f holds %.2f", moment, in_it);
 }
 
 /* the GPU's ends and the screen's refreshes up to `to`, each at its time */
@@ -470,11 +546,12 @@ void sleep_until(uint64_t to)
         advance(to);
         return;
     }
-    std::unique_lock<std::mutex> hold(con->lock);
-    con->wake = to;
-    con->watching = false;
-    con->turn.notify_all();
-    con->turn.wait(hold, [] { return con->watching; });
+    Console *const mine = con; /* `con` may be another by the time it wakes: then this thread waits for good */
+    std::unique_lock<std::mutex> hold(mine->lock);
+    mine->wake = to;
+    mine->watching = false;
+    mine->turn.notify_all();
+    mine->turn.wait(hold, [mine] { return mine->watching; });
 }
 
 void *watcher_main(void *argument)
@@ -533,7 +610,18 @@ int video_close(int32_t)
     gpu_idle("the display is closed");
     return 0;
 }
-int video_rate(int32_t, int32_t rate) { return rate == 0 ? 0 : -1; }
+int video_rate(int32_t, int32_t rate)
+{
+#ifdef PROTOTIPO_VRR
+    if (rate != 0 && rate != 1)
+        return -1;
+#else
+    if (rate != 0)
+        return -1;
+#endif
+    con->each = rate + 1;
+    return 0;
+}
 void video_attribute(void *, uint64_t format, uint32_t tiling, uint32_t, uint32_t, uint64_t, uint32_t, uint64_t)
 {
     if (format != 0x8000000022000000ull || tiling != 0)
@@ -600,7 +688,8 @@ bool load_shaders(const std::string &folder)
 
 State run(const Settings &settings, const std::function<void()> &body)
 {
-    Console console;
+    std::unique_ptr<Console> own = std::make_unique<Console>();
+    Console &console = *own;
     con = &console;
     console.settings = settings;
     consola = { agc_init, acquire, no_error, submit, video_open, video_close, video_rate, video_attribute, video_register,
@@ -610,7 +699,10 @@ State run(const Settings &settings, const std::function<void()> &body)
         gpu_idle("the program ends");
     }
     con = nullptr;
-    return console.state;
+    const State state = console.state;
+    if (console.watcher)          /* left behind by a lost GPU: its thread still waits on this console */
+        static_cast<void>(own.release());
+    return state;
 }
 
 } // namespace falsa
@@ -622,7 +714,7 @@ using falsa::con;
 extern "C" {
 
 void consola_log_open(void) {}
-const char *consola_folder(void) { return CONSOLA_FOLDER; }
+const char *consola_folder(void) { return con->settings.folder.empty() ? CONSOLA_FOLDER : con->settings.folder.c_str(); }
 
 static void say(const char *format, va_list list)
 {
@@ -729,7 +821,12 @@ int falsa_join(pthread_t id, void **result)
 }
 int falsa_usleep(useconds_t us)
 {
-    falsa::sleep_until(con->now + static_cast<uint64_t>(us) * 1000u);
+    double late = 0.0;
+    if (con->settings.nap_late_ms > 0.0 && !falsa::on_watcher()) {
+        con->chance = con->chance * 1664525u + 1013904223u;
+        late = con->settings.nap_late_ms * falsa::kNsPerMs * (con->chance >> 8) / 16777216.0;
+    }
+    falsa::sleep_until(con->now + static_cast<uint64_t>(us) * 1000u + static_cast<uint64_t>(late));
     return 0;
 }
 

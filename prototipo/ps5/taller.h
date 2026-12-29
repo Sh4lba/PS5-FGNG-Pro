@@ -6,8 +6,13 @@
 
 #include "gpu.h"
 
+#ifdef PROTOTIPO_VRR /* one more of each: with VRR two flips may still wait when the next frame starts */
+#define TALLER_REAL  4u
+#define TALLER_MADE  3u
+#else
 #define TALLER_REAL  3u /* pictures for real frames: 0 .. 2 */
 #define TALLER_MADE  2u /* for generated ones: 3, 4 */
+#endif
 #define TALLER_FREE  (TALLER_REAL + TALLER_MADE)
 #define TALLER_CARD  TALLER_FREE /* the still picture between two stretches */
 #define TALLER_COUNT (TALLER_CARD + 1u)
@@ -18,6 +23,10 @@ struct taller {
     struct plan_ui ui;
     struct enlaces links;
     struct ng_image pictures[TALLER_COUNT];
+#ifdef PROTOTIPO_VRR
+    struct plan_sizes half; /* the motion field at half the size, in the same buffers */
+    struct plan_ui half_ui;
+#endif
 };
 
 /* a frame's work: the scene, and with `make` the frame half way between it and the real frame before it */
@@ -29,6 +38,11 @@ struct encargo {
     uint32_t slot;
     int make;           /* needs `vectors`, and those of the frame before in `older_slot` */
     uint32_t older, older_slot, made;
+#ifdef PROTOTIPO_VRR
+    const struct escena_bloque *scene; /* the scene's block as it is, in place of now, before and the HUD's numbers */
+    int cheap;                         /* the optimised passes: the field at half the size, the resolve's shortcut */
+    uint32_t load_turns, load_parts;   /* work for nothing after the scene: so many passes of so many turns */
+#endif
 };
 
 struct prueba {
@@ -43,6 +57,9 @@ uint32_t taller_frame(struct taller *t, const struct encargo *e); /* its number 
 /* the pair the Mac measured (frames 20 and 21 at 30 a second), and how long a frame takes. Leaves two pictures in the
  * log's folder: the generated one and the real one */
 struct prueba taller_check(struct taller *t);
+#ifdef PROTOTIPO_VRR
+void taller_save(const struct taller *t, uint32_t picture, const char *name); /* half its size each way, as PPM */
+#endif
 void *taller_picture(const struct taller *t, uint32_t picture);
 
 #endif

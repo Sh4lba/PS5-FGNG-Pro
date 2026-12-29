@@ -34,6 +34,16 @@ struct Settings {
     bool run_shaders = false;
     double refresh_ms = 1000.0 / 59.94;
     double longest_ms = 0.0;                 /* VRR: with no picture to show, a refresh lasts this long. 0 = no VRR */
+    double nap_late_ms = 0.0;                /* a sleep lasts up to this much longer than asked */
+    std::string folder;                      /* for the files the prototype writes; empty = the console's, which is not here */
+    /* the moment (1/60 s at a speed of 1) a picture with this name must hold; none = the name is that moment */
+    std::function<double(uint64_t)> moment;
+#ifdef PROTOTIPO_VRR
+    /* the GPU's time at 4K for FGNG's three groups, as it is and with the optimised passes; the field by its size */
+    double vectors_ms = 0.4, snap_ms = 0.12, field_ms = 1.06, resolve_ms = 1.97, short_resolve_ms = 1.4;
+    double turns_per_ms = 1402.0;            /* of the work for nothing (measured on the console, carga/) */
+    int stuck_at = 0;                        /* from this flip on the screen shows no other picture */
+#endif
 };
 
 struct State {

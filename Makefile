@@ -845,6 +845,59 @@ $(BUILD)/host/prototipo_app_test.ok: tests/host/prototipo_app_test.cpp $(BUILD)/
 	$(BUILD)/host/prototipo_app_test $(BUILD)/release/shaders
 	@touch $@
 
+# --- el prototipo de 28 a 56 con VRR (prototipo/vrr): FGNG tal cual contra las pasadas optimizadas. El de 30 a 60 no cambia: lo suyo va
+# detras de PROTOTIPO_VRR, y prototipo-ps5 sigue saliendo igual, byte a byte
+VRR := $(BUILD)/vrr
+VRR_NGS := $(VRR)/shaders/snap_medio.ngs $(VRR)/shaders/resolve_atajo.ngs $(VRR)/shaders/carga.ngs
+VRR_H := $(wildcard prototipo/*.h prototipo/ps5/*.h prototipo/vrr/*.h) common/ng_pace.h gpu/ng_gpu.h common/ng_shader_file.h
+VRR_C := prototipo/ps5/gpu.c prototipo/ps5/pantalla.c prototipo/ps5/taller.c $(wildcard prototipo/vrr/*.c) prototipo/enlaces.c prototipo/cuenta.c \
+         prototipo/plan.c gpu/ng_gpu_words.c
+VRR_VERSION ?= 4
+
+$(VRR)/shaders/resolve_atajo.comp: tools/mac/pon_atajo.py shaders/motion/resolve.comp shaders/prototipo/atajo.glsl $(wildcard shaders/motion/*.glsl)
+	$(PY) tools/mac/pon_atajo.py $@
+$(VRR)/shaders/resolve_atajo.ngs: $(VRR)/shaders/resolve_atajo.comp tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	node tools/mac/un_shader.js $< $(BUILD)/release/gen $@ -DATAJO=16.0
+$(VRR)/shaders/snap_medio.ngs: shaders/prototipo/snap_medio.comp tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	@mkdir -p $(@D)
+	node tools/mac/un_shader.js $< $(BUILD)/release/gen $@
+$(VRR)/shaders/carga.ngs: carga/carga.comp tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	@mkdir -p $(@D)
+	node tools/mac/un_shader.js $< $(BUILD)/release/gen $@
+
+prototipo/vrr/cargas.h: tools/mac/saca_cargas.py tests/host/ritmo_traza.csv
+	$(PY) tools/mac/saca_cargas.py > $@
+
+# los shaders como arrays en C, para el ELF: los de FGNG y los tres de aqui (tools/empaqueta la aplicacion: herramientas/empaquetar_app_vrr.sh)
+vrr-ps5: $(VRR)/gen/.ok
+$(VRR)/gen/.ok: $(VRR_NGS) $(BUILD)/release/shaders/.ok tools/bin2c.py
+	@mkdir -p $(@D)
+	@set -e; for s in $(PROTO_PS5_S:%=$(BUILD)/release/shaders/%.ngs) $(VRR_NGS); do \
+	    $(PY) tools/bin2c.py proto_$$(basename $$s .ngs) $$s $(@D)/$$(basename $$s .ngs).c; done
+	@touch $@
+
+# el programa de la consola sobre la consola de mentira, con los shaders optimizados tambien en C++
+VRR_FAKE := $(foreach f,$(VRR_C),$(VRR)/host/$(notdir $(f:.c=.o)))
+$(VRR)/host/.ok: $(VRR_C) $(VRR_H) $(wildcard prototipo/mac/consola_falsa.*) $(VRR_NGS) $(BUILD)/host/prototipo_test.ok
+	@mkdir -p $(@D)
+	$(PY) tools/glsl2cpp.py $(VRR)/shaders/resolve_atajo.comp pass_resolve_atajo $(@D)/resolve_atajo.cpp -DATAJO=16.0
+	$(PY) tools/glsl2cpp.py shaders/prototipo/snap_medio.comp pass_snap_medio $(@D)/snap_medio.cpp
+	@set -e; for n in resolve_atajo snap_medio; do $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(@D)/paso_$$n.o $(@D)/$$n.cpp; done
+	@set -e; for f in $(VRR_C); do \
+	    $(HOSTCC) $(HOSTFP) -std=gnu11 -O1 -g $(WARN) -DPROTOTIPO_VRR $(PROTO_FAKE) -c -o $(@D)/$$(basename $$f .c).o $$f; done
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -DPROTOTIPO_VRR -Itests/host -c -o $(@D)/consola_falsa.o prototipo/mac/consola_falsa.cpp
+	@touch $@
+VRR_LINK = $(VRR)/host/consola_falsa.o $(VRR_FAKE) $(VRR)/host/paso_resolve_atajo.o $(VRR)/host/paso_snap_medio.o \
+           $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+
+VRR_PARTES := imagen programa tropiezos rechazos faltas
+$(BUILD)/host/prototipo_vrr_test.ok: tests/host/prototipo_vrr_test.cpp $(VRR)/host/.ok
+	@mkdir -p $(foreach p,$(VRR_PARTES),$(VRR)/salida/$(p))
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -DPROTOTIPO_VRR -Itests/host -o $(BUILD)/host/prototipo_vrr_test tests/host/prototipo_vrr_test.cpp $(VRR_LINK)
+	@for p in $(VRR_PARTES); do $(BUILD)/host/prototipo_vrr_test $(BUILD)/release/shaders $$p $(VRR)/salida/$$p > $(VRR)/salida/$$p.log 2>&1 & \
+	    eval "id_$$p=$$!"; done; mal=0; for p in $(VRR_PARTES); do eval "wait \$$id_$$p" || mal=1; cat $(VRR)/salida/$$p.log; done; exit $$mal
+	@touch $@
+
 # --- release must not carry debug text ---
 # every debug format string starts with NGDBG (common/ng_debug.h); debug switch names must be absent too
 check-release: loader

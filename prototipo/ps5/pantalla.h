@@ -17,6 +17,13 @@ int pantalla_flip(uint32_t picture, uint64_t nombre);    /* shown from the next 
  * waits, down to 48 Hz (seen on a PS5 Pro); a picture for every refresh keeps it at 60 */
 void pantalla_hold(void);
 void pantalla_settle(void);                              /* until no flip waits */
+#ifdef PROTOTIPO_VRR
+/* a flip without waiting for the one before: up to three may wait. 0, or the system's answer (told in the log) */
+int pantalla_lanza(uint32_t picture, uint64_t nombre);
+uint64_t pantalla_a_la_vista(void); /* the name of the picture on the screen now; 0 = not told */
+/* each picture stays at least this many refreshes: 1, or 2 as in a game at 30 a second. 0, or the system's answer */
+int pantalla_cada(uint32_t refreshes);
+#endif
 
 /* a thread that notes each change of the picture shown */
 int pantalla_watch(void);

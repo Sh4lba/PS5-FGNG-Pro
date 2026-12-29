@@ -14,6 +14,12 @@
 #define TIMED_SKIP    2
 #define COMPARED      3u /* one pixel of every three each way: the picture is slow for the CPU to read */
 #define CHECK_TIME(moment) ((moment) / 60.0)
+#ifdef PROTOTIPO_VRR
+#define LOAD_SIDE 512u /* carga/bloque.h CAR_LADO */
+#define LOAD_BYTES(t) (t)->links.load.bytes
+#else
+#define LOAD_BYTES(t) 0u
+#endif
 
 static int buffer_take(struct taller *t, struct enlace_buffer *b, uint32_t words)
 {
@@ -34,7 +40,7 @@ static uint64_t bytes_for(const struct taller *t)
     const struct plan_sizes *const s = &t->sizes;
     const uint64_t words = (uint64_t)s->snap + s->dilated + s->keys + s->field + s->ui_buffer + s->ui_state;
     return TALLER_COUNT * (t->pictures[0].bytes + PICTURE_ALIGN) + words * 4u + t->links.motion.bytes + t->links.depth.bytes +
-           8u * BUFFER_ALIGN + gpu_memory();
+           8u * BUFFER_ALIGN + gpu_memory() + LOAD_BYTES(t);
 }
 
 static int describe(struct taller *t)
@@ -44,6 +50,9 @@ static int describe(struct taller *t)
     bad |= ng_image_linear(&t->links.depth, NG_FMT_R32F, (uint32_t)s->rw, (uint32_t)s->rh);
     for (uint32_t i = 0; i < TALLER_COUNT; i++)
         bad |= ng_image_tiled(&t->pictures[i], NG_FMT_RGBA8, (uint32_t)s->w, (uint32_t)s->h);
+#ifdef PROTOTIPO_VRR
+    bad |= ng_image_linear(&t->links.load, NG_FMT_RGBA8, LOAD_SIDE, LOAD_SIDE);
+#endif
     return bad || t->links.motion.pitch != t->links.depth.pitch ? -1 : 0;
 }
 
@@ -59,6 +68,10 @@ static int take_all(struct taller *t)
         buffer_take(t, &l->keys, s->keys) != 0 || buffer_take(t, &l->field, s->field) != 0 ||
         buffer_take(t, &l->ui_buffer, s->ui_buffer) != 0 || buffer_take(t, &l->ui_state, s->ui_state) != 0)
         return -1;
+#ifdef PROTOTIPO_VRR
+    if (image_take(t, &l->load, BUFFER_ALIGN) != 0)
+        return -1;
+#endif
     return gpu_start(&t->memory);
 }
 
@@ -70,6 +83,11 @@ int taller_open(struct taller *t, int32_t w, int32_t h, int32_t rw, int32_t rh)
         return -1;
     }
     t->ui = plan_ui_block(&t->sizes);
+#ifdef PROTOTIPO_VRR
+    if (plan_layout(&t->half, w, h, rw / 2, rh / 2) != 0)
+        return -1;
+    t->half_ui = plan_ui_block(&t->half);
+#endif
     if (memoria_take(&t->memory, bytes_for(t)) != 0)
         return -1;
     if (take_all(t) == 0)
@@ -89,6 +107,22 @@ void *taller_picture(const struct taller *t, uint32_t picture)
     return (void *)(uintptr_t)t->pictures[picture].address;
 }
 
+#ifdef PROTOTIPO_VRR
+static void put_made(struct taller *t, struct cinta *c, const struct encargo *e, struct enlaces *l)
+{
+    struct plan_pass passes[PLAN_MAX];
+    l->older = t->pictures[e->older], l->newer = t->pictures[e->real], l->dst = t->pictures[e->made];
+    const int count = plan_frame(passes, e->cheap ? &t->half : &t->sizes, e->older_slot, e->slot, HALF, 1);
+    for (int i = 0; i < count; i++) {
+        if (passes[i].shader == PLAN_RESOLVE)
+            gpu_mark(c, GPU_MAKE);
+        if (passes[i].shader == PLAN_RESOLVE && e->cheap)
+            passes[i].shader = PLAN_RESOLVE_SHORT;
+        cinta_pass(c, &passes[i], e->cheap ? &t->half_ui : &t->ui, l);
+    }
+    gpu_mark(c, GPU_RESOLVE);
+}
+#else
 static void put_made(struct taller *t, struct cinta *c, const struct encargo *e, struct enlaces *l)
 {
     struct plan_pass passes[PLAN_MAX];
@@ -98,11 +132,16 @@ static void put_made(struct taller *t, struct cinta *c, const struct encargo *e,
         cinta_pass(c, &passes[i], &t->ui, l);
     gpu_mark(c, GPU_MAKE);
 }
+#endif
 
 uint32_t taller_frame(struct taller *t, const struct encargo *e)
 {
     const struct plan_sizes *const s = &t->sizes;
+#ifdef PROTOTIPO_VRR
+    const struct escena_bloque scene = e->scene ? *e->scene : escena_en(e->now, e->before, s->w, s->h, s->rw, s->rh, t->links.motion.pitch, e->from_fps, e->to_fps);
+#else
     const struct escena_bloque scene = escena_en(e->now, e->before, s->w, s->h, s->rw, s->rh, t->links.motion.pitch, e->from_fps, e->to_fps);
+#endif
     struct enlaces links = t->links;
     links.dst = t->pictures[e->real];
     struct cinta *const c = gpu_begin();
@@ -110,9 +149,20 @@ uint32_t taller_frame(struct taller *t, const struct encargo *e)
     if (e->vectors)
         cinta_scene(c, PLAN_VECTORS, &scene, &links);
     gpu_mark(c, GPU_SCENE);
+#ifdef PROTOTIPO_VRR
+    for (uint32_t i = 0; i < e->load_parts; i++)
+        cinta_load(c, e->load_turns, &links);
+    if (e->load_parts)
+        gpu_mark(c, GPU_LOAD);
+#endif
     if (e->vectors) {
         struct plan_pass snap;
+#ifdef PROTOTIPO_VRR /* the optimised copy keeps, of every 2 x 2, the nearest */
+        plan_snap(&snap, e->cheap ? &t->half : s, e->slot);
+        snap.shader = e->cheap ? PLAN_SNAP_HALF : PLAN_SNAP;
+#else
         plan_snap(&snap, s, e->slot);
+#endif
         cinta_pass(c, &snap, &t->ui, &links);
         gpu_mark(c, GPU_SNAP);
     }
@@ -147,6 +197,13 @@ static void save(const struct taller *t, uint32_t picture, const char *name)
     if (bad)
         consola_log("%s ha quedado incompleto", path);
 }
+
+#ifdef PROTOTIPO_VRR
+void taller_save(const struct taller *t, uint32_t picture, const char *name)
+{
+    save(t, picture, name);
+}
+#endif
 
 struct prueba taller_check(struct taller *t)
 {
