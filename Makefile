@@ -910,3 +910,54 @@ $(BUILD)/host/presupuesto_test.ok: tests/host/presupuesto_test.c $(wildcard pres
 	    compacto/lanza.c gpu/ng_gpu_words.c $(PRESUPUESTO_T:%=$(BUILD)/presupuesto/%.o)
 	$(@:.ok=)
 	@touch $@
+
+# --- la prueba de entrada (entrada/): el nucleo de FGNG dentro del juego con su generacion en espera. No genera fotogramas. Junta la
+# pieza unica, la del cambio de imagen y el nucleo, los tres como los compila FGNG
+ENTRADA_C := entrada/entrada.c entrada/engancha.c entrada/nucleo.c entrada/comprueba.c
+ENTRADA_H := entrada/entrada.h entrada/bloque.h compacto/bloque.h arranque/sistema.h sonda/posiciones.h common/ng_inject.h common/ng_launch.h
+ENTRADA_GEN := $(BUILD)/entrada/gen/lanza_bin.c $(BUILD)/entrada/gen/stub_bin.c $(BUILD)/entrada/gen/core_img.c
+entrada: $(BUILD)/entrada/entrada.elf
+
+$(BUILD)/entrada/gen/lanza_bin.c: $(BUILD)/compacto/lanza.bin tools/bin2c.py
+	@mkdir -p $(@D)
+	$(PY) tools/bin2c.py ent_lanza_bin $< $@
+$(BUILD)/entrada/gen/stub_bin.c: $(BUILD)/release/core/stub.bin tools/bin2c.py
+	@mkdir -p $(@D)
+	$(PY) tools/bin2c.py ng_stub_bin $< $@
+$(BUILD)/entrada/gen/core_img.c: $(BUILD)/release/core/core.img tools/bin2c.py
+	@mkdir -p $(@D)
+	$(PY) tools/bin2c.py ng_core_img $< $@
+
+$(BUILD)/entrada/entrada.elf: entrada/ps5.c $(ENTRADA_C) $(ENTRADA_H) $(ENTRADA_GEN) arranque/consola.h sonda/comun_ps5.h loader/access.h \
+                              loader/hold.h $(BUILD)/host/entrada_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o $@ entrada/ps5.c $(ENTRADA_C) \
+	    $(ENTRADA_GEN)
+
+# el nucleo y la pieza del cambio de imagen compilados para este ordenador: tools/nucleo_nativo.py dice que cambia
+ENTRADA_NAT := $(BUILD)/entrada/nativo
+$(ENTRADA_NAT)/.ok: $(CORE_C) core/stub.c core/blobs.S core/blobs_fsr3.S $(wildcard core/*.h common/*.h gpu/*.h) tools/nucleo_nativo.py \
+                    $(BUILD)/release/core/core.img
+	$(PY) tools/nucleo_nativo.py $(@D)
+	for f in $(patsubst core/%,$(ENTRADA_NAT)/%,$(filter core/%,$(CORE_C))) $(ENTRADA_NAT)/stub.c gpu/ng_gpu_words.c common/ng_switch.c; do \
+	    $(HOSTCC) -std=gnu11 -O2 -g -fvisibility=hidden $(WARN) -Icore -c $$f -o $(@D)/$$(basename $$f .c).o || exit 1; done
+	$(MAKE) -s --no-print-directory entrada-archivos
+	@touch $@
+.PHONY: entrada entrada-archivos
+entrada-archivos: E := $(BUILD)/release/shaders
+entrada-archivos:
+	$(HOSTCC) -c $(ENTRADA_NAT)/blobs.S -o $(ENTRADA_NAT)/blobs.o $(call fsr3_blob_defs,release) \
+	    $(foreach p,resolve snap clear prep keys write down up holes guard_ref guard_mask guard_grow guard_rec guard_apply ui_mask \
+	        ui_check ui_hud0 ui_hud1 ui_motion0 ui_motion1 resolve_hdr,-DNG_MOTION_$(shell echo $(p) | tr a-z A-Z)='"$(E)/motion/$(p).ngs"') \
+	    $(foreach p,view fill copy blend overlay overlay_hdr,-DNG_PROBE_$(shell echo $(p) | tr a-z A-Z)='"$(E)/probe/$(p).ngs"') \
+	    -DNG_POST_SHARPEN='"$(E)/post/sharpen.ngs"' -DNG_POST_SHARPEN_HDR='"$(E)/post/sharpen_hdr.ngs"' \
+	    -DNG_TEXT_TEXT='"$(E)/text/text.ngs"' -DNG_TEXT_TEXT_HDR='"$(E)/text/text_hdr.ngs"' \
+	    -DNG_TEXT_FONT='"$(BUILD)/text_font.bin"' -DNG_TEXT_PICTURE='"$(BUILD)/text_sunset.bin"' -DNG_TEXT_CARD='"$(CARD_GLYPHS)"'
+
+$(BUILD)/host/entrada_test.ok: tests/host/entrada_test.c tests/host/entrada_juego.h tests/host/entrada_gpu.h $(ENTRADA_C) $(ENTRADA_H) \
+                               compacto/lanza.c $(ENTRADA_NAT)/.ok $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC -Icore \
+	    -o $(@:.ok=) tests/host/entrada_test.c $(ENTRADA_C) compacto/lanza.c $(ENTRADA_NAT)/*.o
+	$(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/release/core/core.img
+	@touch $@
