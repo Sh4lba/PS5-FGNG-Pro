@@ -680,6 +680,25 @@ static void cuentas(unsigned n)
     EXPECT(vistos > hechos * 0.995 && vistos <= hechos);
 }
 
+static uint8_t *lee_archivo(const char *nombre, uint32_t *bytes);
+
+/* el corte lateral que se vio el 29 de diciembre de 2026: cada fotograma generado sabe que el mapa es el grande, y las dos comprobaciones de
+ * que elementos hay son las nuestras y no las de FGNG, que encienden las cajas con la camara parada (tools/nucleo_integrado.py) */
+static void mapa_y_cajas(unsigned n)
+{
+    static const char *const de_fgng[2] = { "build/release/shaders/motion/ui_hud0.ngs", "build/release/shaders/motion/ui_hud1.ngs" };
+    static const int suyo[2] = { DE_ng_motion_ui_hud0, DE_ng_motion_ui_hud1 };
+    uint32_t bytes;
+    const uint8_t *const p = lee_archivo(de_fgng[n], &bytes);
+    const struct ngs_header *const sh = (const void *)p, *const nuestro = (const void *)programa[suyo[n]].archivo;
+    EXPECT(!memmem(piezas.nucleo, piezas.nucleo_bytes, p + sh->header_bytes, sh->code_bytes));
+    EXPECT(memmem(piezas.nucleo, piezas.nucleo_bytes, programa[suyo[n]].archivo + nuestro->header_bytes, nuestro->code_bytes));
+    prepara(30);
+    EXPECT(integra(1) == ENT_CONSEGUIDO && gp.interpolados > 300);
+    EXPECT(gp.lanzados[suyo[n]] > 300 && gp.interfaz >= 3 * 300 && !gp.interfaz_mal);
+    recogido();
+}
+
 static uint8_t *lee_archivo(const char *nombre, uint32_t *bytes)
 {
     FILE *f = fopen(nombre, "rb");
@@ -724,7 +743,7 @@ int main(int argc, char **argv)
     }
     static const struct { const char *nombre; void (*caso)(unsigned); unsigned cuantos; } lista[] = {
         { "en espera", en_espera, 2 }, { "genera", genera, 5 }, { "cuentas", cuentas, 2 }, { "pantalla fija", pantalla_fija, 2 },
-        { "empieza", empieza, 4 }, { "nadie avisa", nadie_avisa, 1 }, { "vuelve a ir sobrado", vuelve_a_ir_sobrado, 1 }, { "menu en medio", menu_en_medio, 2 }, { "otra medida", otra_medida, 3 },
+        { "mapa y cajas", mapa_y_cajas, 2 }, { "empieza", empieza, 4 }, { "nadie avisa", nadie_avisa, 1 }, { "vuelve a ir sobrado", vuelve_a_ir_sobrado, 1 }, { "menu en medio", menu_en_medio, 2 }, { "otra medida", otra_medida, 3 },
         { "sin partida", sin_partida, 1 }, { "muy lento", muy_lento, 1 }, { "gpu parada", gpu_parada, 1 }, { "juego quieto", juego_quieto, 2 },
         { "niega", niega, 4 }, { "sin memoria", sin_memoria, 2 }, { "imagen de 8 bits", imagen_de_8_bits, 1 },
         { "sin sitio en la lista", sin_sitio_en_la_lista, 2 }, { "piden parar", piden, 5 }, { "se cierra", se_cierra, 13 },

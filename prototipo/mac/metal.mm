@@ -3,6 +3,7 @@
  *   metal <carpeta .metal> <variante> paridad           la imagen contra la de los mismos shaders en CPU (medir.cpp)
  *   metal <carpeta .metal> fgng parejas                las ocho parejas que mide la consola, en esta GPU
  *   metal <carpeta .metal> fgng prueba                 lo anterior, y que la version barata no salga peor que FGNG
+ *   metal <carpeta .metal> integrado pruebainterfaz    que la interfaz del juego no salga cortada (la escena, tools/mac/escena_juego.py)
  *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
  *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
  *     interfaz  n fotogramas seguidos: que elementos da por visibles y que parte sale mal en sus cajas y en el mapa (QUIETOS, INTERFAZ)
@@ -196,6 +197,30 @@ public:
             si |= (e == 1 ? nv >= 4 && nh >= 1 : nv >= 6 && nh >= 3) || (w[6] >> (6 * e) & 63u) ? 1u << e : 0u;
         }
         return si;
+    }
+
+    /* las cajas de la interfaz donde el mundo se mueve segun FGNG (los bits 0..4 de ST_SIZE), contra los vectores de la escena mirados uno a uno.
+     * Donde se mueve entre un tercio y dos tercios, o casi todo es cielo, no se dice nada. Devuelve las que estan mal; `vistas`, las miradas */
+    unsigned cajas_mal(unsigned &vistas)
+    {
+        static const int caja[5][4] = { { 3495, 48, 3785, 205 }, { 60, 45, 540, 215 }, { 60, 1387, 675, 1627 }, { 2990, 1560, 3780, 2112 }, { 3150, 760, 3800, 1060 } };
+        const auto *const m = static_cast<const __fp16 *>(buferes_["EscMotion"].contents);
+        const unsigned dice = static_cast<const uint32_t *>(buferes_["NgUiState"].contents)[20];
+        unsigned mal = 0;
+        for (unsigned e = 0; e < 5; e++) {
+            long todos = 0, con = 0, van = 0;
+            for (int y = caja[e][1] * size_.rh / 2160; y < caja[e][3] * size_.rh / 2160; y++)
+                for (int x = caja[e][0] * size_.rw / 3840; x < caja[e][2] * size_.rw / 3840; x++, todos++) {
+                    const double a = m[2 * (y * size_.rw + x)], b = m[2 * (y * size_.rw + x) + 1];
+                    con += a > -9000.0, van += a > -9000.0 && std::hypot(a, b) * 3840 / size_.rw >= 4.0;
+                }
+            const double parte = con ? static_cast<double>(van) / static_cast<double>(con) : 0.5;
+            if (con * 20 < todos || (parte > 0.33 && parte < 0.67))
+                continue;
+            vistas |= (parte > 0.5 ? 1u : 256u) << e;
+            mal |= (dice >> e & 1u) != (parte > 0.5 ? 1u : 0u) ? 1u << e : 0u;
+        }
+        return mal;
     }
 
 private:
@@ -519,13 +544,15 @@ int parpadeo(const std::string &carpeta, const Variante &v, Size size, const std
     return 0;
 }
 
+int del_entorno_o(const char *n, int si_no) { return std::getenv(n) ? del_entorno(n) : si_no; }
+
 /* QUIETOS=n: antes de moverse, n fotogramas con la camara parada, como quien se para y echa a andar. Lo que las pasadas de la interfaz
  * recuerdan de esos fotogramas (que elementos dan por visibles) llega asi al primero que se mueve */
-void parada(Tarjeta &g, int par)
+void parada(Tarjeta &g, int par, int quietos = 0)
 {
     const auto guarda = movement;
     movement.centre = par - 1, movement.speed = 0.0, movement.turn = 0.0;
-    for (int i = del_entorno("QUIETOS"); i > 0; i--)
+    for (int i = del_entorno_o("QUIETOS", quietos); i > 0; i--)
         g.prepara(par - 1), g.genera(par - 1);
     movement = guarda;
 }
@@ -564,6 +591,47 @@ int interfaz(const std::string &carpeta, const Variante &v, Size size, int cuant
         }
     }
     return 0;
+}
+
+/* la prueba del corte lateral, a media medida: despues de una parada, sin nada en las cajas de la interfaz no se da ningun elemento por visible,
+ * con un aviso en la del telefono si, y el mapa grande no sale cortado. Las cotas, entre lo que sale (elementos 0 y 8; mapa 1,1 a 3,4 % mal) y lo
+ * que salia (10 y 14; 6 a 15 %) */
+int prueba_interfaz(const std::string &carpeta)
+{
+    const Size size{ 1920, 1080, 1280, 720 };
+    const std::vector<Caja> mapa{ { 0, 1479, 1058, 2160 } };
+    int mal = 0;
+    for (const char *escena : { "color_juego", "color_juego_telefono" }) {
+        const bool telefono = std::string(escena) != "color_juego";
+        setenv("INTERFAZ", escena, 1);
+        for (const Prueba &q : { Prueba{ 30, 1, 100, 0 }, Prueba{ 30, 1, 100, 60 }, Prueba{ 30, 1, 0, 90 } }) {
+            Tarjeta g(carpeta, size, *busca_variante("integrado"));
+            mueve(q, q.par), parada(g, q.par, 3);
+            const unsigned parado = g.elementos();
+            g.prepara(q.par), g.genera(q.par);
+            const unsigned si = g.elementos();
+            const double cortado = mal_en(g.lee("dst"), g.lee("real"), size, mapa);
+            const bool bien = !parado && (telefono ? (si & 8u) != 0 : si == 0) && cortado < 5.0;
+            std::printf("%s, %g %% y %g grados/s: elementos %u parado y %u en marcha, mapa mal %.2f %%%s\n", escena, q.velocidad, q.giro, parado, si, cortado,
+                        bien ? "" : "  MAL");
+            mal += !bien;
+        }
+    }
+    setenv("INTERFAZ", "color_juego", 1);
+    unsigned vistas = 0; /* cada caja, alguna vez en marcha (1..16) y alguna vez quieta (256..4096) */
+    for (const Prueba &q : { Prueba{ 30, 1, 0, 0 }, Prueba{ 34, 1, 0, 0 }, Prueba{ 30, 1, 12, 0 }, Prueba{ 45, 1, 25, 0 }, Prueba{ 30, 1, 100, 0 }, Prueba{ 20, 1, 0, 4 },
+                             Prueba{ 20, 1, 0, 60 }, Prueba{ 270, 1, 2, 0 } /* las barras, sobre un 83 % de cielo */ }) {
+        Tarjeta g(carpeta, size, *busca_variante("integrado"));
+        mueve(q, q.par), g.prepara(q.par), g.genera(q.par);
+        const unsigned malas = g.cajas_mal(vistas);
+        if (malas)
+            std::printf("%g %% y %g grados/s: en las cajas %u se equivoca de si el mundo se mueve  MAL\n", q.velocidad, q.giro, malas);
+        mal += malas != 0;
+    }
+    std::printf("cajas vistas en marcha %u y quietas %u\n", vistas & 31u, vistas >> 8);
+    mal += (vistas & 31u) != 31u || vistas >> 8 != 31u;
+    std::printf("interfaz: %s\n", mal ? "MAL" : "bien");
+    return mal != 0;
 }
 
 int foto(const std::string &carpeta, const Variante &v, Size size, int par, const std::string &donde)
@@ -666,6 +734,8 @@ int main(int argc, char **argv)
             return paridad(carpeta, *v);
         if (modo == "parejas")
             return las_parejas(carpeta);
+        if (modo == "pruebainterfaz")
+            return prueba_interfaz(carpeta);
         if (modo == "prueba")
             return prueba(carpeta);
         if (argc < 13)

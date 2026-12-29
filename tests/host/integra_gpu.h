@@ -67,6 +67,7 @@ static struct {
     uint64_t latencias[2];
     int anterior_interpolado;
     unsigned callada_desde; /* la GPU se para */
+    unsigned interfaz, interfaz_mal; /* las pasadas que tratan la interfaz del juego; las que no llevan los ajustes de mira_interfaz */
     int32_t niega_hilo, niega_ritmo;
     unsigned niega_cambios_desde, cambios_del_hilo;
     int ritmo;
@@ -198,6 +199,17 @@ static int solo_lee(int cual, unsigned enlace)
     return enlace == 1 && (cual == DE_ng_probe_copy || cual == DE_ng_post_sharpen || cual == DE_ng_post_sharpen_hdr);
 }
 
+/* con las imagenes de 10 bits del juego, las pasadas que tratan su interfaz: el mapa, el grande (8192), y las cajas de los elementos (64). Son
+ * las que comprueban que elementos hay y la que hace la imagen; sin el primero, la parte del mapa que no tiene el pequeno sale cortada */
+#define INTERFAZ_DE_GTA (8192u | 256u | 64u | 16u)
+static void mira_interfaz(int cual, unsigned enlace, const uint32_t *bloque)
+{
+    if (enlace != (cual == DE_ng_motion_resolve_hdr ? 8u : cual == DE_ng_motion_ui_hud0 || cual == DE_ng_motion_ui_hud1 ? 0u : ~0u))
+        return;
+    gp.interfaz++;
+    gp.interfaz_mal += (bloque[0] & INTERFAZ_DE_GTA) != INTERFAZ_DE_GTA;
+}
+
 /* lo que un programa lee y escribe. 0 = todo en su sitio */
 static int gpu_mira_datos(int cual, const struct ngs_header *sh, const uint8_t *tabla, uint64_t desde, uint64_t hasta)
 {
@@ -209,6 +221,7 @@ static int gpu_mira_datos(int cual, const struct ngs_header *sh, const uint8_t *
             const uint64_t en = w[0] | (uint64_t)(w[1] & 0xffff) << 32, paso = w[1] >> 16 & 0x3fff;
             if (!gfx.suya(en, (paso ? paso : 1) * (uint64_t)w[2]))
                 return -100 - (int)i;
+            mira_interfaz(cual, b[i].binding, (const void *)(uintptr_t)en);
             continue;
         }
         const struct gpu_imagen m = gpu_lee_imagen(w);

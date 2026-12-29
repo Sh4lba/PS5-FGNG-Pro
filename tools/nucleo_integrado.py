@@ -175,7 +175,7 @@ CAMBIOS = {
         (RELEASE, RELEASE_MIRA, 1), (DOS, DOS_APUNTA, 1),
         (PAUSA, PAUSA + "        if (g->flip_status_rc == 0)\n            pace_en_pausa(g->flip_status, (uint32_t)index);\n", 1),
     ],
-    "core/ui.c": [(HUD_FIX, HUD_FIX + "    flags |= (NG_SW(&cfg, hud_fix) & 32) ? 8192u : 0u; /* UI_MAPA_GRANDE (uihud.comp, uiexact.glsl) */\n", 1)],
+    "core/ui.c": [(HUD_FIX, HUD_FIX + "    flags |= (NG_SW(&cfg, hud_fix) & 32) ? 8192u : 0u; /* UI_MAPA_GRANDE (uihud.comp) */\n", 1)],
     "core/core.h": [("void pace_reset(void);", "void pace_reset(void);\nvoid pace_pedido(uint64_t cuando);\n"
                      "void pace_en_pausa(const volatile uint64_t *estado, uint32_t pantalla);\n"
                      "void pace_visto(const volatile uint64_t *estado);\n"
@@ -183,7 +183,6 @@ CAMBIOS = {
     "switches/switches.def": [("NG_SWITCH(intro,       DEBUG, 1, 0,   1, 0,", "NG_SWITCH(intro,       DEBUG, 0, 0,   1, 0,", 1)],
 }
 MAPA_GRANDE = "const uint UI_MAPA_GRANDE = 8192u; // hud_fix 32: el mapa del juego es el grande, lo vea o no la comprobacion (no es de FGNG)\n"
-GRANDE = "bool ui_map_large() { return hud_large(ui.frame, uist.w[ST_HUD]); }\n"
 PRINCIPAL = "void main()\n{\n#if HALF == 0\n"
 MUEVE = """#if HALF == 0
 // No es de FGNG: el mundo se mueve por la caja del elemento e? Los bordes quietos que cuenta la mitad 1 solo dicen "interfaz" si es asi: con la
@@ -215,17 +214,15 @@ MIRA_CAJAS = """    if ((ui.flags & UI_BOXES) != 0u) // bits 0..4 de ST_SIZE, li
         for (uint e = 0u; e < HUD_ELEMENTS; e++)
             uist.w[ST_SIZE] |= mundo_mueve(e, large) ? 1u << e : 0u;
 """
-LARGE0, LARGE1 = "    const bool large = leftL != 0u;\n", "    const bool large = hud_large(ui.frame, uist.w[ST_HUD]);\n"
+LARGE = "    const bool large = leftL != 0u;\n" # de aqui lo leen, en ST_HUD, la mitad 1 y la pasada que hace la imagen
 VOTOS = "        for (; i < base + nx * ny; i += stride) {\n"
 HUD = [(PRINCIPAL, MAPA_GRANDE + MUEVE + PRINCIPAL, 1),
-       (LARGE0, "    const bool large = leftL != 0u || (ui.flags & UI_MAPA_GRANDE) != 0u;\n" + MIRA_CAJAS, 1),
-       (LARGE1, "    const bool large = hud_large(ui.frame, uist.w[ST_HUD]) || (ui.flags & UI_MAPA_GRANDE) != 0u;\n", 1),
+       (LARGE, "    const bool large = leftL != 0u || (ui.flags & UI_MAPA_GRANDE) != 0u;\n" + MIRA_CAJAS, 1),
        (VOTOS, "        const bool vale = (uist.w[ST_SIZE] >> e & 1u) != 0u; // la mitad 0 de este fotograma\n" + VOTOS +
         "            if (!vale)\n                continue;\n", 1)]
 LEIDO = "    // this pixel in A and in B: read once here"
 ATAJO_ARCHIVOS = "#if NG_HDR\n#include \"atajo10.glsl\"\n#else\n#include \"atajo.glsl\"\n#endif\n\nvoid main()\n"
 RESOLVE = [("void main()\n", ATAJO_ARCHIVOS, 1), (LEIDO, "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + LEIDO, 1)]
-PASADAS = {"uihud.comp": HUD, "uiexact.glsl": [(GRANDE, MAPA_GRANDE + GRANDE.replace("return ", "return (ui.flags & UI_MAPA_GRANDE) != 0u || "), 1)]}
 CARPETAS = ("core", "common", "gpu", "switches")
 
 
@@ -256,8 +253,7 @@ def main():
     (pasadas / "resolve_atajo.comp").write_text(cambia("resolve.comp", pathlib.Path("shaders/motion/resolve.comp").read_text(), RESOLVE))
     for archivo in [*pathlib.Path("shaders/motion").glob("*.glsl"), pathlib.Path("shaders/prototipo/atajo.glsl"), pathlib.Path("shaders/integra/atajo10.glsl")]:
         shutil.copy(archivo, pasadas)
-    for nombre, cambios in PASADAS.items():
-        (pasadas / nombre).write_text(cambia(nombre, (pathlib.Path("shaders/motion") / nombre).read_text(), cambios))
+    (pasadas / "uihud.comp").write_text(cambia("uihud.comp", pathlib.Path("shaders/motion/uihud.comp").read_text(), HUD))
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 
 #define CONECTA_TROZO 0x300u
 #define INTERVALO_MAX 4
+#define HUD_MAPA_GRANDE 32 /* hud_fix: no es de FGNG, lo pone tools/nucleo_integrado.py */
 
 #define DE_FGNG(campo) (ENT_DATOS_EN + (uint32_t)offsetof(struct ng_shared, campo))
 
@@ -40,6 +41,9 @@ static int ajusta(const struct arr_sistema *s)
     }
     ng_cfg_defaults(&cfg);
     cfg.ui_masks = 0;
+    /* sin esa capa FGNG no sabe si el mapa del juego es el grande y supone el pequeno: el resto salia cortado. En la foto del
+     * 29 de diciembre es el grande. Si fuera el pequeno, en el banco del Mac esa zona empeora 0,1 puntos (0,5 a 153 km/h) */
+    cfg.hud_fix |= HUD_MAPA_GRANDE;
     /* el sitio del ritmo propio del juego, para devolverselo al acabar; si no tiene un valor de los suyos, el nucleo lo calcula */
     const int suyo = intervalo >= 1 && intervalo <= INTERVALO_MAX;
     ent_di(s, "el juego: paso de 1/30, intervalo de pantalla %d%s", (int)intervalo, suyo ? "" : " (no se usa)");

@@ -1091,11 +1091,12 @@ $(BUILD)/host/carga_test.ok: tests/host/carga_test.c tests/host/carga_gpu.h test
 # y las pone en una copia), y el cargador que lo mete en el juego. core/ no cambia: las pruebas anteriores salen iguales, byte a byte
 INT := $(BUILD)/integra
 INT_F := $(INT)/fuente
-INT_NGS := $(VRR)/shaders/snap_medio.ngs $(VRR)/shaders/resolve_atajo.ngs $(INT)/resolve_atajo10.ngs
+INT_NGS := $(VRR)/shaders/snap_medio.ngs $(VRR)/shaders/resolve_atajo.ngs $(INT)/resolve_atajo10.ngs $(INT)/ui_hud0.ngs $(INT)/ui_hud1.ngs
 INT_CORE := $(patsubst %,$(INT_F)/%,$(CORE_C))
 INT_BLOBS = $(call fsr3_blob_defs,release) \
-    $(foreach p,clear prep keys write down up holes guard_ref guard_mask guard_grow guard_rec guard_apply ui_mask ui_check ui_hud0 ui_hud1 \
+    $(foreach p,clear prep keys write down up holes guard_ref guard_mask guard_grow guard_rec guard_apply ui_mask ui_check \
         ui_motion0 ui_motion1,-DNG_MOTION_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/motion/$(p).ngs"') \
+    -DNG_MOTION_UI_HUD0='"$(INT)/ui_hud0.ngs"' -DNG_MOTION_UI_HUD1='"$(INT)/ui_hud1.ngs"' \
     -DNG_MOTION_SNAP='"$(VRR)/shaders/snap_medio.ngs"' -DNG_MOTION_RESOLVE='"$(VRR)/shaders/resolve_atajo.ngs"' \
     -DNG_MOTION_RESOLVE_HDR='"$(INT)/resolve_atajo10.ngs"' \
     $(foreach p,view fill copy blend overlay overlay_hdr,-DNG_PROBE_$(shell echo $(p) | tr a-z A-Z)='"$(BUILD)/release/shaders/probe/$(p).ngs"') \
@@ -1109,6 +1110,9 @@ $(INT_F)/.ok: tools/nucleo_integrado.py $(CORE_C) $(wildcard core/* common/* gpu
 	@touch $@
 $(INT)/resolve_atajo10.ngs: $(INT_F)/.ok tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
 	node tools/mac/un_shader.js $(INT_F)/shaders/resolve_atajo.comp $(BUILD)/release/gen $@ -DATAJO=16.0 -DNG_HDR=1
+# que elementos de la interfaz del juego hay a la vista, sin fiarse de los bordes quietos de una camara parada
+$(INT)/ui_hud0.ngs $(INT)/ui_hud1.ngs: $(INT)/ui_hud%.ngs: $(INT_F)/.ok tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	node tools/mac/un_shader.js $(INT_F)/shaders/uihud.comp $(BUILD)/release/gen $@ -DHALF=$*
 $(INT)/core/core.img: $(INT_F)/.ok $(INT_NGS) $(BUILD)/release/core/core.img
 	@mkdir -p $(@D)
 	for f in $(INT_CORE); do $(BLOB_CC) $(BLOB_FLAGS) -DNG_TIEMPOS_GPU -fPIE -fvisibility=hidden -c $$f -o $(@D)/$$(basename $$f .c).o || exit 1; done
