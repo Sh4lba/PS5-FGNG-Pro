@@ -81,6 +81,7 @@ static int pantallas_buenas(const struct cp_bloque *b)
     return b->l.expanded && b->l.game_count == 2 && b->l.attribute[4] >> 56 == ENT_FORMATO_10;
 }
 
+#ifndef ENT_SOLO_ARRANQUE /* carga/carga.c usa lo de arriba, y desde aqui sigue a su manera */
 /* el juego con la reserva recortada: que siga abierto y que no le falte memoria */
 static enum ent_final vigila(const struct arr_sistema *s, struct cp_bloque *b, unsigned *ms)
 {
@@ -165,3 +166,4 @@ enum ent_final ent_prueba(const struct arr_sistema *s, const struct ent_piezas *
     ent_di(s, "RESULTADO: %s", texto[final]);
     return final;
 }
+#endif

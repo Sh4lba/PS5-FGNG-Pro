@@ -961,3 +961,42 @@ $(BUILD)/host/entrada_test.ok: tests/host/entrada_test.c tests/host/entrada_jueg
 	    -o $(@:.ok=) tests/host/entrada_test.c $(ENTRADA_C) compacto/lanza.c $(ENTRADA_NAT)/*.o
 	$(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/release/core/core.img
 	@touch $@
+
+# --- el tiempo de GPU libre (carga/): entra como la prueba de entrada, con una pieza que solo mide en lugar del nucleo de FGNG.
+# No genera fotogramas
+CARGA_C := carga/carga.c carga/juzga.c carga/salida.c entrada/engancha.c entrada/nucleo.c
+CARGA_H := carga/carga.h carga/bloque.h entrada/entrada.c entrada/comprueba.c $(ENTRADA_H)
+carga: $(BUILD)/carga/carga.elf
+.PHONY: carga
+
+$(BUILD)/carga/carga.ngs: carga/carga.comp tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
+	@mkdir -p $(@D)
+	node tools/mac/un_shader.js carga/carga.comp $(BUILD)/release/gen $@
+$(BUILD)/carga/pieza.img: carga/pieza.c carga/shader.S carga/bloque.h $(BUILD)/carga/carga.ngs gpu/ng_gpu_words.c core/core.ld tools/check_blob.py \
+                          $(wildcard core/*.h common/*.h gpu/*.h)
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIE -fvisibility=hidden -c carga/pieza.c -o $(@D)/pieza.o
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIE -fvisibility=hidden -c gpu/ng_gpu_words.c -o $(@D)/palabras.o
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIE -DCAR_SHADER='"$(BUILD)/carga/carga.ngs"' -c carga/shader.S -o $(@D)/shader.o
+	ld.lld -pie --no-dynamic-linker -z norelro -z notext --apply-dynamic-relocs -e ng_core_entry -T core/core.ld \
+	    -o $(@D)/pieza.elf $(@D)/pieza.o $(@D)/palabras.o $(@D)/shader.o
+	llvm-objcopy -O binary $(@D)/pieza.elf $(@D)/pieza.whole
+	$(PY) tools/check_blob.py cut $(@D)/pieza.whole $@
+	$(PY) tools/check_blob.py core $(@D)/pieza.elf $@
+$(BUILD)/carga/pieza_img.c: $(BUILD)/carga/pieza.img tools/bin2c.py
+	$(PY) tools/bin2c.py car_pieza_img $< $@
+
+$(BUILD)/carga/carga.elf: carga/ps5.c entrada/ps5.c $(CARGA_C) $(CARGA_H) $(ENTRADA_GEN) $(BUILD)/carga/pieza_img.c arranque/consola.h \
+                          sonda/comun_ps5.h loader/access.h loader/hold.h $(BUILD)/host/carga_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o $@ carga/ps5.c $(CARGA_C) \
+	    $(BUILD)/entrada/gen/lanza_bin.c $(BUILD)/entrada/gen/stub_bin.c $(BUILD)/carga/pieza_img.c
+
+$(BUILD)/host/carga_test.ok: tests/host/carga_test.c tests/host/carga_gpu.h tests/host/entrada_juego.h $(CARGA_C) $(CARGA_H) carga/pieza.c \
+                             compacto/lanza.c $(ENTRADA_NAT)/.ok $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/carga/pieza.img
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC \
+	    -DCAR_EN_EL_MAC -DCAR_SHADER='"$(BUILD)/carga/carga.ngs"' -Icore -o $(@:.ok=) tests/host/carga_test.c $(CARGA_C) carga/pieza.c \
+	    compacto/lanza.c gpu/ng_gpu_words.c $(ENTRADA_NAT)/stub.o
+	@for i in 0 1 2; do PARTE=$$i $(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/carga/pieza.img & p="$$p $$!"; done; \
+	    for i in $$p; do wait $$i || mal=1; done; test -z "$$mal"
+	@touch $@

@@ -1,0 +1,25 @@
+#version 450
+// carga.comp - trabajo inutil a proposito: ocupa la GPU el tiempo que se le pida, en memoria propia.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Sirve para saber cuanto tiempo de GPU deja libre el juego sin generar ni mostrar nada: display_size.x lleva las vueltas.
+#extension GL_GOOGLE_include_directive : require
+#include "ng_frame.glsl"
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 1, rgba8) uniform writeonly image2D dst;
+
+const int VUELTAS_MAX = 65536; // el mismo tope que carga/bloque.h: nunca un bucle sin fin
+
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(p, ng.render_size)))
+        return;
+    vec4 v = vec4(vec2(p) / vec2(ng.render_size), ng.phase, 0.5);
+    int n = clamp(ng.display_size.x, 0, VUELTAS_MAX);
+    for (int i = 0; i < n; i++)
+        v = fract(v.yzwx * 1.6180340 + v * 0.7548777 + 0.1);
+    // el alfa dice que este punto se ha hecho: la pieza cuenta los que faltan
+    imageStore(dst, p, vec4(v.xyz, 1.0));
+}

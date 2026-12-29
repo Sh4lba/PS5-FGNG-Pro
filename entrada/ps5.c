@@ -4,7 +4,9 @@
  * Hay que enviarla con el juego cerrado: la pieza de arranque tiene que estar antes de que el juego pida su memoria.
  * En la consola escribe un solo archivo, CARPETA/entrada.txt.
  */
+#ifndef ETIQUETA
 #define ETIQUETA "[entrada] "
+#endif
 #include "../arranque/consola.h"
 #include "entrada.h"
 
@@ -47,6 +49,7 @@ static int ejecutable_fgng(void *ctx, uint64_t dir, size_t n, int si)
     return rc == 0 && visto ? 0 : -1;
 }
 
+#ifndef ENT_SOLO_CONSOLA /* carga/ps5.c usa lo demas de este archivo */
 static const char *texto_final(enum ent_final f)
 {
     switch (f) {
@@ -63,6 +66,7 @@ static const char *texto_final(enum ent_final f)
     }
     return "Prueba FGNG: no he tocado el juego. El motivo esta en entrada.txt";
 }
+#endif
 
 /* 0 = no se ha abierto, o no se deja localizar */
 static uint64_t espera_juego(struct consola *c)
@@ -78,6 +82,7 @@ static uint64_t espera_juego(struct consola *c)
     return c->base;
 }
 
+#ifndef ENT_SOLO_CONSOLA
 int main(void)
 {
     struct consola *c = &consola;
@@ -106,3 +111,4 @@ int main(void)
     avisa(texto_final(final));
     return final == ENT_CONSEGUIDO ? 0 : 1;
 }
+#endif

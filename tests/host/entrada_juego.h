@@ -13,7 +13,9 @@
 #include <unistd.h>
 
 #include "../../entrada/entrada.h"
+#ifndef OTRA_GPU /* tests/host/carga_test.c trae la suya */
 #include "entrada_gpu.h"
+#endif
 
 static int fallos;
 #define EXPECT(c) \
@@ -49,13 +51,14 @@ struct juego {
     unsigned falla_escritura, sigue_fallando, falla_permiso, falla_permiso_nucleo, no_para_desde, cierra_ms;
     unsigned sin_cambios_desde, sin_cambios_hasta, otro_registro_ms, rechaza_desde;
     const char *no_encuentra;
-    int no_registra, no_reserva, pantallas, pantallas2;
+    int no_registra, no_reserva, pantallas, pantallas2, lee_la_pieza;
     unsigned reserva_ms, registro_ms; /* en la consola registra antes de pedir la reserva (29 de diciembre, 09:15) */
+    unsigned a_los_ms;
     void (*a_los_20)(void); /* algo que le pasa al juego a los 20 s, con la memoria tomada y el nucleo aun fuera */
     uint64_t formato, formato2;
     uint32_t lista[4096];
     struct cb_head dcb;
-    char texto[32768];
+    char texto[65536];
 };
 static struct juego *jg;
 
@@ -63,7 +66,7 @@ static struct juego *jg;
 static struct {
     uint64_t libre, fisica;
     struct { uint64_t en, bytes; int ejecutable; } tomada[16];
-    unsigned allocs, maps, unmaps, releases, niega_map, niega_ampliado, cambios, ritmos, esperas, registros, malos;
+    unsigned allocs, maps, unmaps, releases, niega_map, niega_ampliado, cambios, ritmos, esperas, registros, malos, sin_hueco;
     uint64_t niega_bytes;
 } so;
 
@@ -86,6 +89,7 @@ static uint64_t f_ampr(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t 
     (void)a, (void)b, (void)d, (void)e;
     return concede(c, f);
 }
+#ifndef OTRA_GPU
 /* los programas de FGNG llevan dentro en que ventana de direcciones tiene que caer su memoria: aqui, donde caiga */
 static void pon_ventana(uint64_t en)
 {
@@ -94,6 +98,8 @@ static void pon_ventana(uint64_t en)
         ((struct ngs_header *)(uintptr_t)todos[i])->address32_hi = (uint32_t)(en >> 32);
     gfx.bloque = en;
 }
+#define F_ESTADO f_ritmo /* lo que contesta la pantalla */
+#endif
 static uint64_t f_map(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t alineado)
 {
     (void)c, (void)d, (void)e;
@@ -145,6 +151,8 @@ static int suya(uint64_t desde, uint64_t bytes)
 static uint32_t *f_hueco(void *cb, uint32_t palabras)
 {
     struct cb_head *c = cb;
+    if (so.sin_hueco && so.cambios >= so.sin_hueco)
+        return NULL;
     uint32_t *p = c->up;
     c->up += palabras;
     for (uint32_t *q = p; q < c->up; q++)
@@ -274,6 +282,9 @@ static void registra(uint64_t formato)
     EXPECT(llama(ENLACE_REGISTRO, 77, 0, 0, DIR(dos), (uint64_t)jg->pantallas, DIR(atributo), 7, 8) == 0);
 }
 
+#ifndef OTRA_GPU
+#define TOCA_CAMBIO (jg->ms % PERIODO_MS == 0)
+#endif
 /* un milisegundo del juego en marcha */
 static void vive(void)
 {
@@ -292,10 +303,10 @@ static void vive(void)
         jg->pantallas = jg->pantallas2 ? jg->pantallas2 : jg->pantallas;
         registra(jg->formato2);
     }
-    if (jg->a_los_20 && jg->ms == 20000)
+    if (jg->a_los_20 && jg->ms == (jg->a_los_ms ? jg->a_los_ms : 20000))
         jg->a_los_20();
     const int quieto = jg->sin_cambios_desde && jg->ms >= jg->sin_cambios_desde && jg->ms < jg->sin_cambios_hasta;
-    if (jg->ms > jg->registro_ms + 100 && !jg->no_registra && jg->ms % PERIODO_MS == 0 && !quieto)
+    if (jg->ms > jg->registro_ms + 100 && !jg->no_registra && TOCA_CAMBIO && !quieto)
         cambia_imagen();
     if (jg->rechaza_desde && jg->ms >= jg->rechaza_desde)
         *en(RECHAZADO) = 1;
@@ -310,6 +321,10 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
     (void)ctx;
     if (jg->muerto)
         return -1;
+    if (jg->lee_la_pieza && suya(dir, n)) {
+        memcpy(a, (const void *)(uintptr_t)dir, n);
+        return 0;
+    }
     if (p < RELRO_DESDE || p + n > FIN_PAGINA) {
         jg->fuera_de_sitio++;
         return -1;
@@ -348,7 +363,7 @@ static uint64_t funcion(void *ctx, const char *biblioteca, const char *nombre)
         F("libkernel", "sceKernelAllocateDirectMemory", f_alloc), F("libkernel", "sceKernelMapDirectMemory", f_map),
         F("libkernel", "sceKernelMunmap", f_unmap), F("libkernel", "sceKernelReleaseDirectMemory", f_release),
         F("libkernel", "sceKernelAvailableDirectMemorySize", f_avail), F("libSceAgc", "sceAgcCbNop", f_hueco),
-        F("libSceVideoOut", "sceVideoOutGetFlipStatus", f_ritmo), F("libSceVideoOut", "sceVideoOutSetFlipRate", f_ritmo),
+        F("libSceVideoOut", "sceVideoOutGetFlipStatus", F_ESTADO), F("libSceVideoOut", "sceVideoOutSetFlipRate", f_ritmo),
         F("libSceVideoOut", "sceVideoOutWaitVblank", f_espera),
     };
     (void)ctx;
@@ -448,6 +463,7 @@ static void juego_nuevo(void)
     gfx.suya = suya;
 }
 
+#ifndef OTRA_GPU
 static enum ent_final prueba(void)
 {
     const struct arr_sistema s = { .leer = leer, .escribir = escribir, .funcion = funcion, .parar = parar, .seguir = seguir,
@@ -459,9 +475,16 @@ static enum ent_final prueba(void)
     return f;
 }
 
+#endif
+
 /* cada caso en un proceso aparte: el nucleo guarda su estado en variables suyas, y en la consola nacen con cada juego */
 static void aparte(const char *nombre, void (*caso)(unsigned), unsigned n)
 {
+    /* PARTE=0, 1 o 2: un caso de cada tres, para pasarlos en tres procesos a la vez */
+    static unsigned cual;
+    const char *const parte = getenv("PARTE");
+    if (parte && cual++ % 3 != (unsigned)atoi(parte))
+        return;
     fflush(stdout);
     const pid_t hijo = fork();
     if (hijo == 0) {

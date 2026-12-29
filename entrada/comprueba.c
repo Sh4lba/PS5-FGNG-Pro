@@ -61,6 +61,7 @@ static int mira(const struct arr_sistema *s, struct ng_shared *n)
     return 0;
 }
 
+#ifndef ENT_SOLO_SALIDA /* carga/salida.c solo necesita sacar la pieza */
 static void cuenta(const struct arr_sistema *s, const struct ng_shared *n)
 {
     ent_di(s, "  estado %u, fallo %u (%" PRId64 "), cambios de imagen %" PRIu64, n->state, n->fail, n->detail, n->flips);
@@ -79,6 +80,7 @@ static void cuenta(const struct arr_sistema *s, const struct ng_shared *n)
         ent_di(s, "  hueco libre: sin respuesta (%" PRId64 ")", n->direct_free_rc);
     ent_di(s, "  fotogramas generados: %u; mostrados desde memoria de FGNG: %u", n->extra_flips, n->show_flips);
 }
+#endif
 
 /* escribe con el juego parado, hasta tres veces: de esto depende que el nucleo salga. 0 = escrito */
 static int escribe(const struct arr_sistema *s, uint32_t en, const void *de, size_t n)
@@ -115,6 +117,7 @@ static int saca(const struct arr_sistema *s, const struct ent_plan *plan, unsign
     return devuelto;
 }
 
+#ifndef ENT_SOLO_SALIDA
 enum ent_final ent_comprueba(const struct arr_sistema *s, const struct ent_plan *plan, unsigned *ms)
 {
     static struct ng_shared n;
@@ -146,3 +149,4 @@ enum ent_final ent_comprueba(const struct arr_sistema *s, const struct ent_plan 
         return s->abierto(s->ctx) ? ENT_A_MEDIAS : ENT_CERRADO;
     return v == ENT_BIEN ? ENT_CONSEGUIDO : ENT_NUCLEO_MAL;
 }
+#endif
