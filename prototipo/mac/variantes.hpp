@@ -11,6 +11,7 @@ struct Variante {
     int hold; /* hold_fix */
     std::map<std::string, std::string> otros; /* pasadas con otro programa */
     bool diez = false; /* imagenes de 10 bits, como las del juego: sin marca de interfaz en el alfa */
+    unsigned interfaz = 0; /* mas ajustes del bloque de la interfaz: 8192, el mapa grande (tools/nucleo_integrado.py) */
 
     template <typename S> S campo(S s) const { return S{ s.w, s.h, s.rw / divide, s.rh / divide }; }
     std::string archivo(const std::string &pasada) const
@@ -50,7 +51,11 @@ inline const Variante *busca_variante(const std::string &n)
         /* con imagenes de 10 bits: FGNG; lo que lleva el nucleo integrado; y el atajo del prototipo, que ahi no se toma nunca */
         { "diez", 1, NG_DEF_hold_fix, { { "resolve", "resolve10" } }, true },
         { "diezcampo2", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10" } }, true },
-        { "integrado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" } }, true },
+        { "integrado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" }, { "hud0", "hud0_integra" }, { "hud1", "hud1_integra" } }, true, 8192 },
+        /* sus dos correcciones de la interfaz por separado, y sin ninguna: lo que genero en el juego el 29 de diciembre de 2026 y salia cortado */
+        { "cortado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" } }, true },
+        { "solocajas", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" }, { "hud0", "hud0_integra" }, { "hud1", "hud1_integra" } }, true },
+        { "solomapa", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" } }, true, 8192 },
         { "integrado4", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_atajo4" } }, true },
         { "integrado8", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_atajo8" } }, true },
         { "integradoviejo", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_viejo" } }, true },

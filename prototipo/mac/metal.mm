@@ -5,6 +5,7 @@
  *   metal <carpeta .metal> fgng prueba                 lo anterior, y que la version barata no salga peor que FGNG
  *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
  *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
+ *     interfaz  n fotogramas seguidos: que elementos da por visibles y que parte sale mal en sus cajas y en el mapa (QUIETOS, INTERFAZ)
  *     mapa      cuantos pixeles van por el atajo            foto      el generado, el real y la diferencia, en la carpeta <n>
  *   metal <carpeta .metal> <variante> recorrido|parpadeo|pelicula|fotograma <w> <h> <rw> <rh> <fps> seguido|deprisa|giros <primero> <paso> <cuantos>
  *     recorrido la imagen a lo largo de un tramo del prototipo de 28 a 56 (prototipo/vrr), con su misma camara
@@ -185,6 +186,18 @@ public:
         return mal;
     }
 
+    /* los elementos de la interfaz que FGNG da por visibles, un bit cada uno: dinero, barras, vehiculo, telefono, avisos (ng_hud.glsl) */
+    unsigned elementos()
+    {
+        const auto *const w = static_cast<const uint32_t *>(buferes_["NgUiState"].contents);
+        unsigned si = 0;
+        for (unsigned e = 0; e < 5; e++) {
+            const unsigned nv = w[1 + e] & 0xffffu, nh = w[1 + e] >> 16;
+            si |= (e == 1 ? nv >= 4 && nh >= 1 : nv >= 6 && nh >= 3) || (w[6] >> (6 * e) & 63u) ? 1u << e : 0u;
+        }
+        return si;
+    }
+
 private:
     void bufer(const std::string &n, size_t palabras) { buferes_[n] = [d_ newBufferWithLength:palabras * 4 options:MTLResourceStorageModeShared]; }
     id<MTLTexture> imagen(MTLPixelFormat f, int w, int h)
@@ -242,7 +255,7 @@ private:
     {
         plan_ui u = plan_ui_block(&s_);
         if (v_.diez) {
-            u.flags |= kUiHdr | motion_hud_flags(NG_DEF_hud_fix, 1, u.flags);
+            u.flags |= kUiHdr | motion_hud_flags(NG_DEF_hud_fix, 1, u.flags) | v_.interfaz;
             u.frame = cuadro_, u.snapB = instantanea_;
         }
         return u;
@@ -275,7 +288,8 @@ private:
         const auto ya = programas_.find(n);
         if (ya != programas_.end())
             return ya->second;
-        const std::string archivo = carpeta_ + "/" + v_.archivo(n) + ".metal";
+        const char *const suya = n == "color" ? std::getenv("INTERFAZ") : nullptr; /* color_juego, color_juego_telefono...: tools/mac/escena_juego.py */
+        const std::string archivo = carpeta_ + "/" + (suya ? std::string(suya) : v_.archivo(n)) + ".metal";
         NSError *e = nil;
         NSString *t = [NSString stringWithContentsOfFile:@(archivo.c_str()) encoding:NSUTF8StringEncoding error:&e];
         const id<MTLLibrary> l = t ? [d_ newLibraryWithSource:t options:nil error:&e] : nil;
@@ -505,9 +519,57 @@ int parpadeo(const std::string &carpeta, const Variante &v, Size size, const std
     return 0;
 }
 
+/* QUIETOS=n: antes de moverse, n fotogramas con la camara parada, como quien se para y echa a andar. Lo que las pasadas de la interfaz
+ * recuerdan de esos fotogramas (que elementos dan por visibles) llega asi al primero que se mueve */
+void parada(Tarjeta &g, int par)
+{
+    const auto guarda = movement;
+    movement.centre = par - 1, movement.speed = 0.0, movement.turn = 0.0;
+    for (int i = del_entorno("QUIETOS"); i > 0; i--)
+        g.prepara(par - 1), g.genera(par - 1);
+    movement = guarda;
+}
+
+/* la parte mal (algun color a mas de 40 de 255) dentro de unas cajas, en posiciones de una imagen de 3840 x 2160 */
+struct Caja { int x0, y0, x1, y1; };
+double mal_en(const Picture &x, const Picture &real, Size size, const std::vector<Caja> &cajas)
+{
+    long mal = 0, todos = 0;
+    for (const Caja &c : cajas)
+        for (int y = c.y0 * size.h / 2160; y < c.y1 * size.h / 2160; y++)
+            for (int a = c.x0 * size.w / 3840; a < c.x1 * size.w / 3840; a++, todos++) {
+                const size_t i = (static_cast<size_t>(y) * static_cast<size_t>(size.w) + static_cast<size_t>(a)) * 4;
+                mal += std::max({ std::abs(x[i] - real[i]), std::abs(x[i + 1] - real[i + 1]), std::abs(x[i + 2] - real[i + 2]) }) > 40;
+            }
+    return 100.0 * static_cast<double>(mal) / static_cast<double>(todos);
+}
+
+/* las zonas donde FGNG trata la interfaz por su sitio: las tres cajas de la derecha con 160 pixeles alrededor (telefono, avisos, dinero), y el
+ * mapa grande con el mismo margen. Con INTERFAZ=color_juego en las de la derecha no hay nada */
+int interfaz(const std::string &carpeta, const Variante &v, Size size, int cuantos, const std::vector<Prueba> &pruebas)
+{
+    const std::vector<Caja> derecha{ { 2830, 1400, 3840, 2160 }, { 2990, 600, 3840, 1220 }, { 3170, 0, 3840, 505 } }, mapa{ { 0, 1479, 1058, 2160 } };
+    for (const Prueba &q : pruebas) {
+        Tarjeta g(carpeta, size, v);
+        for (int i = 0; i < cuantos; i++) {
+            const int n = q.par + i;
+            mueve(q, q.par);
+            if (i == 0)
+                parada(g, n);
+            g.prepara(n), g.genera(n);
+            const Picture x = g.lee("dst"), real = g.lee("real");
+            std::printf("%s,%g,%g,%d,%u,%.2f,%.2f,%.2f,%.2f\n", v.nombre, q.velocidad, q.giro, n, g.elementos(), psnr(x, real), mal_en(x, real, size, derecha),
+                        mal_en(x, real, size, mapa), wrong_part(x, real, size));
+            std::fflush(stdout);
+        }
+    }
+    return 0;
+}
+
 int foto(const std::string &carpeta, const Variante &v, Size size, int par, const std::string &donde)
 {
     Tarjeta g(carpeta, size, v);
+    parada(g, par);
     g.prepara(par), g.genera(par);
     const Picture x = g.lee("dst"), real = g.lee("real");
     return write_ppm(donde + "/generado.ppm", x, size) && write_ppm(donde + "/real.ppm", real, size) &&
@@ -631,6 +693,8 @@ int main(int argc, char **argv)
             return coste(carpeta, *v, size, number(argv[9]), pruebas);
         if (modo == "calidad")
             return calidad(carpeta, *v, size, number(argv[9]), pruebas);
+        if (modo == "interfaz")
+            return interfaz(carpeta, *v, size, number(argv[9]), pruebas);
         if (modo == "sombra")
             return mide_sombra(carpeta, *v, size, number(argv[9]), pruebas);
         if (modo == "mapa")

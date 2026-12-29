@@ -9,7 +9,12 @@ su texto exacto y un numero fijo de veces; si FGNG cambia, esto falla en vez de 
   reparto    repartir los fotogramas desde el 2 % de sobra y no desde el 10 %, como en el prototipo (RITMO_REGULAR 102)
   atajo      el resolve con el atajo de umbral 16: el de 8 bits, el mismo del prototipo; el de 10 bits, shaders/integra/atajo10.glsl
   latencia   lo que tarda en verse un fotograma del juego, con la generacion y en pausa (integra/latencia.h)
-  logotipo   el de FGNG al empezar, quitado: se pintaria sobre la partida"""
+  logotipo   el de FGNG al empezar, quitado: se pintaria sobre la partida
+  cajas      con 10 bits, FGNG da por visible un elemento de la interfaz si en su caja hay bordes quietos. Con la camara parada todo esta quieto:
+             las cajas se encendian sin nada dentro, y 60 fotogramas despues seguian ahi, como un recorte a la derecha. Ahora solo cuentan los
+             bordes quietos de una caja por la que el mundo se mueve
+  mapa       FGNG sabe si el mapa es el grande por la capa de interfaz del juego, que este programa no lee; sin ella supone el pequeno, y el
+             resto del grande salia cortado. Se lo dice el ajuste hud_fix, bit 32 (integra/conecta.c)"""
 import pathlib
 import shutil
 import sys
@@ -132,6 +137,8 @@ DOS_APUNTA = """    if (!even && !drop && !refused && motion && added == 1 && g-
 """ + DOS
 PAUSA = "    if (g->copy == NG_COPY_PAUSED && ours) {\n        flip_status(handle); /* the loader's rates come from it */\n"
 
+HUD_FIX = "    flags |= motion_hud_flags(NG_SW(&cfg, hud_fix), ten, flags);\n"
+
 # archivo: (texto, por cual, cuantas veces)
 CAMBIOS = {
     "core/motion.c": [
@@ -168,15 +175,57 @@ CAMBIOS = {
         (RELEASE, RELEASE_MIRA, 1), (DOS, DOS_APUNTA, 1),
         (PAUSA, PAUSA + "        if (g->flip_status_rc == 0)\n            pace_en_pausa(g->flip_status, (uint32_t)index);\n", 1),
     ],
+    "core/ui.c": [(HUD_FIX, HUD_FIX + "    flags |= (NG_SW(&cfg, hud_fix) & 32) ? 8192u : 0u; /* UI_MAPA_GRANDE (uihud.comp, uiexact.glsl) */\n", 1)],
     "core/core.h": [("void pace_reset(void);", "void pace_reset(void);\nvoid pace_pedido(uint64_t cuando);\n"
                      "void pace_en_pausa(const volatile uint64_t *estado, uint32_t pantalla);\n"
                      "void pace_visto(const volatile uint64_t *estado);\n"
                      "void pace_en_lista(const volatile uint64_t *estado, uint32_t interpolado, uint32_t del_juego, uint64_t refresco);", 1)],
     "switches/switches.def": [("NG_SWITCH(intro,       DEBUG, 1, 0,   1, 0,", "NG_SWITCH(intro,       DEBUG, 0, 0,   1, 0,", 1)],
 }
+MAPA_GRANDE = "const uint UI_MAPA_GRANDE = 8192u; // hud_fix 32: el mapa del juego es el grande, lo vea o no la comprobacion (no es de FGNG)\n"
+GRANDE = "bool ui_map_large() { return hud_large(ui.frame, uist.w[ST_HUD]); }\n"
+PRINCIPAL = "void main()\n{\n#if HALF == 0\n"
+MUEVE = """#if HALF == 0
+// No es de FGNG: el mundo se mueve por la caja del elemento e? Los bordes quietos que cuenta la mitad 1 solo dicen "interfaz" si es asi: con la
+// camara parada tambien lo estan los de la calle. 8 x 6 puntos de la caja en la instantanea de B; se mueve si lo hacen la mitad de los que tienen
+// movimiento, MUEVE pixeles o mas de una imagen de 3840 (lo que separa los dos puntos de cada voto). El cielo no tiene, y en el no hay bordes
+const float MUEVE = 4.0;
+bool mundo_mueve(uint e, bool large)
+{
+    const vec2 lo = vec2(float(hud_box(e, 0u, true, large)), float(hud_box(e, 1u, true, large)));
+    const vec2 hi = vec2(float(hud_box(e, 2u, true, large)), float(hud_box(e, 3u, true, large)));
+    const vec2 k = vec2(ui.render_size) / vec2(float(OW), float(OH));
+    const float cielo = float(ui.render_size.x) * float(ui.render_size.x);
+    uint con = 0u, van = 0u;
+    for (int j = 0; j < 6; j++)
+        for (int i = 0; i < 8; i++) {
+            const vec2 q = mix(lo, hi, (vec2(float(i), float(j)) + 0.5) / vec2(8.0, 6.0)) * k;
+            const vec2 m = snap_motion(clamp(ivec2(q), ivec2(0), ui.render_size - 1));
+            if (dot(m, m) >= cielo)
+                continue;
+            con++;
+            van += length(m / k) >= MUEVE ? 1u : 0u;
+        }
+    return van * 2u >= con;
+}
+#endif
+
+"""
+MIRA_CAJAS = """    if ((ui.flags & UI_BOXES) != 0u) // bits 0..4 de ST_SIZE, libres: en que cajas valen los votos de este fotograma
+        for (uint e = 0u; e < HUD_ELEMENTS; e++)
+            uist.w[ST_SIZE] |= mundo_mueve(e, large) ? 1u << e : 0u;
+"""
+LARGE0, LARGE1 = "    const bool large = leftL != 0u;\n", "    const bool large = hud_large(ui.frame, uist.w[ST_HUD]);\n"
+VOTOS = "        for (; i < base + nx * ny; i += stride) {\n"
+HUD = [(PRINCIPAL, MAPA_GRANDE + MUEVE + PRINCIPAL, 1),
+       (LARGE0, "    const bool large = leftL != 0u || (ui.flags & UI_MAPA_GRANDE) != 0u;\n" + MIRA_CAJAS, 1),
+       (LARGE1, "    const bool large = hud_large(ui.frame, uist.w[ST_HUD]) || (ui.flags & UI_MAPA_GRANDE) != 0u;\n", 1),
+       (VOTOS, "        const bool vale = (uist.w[ST_SIZE] >> e & 1u) != 0u; // la mitad 0 de este fotograma\n" + VOTOS +
+        "            if (!vale)\n                continue;\n", 1)]
 LEIDO = "    // this pixel in A and in B: read once here"
 ATAJO_ARCHIVOS = "#if NG_HDR\n#include \"atajo10.glsl\"\n#else\n#include \"atajo.glsl\"\n#endif\n\nvoid main()\n"
 RESOLVE = [("void main()\n", ATAJO_ARCHIVOS, 1), (LEIDO, "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + LEIDO, 1)]
+PASADAS = {"uihud.comp": HUD, "uiexact.glsl": [(GRANDE, MAPA_GRANDE + GRANDE.replace("return ", "return (ui.flags & UI_MAPA_GRANDE) != 0u || "), 1)]}
 CARPETAS = ("core", "common", "gpu", "switches")
 
 
@@ -207,6 +256,8 @@ def main():
     (pasadas / "resolve_atajo.comp").write_text(cambia("resolve.comp", pathlib.Path("shaders/motion/resolve.comp").read_text(), RESOLVE))
     for archivo in [*pathlib.Path("shaders/motion").glob("*.glsl"), pathlib.Path("shaders/prototipo/atajo.glsl"), pathlib.Path("shaders/integra/atajo10.glsl")]:
         shutil.copy(archivo, pasadas)
+    for nombre, cambios in PASADAS.items():
+        (pasadas / nombre).write_text(cambia(nombre, (pathlib.Path("shaders/motion") / nombre).read_text(), cambios))
 
 
 if __name__ == "__main__":

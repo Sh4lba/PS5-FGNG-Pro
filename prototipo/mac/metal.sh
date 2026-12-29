@@ -4,6 +4,9 @@
 set -euo pipefail
 B=build/metal; mkdir -p $B/shaders
 msl() { python3 -I tools/mac/glsl2msl.py "shaders/$1" "$2" "$B/$3.metal" -Ibuild/release/gen "${@:4}"; }
+python3 -I tools/mac/escena_juego.py $B/shaders/escena_juego.comp # el mapa y las cajas de la interfaz, donde los pone el juego
+for v in "" "_pequeno -DMAPA_PEQUENO=1" "_telefono -DTELEFONO=1"; do set -- $v; n=${1:-}; [ $# = 0 ] || shift
+    python3 -I tools/mac/glsl2msl.py $B/shaders/escena_juego.comp color $B/color_juego$n.metal -Ibuild/release/gen "$@"; done
 msl prototipo/escena.comp color color;          msl prototipo/escena.comp vectores vectores -DVECTORES=1
 msl motion/snap.comp snap snap;                 msl prototipo/snap_medio.comp snap snap_medio
 msl motion/clear.comp prep prep -DPREP=1;       msl motion/clear.comp clear clear
@@ -45,6 +48,7 @@ msl motion/uihud.comp hud0 hud0 -DHALF=0;       msl motion/uihud.comp hud1 hud1 
 msl motion/resolve.comp resolve resolve10 -DNG_HDR=1
 python3 -I tools/nucleo_integrado.py $B/integra
 python3 -I tools/mac/mapas10.py $B/integra/shaders
+for h in 0 1; do python3 -I tools/mac/glsl2msl.py $B/integra/shaders/uihud.comp hud$h $B/hud${h}_integra.metal -Ishaders/common -Ibuild/release/gen -DHALF=$h; done
 inc10="-I$B/integra/shaders -Ishaders/common -Ibuild/release/gen"
 for v in resolve_atajo viejo mapa mapaviejo; do python3 -I tools/mac/glsl2msl.py $B/integra/shaders/$v.comp resolve $B/resolve10_$v.metal $inc10 -DNG_HDR=1 -DATAJO=16.0; done
 for u in 4 8; do python3 -I tools/mac/glsl2msl.py $B/integra/shaders/resolve_atajo.comp resolve $B/resolve10_atajo$u.metal $inc10 -DNG_HDR=1 -DATAJO=$u.0; done
