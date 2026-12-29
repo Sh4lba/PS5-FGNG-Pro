@@ -20,9 +20,13 @@ static const char *caso = "";
 #define BASE       0x400000ull
 #define DATOS_EN   (BASE + 0x0b32a000u)
 #define DATOS_N    0x2000u
-#define MONTON_EN  0x880000000ull
+#define MONTON_EN  0x1008000000ull
 #define MONTON_N   0x90000u
 #define CTX_EN     0x1040000000ull
+#define GRANDE_EN  0x1080000000ull
+#define GRANDE_N   0x80000000ull
+#define REGISTROS  0xfe003c000ull /* de la GPU: no se tocan nunca */
+#define DE_LA_GPU  0xf000000000ull
 #define CTX_PASO   0x13000u
 #define CTX_N      6u
 #define FOTO_US    33333u
@@ -35,7 +39,8 @@ struct juego {
     unsigned uno_de_cada, hilos, tras_us, falsos;
     int falta_de_cuatro, sin_marca, sin_lista, otra_version, otro_escalador, partidas, cerrado_se_lee;
     uint64_t cierra_us, lento_desde, lento_hasta, menu_desde, menu_hasta, quita_us, atras_us, mapa_falla_us;
-    unsigned lento_us;
+    unsigned lento_us, coste_grande;
+    int sin_ficha, otro_siempre, solo_otro;
     uint64_t lecturas, prohibidas, filas_foto, filas_mirada;
     int mal_origen;
     char texto[65536];
@@ -44,12 +49,15 @@ static struct juego j;
 static uint64_t datos[DATOS_N / 8], monton[MONTON_N / 8];
 
 static const struct cro_zona zonas[] = {
-    { BASE, BASE + FIN_CODIGO, 0, 0, 1, 0 },                 /* el codigo: ni leer */
-    { DATOS_EN, DATOS_EN + DATOS_N, 1, 1, 0, 1 },
-    { MONTON_EN - 0x4000, MONTON_EN, 0, 0, 0, 1 },           /* pagina de guarda */
-    { MONTON_EN, MONTON_EN + MONTON_N, 1, 1, 0, 1 },
-    { MONTON_EN + MONTON_N, MONTON_EN + 2 * MONTON_N, 1, 1, 1, 1 }, /* se lee pero es codigo */
-    { CTX_EN, CTX_EN + CTX_N * CTX_PASO, 1, 1, 0, 0 },
+    { BASE, BASE + FIN_CODIGO, 0, 0, 1, 0, 0 },                 /* el codigo: ni leer */
+    { DATOS_EN, DATOS_EN + DATOS_N, 1, 1, 0, 1, 0 },
+    { REGISTROS, 0xfe0200000ull, 1, 1, 0, 0, 1 },
+    { MONTON_EN - 0x4000, MONTON_EN, 0, 0, 0, 1, 0 },           /* pagina de guarda */
+    { MONTON_EN, MONTON_EN + MONTON_N, 1, 1, 0, 0, 1 },      /* de aqui reparte el juego la memoria de sus hilos */
+    { MONTON_EN + MONTON_N, MONTON_EN + 2 * MONTON_N, 1, 1, 1, 1, 0 }, /* se lee pero es codigo */
+    { CTX_EN, CTX_EN + CTX_N * CTX_PASO, 1, 1, 0, 0, 1 },
+    { GRANDE_EN, GRANDE_EN + GRANDE_N, 1, 1, 0, 0, 1 },      /* solo con coste_grande: la busqueda dura */
+    { DE_LA_GPU, DE_LA_GPU + 0x10000000u, 1, 1, 0, 0, 1 },
 };
 #define ZONAS (int)(sizeof zonas / sizeof zonas[0])
 
@@ -84,6 +92,10 @@ static void pon_lista(unsigned c, struct lec_lista *l)
     memset(l, 0, sizeof *l);
     const int toca = j.uno_de_cada && n % j.uno_de_cada == 0 && c == n % j.hilos && !en_menu() && !(j.falta_de_cuatro && n % 4 == 3);
     const uint64_t cierra = ESCALA_US + j.tras_us;
+    if (c == CTX_N - 2 && (j.otro_siempre || j.solo_otro)) { /* otro hilo, que casi siempre tiene la suya abierta */
+        *l = (struct lec_lista){ 0x104bd20080ull, 0x104bd36570ull, 0x104bd20090ull, 0x104bd36570ull, BASE + 0x6fbc10, 1, 16 };
+        return;
+    }
     if (c >= j.hilos || !toca || d < ESCALA_US - ABRE_US || d >= cierra || j.sin_lista)
         return;
     l->fondo = 0x104bc20080ull, l->techo = l->baja = 0x104bc36570ull;
@@ -102,7 +114,8 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
         j.us += j.para_us;
     int permitida = 0;
     for (int i = 0; i < ZONAS; i++)
-        permitida |= zonas[i].lee && !zonas[i].ejecuta && dir >= zonas[i].desde && dir + n <= zonas[i].hasta;
+        permitida |= zonas[i].lee && !zonas[i].ejecuta && zonas[i].desde != REGISTROS && zonas[i].desde != DE_LA_GPU &&
+                     dir >= zonas[i].desde && dir + n <= zonas[i].hasta;
     if (!permitida) {
         j.prohibidas++;
         return -1;
@@ -121,6 +134,9 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
         memcpy(a, (uint8_t *)datos + (dir - DATOS_EN), n);
     } else if (dir >= MONTON_EN && dir < CTX_EN) {
         memcpy(a, (uint8_t *)monton + (dir - MONTON_EN), n);
+    } else if (dir >= GRANDE_EN) {
+        memset(a, 0, n);
+        j.us += j.coste_grande;
     } else {
         struct lec_lista l;
         const unsigned c = (unsigned)((dir - CTX_EN) / CTX_PASO);
@@ -140,6 +156,9 @@ static int mapa(void *ctx, struct cro_zona *z, int max)
     if (max < ZONAS || (j.mapa_falla_us && j.us >= j.mapa_falla_us))
         return -1;
     memcpy(z, zonas, sizeof zonas);
+    for (int i = 0; i < ZONAS; i++)
+        if (z[i].desde == GRANDE_EN)
+            z[i].lee = j.coste_grande != 0;
     return ZONAS;
 }
 static int abierto(void *ctx)
@@ -188,11 +207,19 @@ static void pon64(uint32_t en, uint64_t v)
     memcpy((uint8_t *)datos + (en - 0x0b32a000u), &v, 8);
 }
 
-/* un hilo: su bloque empieza por su direccion, y LEC_CONTEXTO antes esta la de su contexto */
-static void pon_hilo(uint32_t en, uint64_t contexto)
+/* algo que empieza por su direccion, con otra LEC_CONTEXTO antes */
+static void pon_falso(uint32_t en, uint64_t contexto)
 {
     monton[en / 8] = MONTON_EN + en;
     monton[(en - LEC_CONTEXTO) / 8] = contexto;
+}
+
+/* un hilo: ademas, detras van las direcciones de su tabla y de su ficha */
+static void pon_hilo(uint32_t en, uint64_t contexto)
+{
+    pon_falso(en, contexto);
+    monton[en / 8 + 1] = MONTON_EN + 0x100;
+    monton[en / 8 + 2] = j.sin_ficha ? 7 : MONTON_EN + 0x200;
 }
 
 static struct juego nuevo(void)
@@ -210,9 +237,14 @@ static enum cro_final corre(const char *nombre, struct juego como, struct cro_re
     pon64(TAA2U_OBJETO, BASE + TAA2U_TABLA);
     pon64(ESCALADOR_ACTIVO, BASE + (j.otro_escalador ? TAA2U_OBJETO : PSSR_OBJETO));
     for (unsigned i = 0; i < j.falsos; i++) /* listas vacias: tambien empiezan por su direccion */
-        pon_hilo(0x1000 + i * 0x40, i % 3 == 0 ? CTX_EN + (CTX_N - 1) * CTX_PASO : i % 3 == 1 ? 0 : BASE + 0x1000);
-    pon_hilo(0x40000, CTX_EN); /* a caballo entre dos trozos de la busqueda */
-    pon_hilo(0x50000, CTX_EN + CTX_PASO);
+        pon_falso(0x1000 + i * 0x40, i % 3 == 0 ? CTX_EN + (CTX_N - 1) * CTX_PASO : i % 3 == 1 ? 0 : BASE + 0x1000);
+    if (!j.solo_otro)
+        pon_hilo(0x4fef0, CTX_EN); /* a caballo entre dos trozos de la busqueda */
+    if (j.otro_siempre || j.solo_otro)
+        pon_hilo(0x68000, CTX_EN + (CTX_N - 2) * CTX_PASO);
+    pon_hilo(0x6c000, REGISTROS + 0x1000); /* contextos que caen donde no se puede leer */
+    pon_hilo(0x6d000, DE_LA_GPU + 0x1000);
+    pon_hilo(0x58000, CTX_EN + CTX_PASO);
     pon_hilo(0x60000, CTX_EN + 2 * CTX_PASO);
     pon_hilo(0x70000, MONTON_EN + MONTON_N); /* un contexto en paginas que son codigo: no se toca */
     const struct cro_sistema s = { leer, mapa, abierto, ahora, esperar, linea, fila_foto, fila_mirada, NULL, BASE, "simulado" };
@@ -294,6 +326,29 @@ static void prueba_sin_medida(void)
     EXPECT(corre("con el otro escalador", g, &r) == CRO_OTRA_VERSION && !r.miradas);
 }
 
+/* encontrar el hilo del escalador, y no tomar otro por el */
+static void prueba_hilos(void)
+{
+    struct cro_resultado r;
+    struct juego g = nuevo();
+    g.sin_ficha = 1; /* sin las otras dos direcciones no parece un hilo, pero se mira igual */
+    EXPECT(corre("entre los otros", g, &r) == CRO_SIEMPRE && r.contextos == 1 && strstr(j.texto, "se miran los otros"));
+    g = nuevo(), g.otro_siempre = 1, g.uno_de_cada = 7; /* el otro esta siempre abierto: no puede tapar que este falta */
+    EXPECT(corre("con otro siempre abierto", g, &r) == CRO_A_VECES && r.contextos == 2 && r.posibles == 1);
+    EXPECT(parte(r.vistos, r.juzgados) > 0.14 && parte(r.vistos, r.juzgados) < 0.146 && r.vistos_en_alguno == r.vistos);
+    g = nuevo(), g.solo_otro = 1;
+    EXPECT(corre("solo el otro", g, &r) == CRO_DUDOSA && r.contextos == 1 && !r.posibles);
+    g = nuevo(), g.coste_grande = 600;
+    EXPECT(corre("busqueda larga", g, &r) == CRO_SIEMPRE && !strstr(j.texto, "buscando:"));
+    g.coste_grande = 9000; /* leer cuesta tanto que no da tiempo a verlo todo: se dice, y lo visto vale */
+    EXPECT(corre("busqueda sin tiempo", g, &r) == CRO_SIEMPRE && strstr(j.texto, "se acaba el tiempo") && !strstr(j.texto, "buscando:"));
+    g.coste_grande = 20000; /* tan lento que hay que mirar la marca tambien durante las esperas: el juego va bien */
+    EXPECT(corre("busqueda muy lenta", g, &r) == CRO_SIEMPRE && !strstr(j.texto, "buscando:"));
+    g.coste_grande = 600, g.lento_desde = 12000000, g.lento_hasta = 400000000, g.lento_us = 40000;
+    EXPECT(corre("va lento al buscar", g, &r) == CRO_ANOMALIA && !r.miradas && strstr(j.texto, "mientras se busca"));
+    EXPECT(j.us < 12000000 + 16000000);
+}
+
 static void prueba_paradas(void)
 {
     struct cro_resultado r;
@@ -333,11 +388,11 @@ static void prueba_mapa(void)
     static struct cro_mapa m;
     caso = "mapa";
     m.zonas = 5;
-    m.zona[0] = (struct cro_zona){ 0x1000, 0x2000, 1, 1, 0, 1 };
-    m.zona[1] = (struct cro_zona){ 0x2000, 0x3000, 1, 0, 0, 1 };
-    m.zona[2] = (struct cro_zona){ 0x3000, 0x4000, 1, 0, 1, 1 };
-    m.zona[3] = (struct cro_zona){ 0x8000, 0x9000, 1, 1, 0, 1 };
-    m.zona[4] = (struct cro_zona){ 0xa000, 0xb000, 0, 0, 0, 1 };
+    m.zona[0] = (struct cro_zona){ 0x1000, 0x2000, 1, 1, 0, 1, 0 };
+    m.zona[1] = (struct cro_zona){ 0x2000, 0x3000, 1, 0, 0, 1, 0 };
+    m.zona[2] = (struct cro_zona){ 0x3000, 0x4000, 1, 0, 1, 1, 0 };
+    m.zona[3] = (struct cro_zona){ 0x8000, 0x9000, 1, 1, 0, 1, 0 };
+    m.zona[4] = (struct cro_zona){ 0xa000, 0xb000, 0, 0, 0, 1, 0 };
     EXPECT(!cro_permitido(&m, 0xa000, 8));
     EXPECT(cro_permitido(&m, 0x1000, 0x2000) && cro_permitido(&m, 0x1ff8, 16) && cro_permitido(&m, 0x8ff8, 8));
     EXPECT(!cro_permitido(&m, 0x2ff8, 16) && !cro_permitido(&m, 0x3000, 8) && !cro_permitido(&m, 0xff8, 16));
@@ -351,6 +406,7 @@ int main(void)
     prueba_juicio();
     prueba_muestreo();
     prueba_sin_medida();
+    prueba_hilos();
     prueba_paradas();
     printf("cronologia_test: %s\n", fallos ? "FALLOS" : "bien");
     return fallos != 0;

@@ -22,6 +22,10 @@
 #define MIRADAS_GUARDADAS 30000u
 #define COSTE_MAX_US     20000u /* una mirada que tarda esto no es normal */
 #define COSTES_MAX       50u    /* y tantas asi, tampoco */
+/* La primera lectura vio abierta la lista del hilo que llama al escalador el 14 % de las veces, mirando en momentos
+ * cualesquiera. Un hilo que la tiene abierta casi siempre, o casi nunca, es otro: se cuenta, pero no decide */
+#define ABIERTA_MIN      0.02
+#define ABIERTA_MAX      0.45
 
 /* Lo que se ve de una lista a lo largo de un fotograma. Una lista que sigue abierta al cambiar de fotograma cuenta en el
  * que empieza, no en los dos: si no, una de cada dos pareceria todas */
@@ -54,6 +58,7 @@ struct medida {
     uint32_t periodo;
     enum cro_estado antes[CRO_CONTEXTOS];
     double base_fps;
+    uint8_t mascara[FOTOGRAMAS_MAX]; /* de cada fotograma juzgado, en que hilos se vio abierta */
     int empezado, en_reposo, retrocede, sin_juicio;
     const char *motivo;
 };
@@ -89,8 +94,10 @@ static void cierra_foto(struct medida *m, uint64_t hasta)
     if (juzgado) {
         m->ventana_fotos++;
         m->ventana_us += hasta - m->f.desde;
+        if (r->juzgados < FOTOGRAMAS_MAX)
+            for (uint32_t c = 0; c < r->contextos; c++)
+                m->mascara[r->juzgados] |= (uint8_t)((m->f.lista[c].vista != 0) << c);
         r->juzgados++;
-        r->vistos_en_alguno += visto;
     }
     for (uint32_t c = 0; juzgado && c < r->contextos; c++) {
         const struct seguida *l = &m->f.lista[c];
@@ -256,6 +263,8 @@ static enum cro_final juzga(const struct cro_resultado *r)
 {
     if (r->juzgados < FOTOGRAMAS_MIN || r->juzgados * 3 < r->fotogramas)
         return CRO_MUESTREO;
+    if (!r->posibles) /* se han seguido hilos, pero ninguno se parece al del escalador */
+        return CRO_DUDOSA;
     const double uno = (double)r->vistos / r->juzgados, alguno = (double)r->vistos_en_alguno / r->juzgados;
     if (uno >= 0.9)
         return CRO_SIEMPRE;
@@ -268,9 +277,19 @@ static void resume(struct medida *m)
 {
     struct cro_resultado *r = m->r;
     uint32_t p = 0;
-    for (uint32_t c = 1; c < r->contextos; c++)
-        if (m->vistos[c] > m->vistos[p])
+    uint8_t posibles = 0;
+    for (uint32_t c = 0; c < r->contextos; c++) {
+        const double abierta = m->tiempo_total ? (double)m->tiempo[c] / (double)m->tiempo_total : 0.0;
+        if (abierta >= ABIERTA_MIN && abierta <= ABIERTA_MAX)
+            posibles |= (uint8_t)(1u << c), r->posibles++;
+    }
+    for (uint32_t c = 1; c < r->contextos; c++) {
+        const int este = posibles >> c & 1, aquel = posibles >> p & 1;
+        if (este > aquel || (este == aquel && m->vistos[c] > m->vistos[p]))
             p = c;
+    }
+    for (uint32_t i = 0; i < r->juzgados && i < FOTOGRAMAS_MAX; i++)
+        r->vistos_en_alguno += (m->mascara[i] & (posibles ? posibles : 0xffu)) != 0;
     r->principal = p + 1;
     r->vistos = m->vistos[p], r->en_la_marca = m->marcados[p];
     r->abierta = m->tiempo_total ? (double)m->tiempo[p] / (double)m->tiempo_total : 0.0;
@@ -315,6 +334,10 @@ static void informa(const struct medida *m)
            r->periodo_ms, r->partidas);
     cro_di(m->s, "fotogramas: %u (%.1f reales por segundo, 0 interpolados); juzgados %u, sin juicio por huecos %u", r->fotogramas,
            r->fps, r->juzgados, r->fotogramas - r->juzgados);
+    for (uint32_t c = 0; c < r->contextos; c++)
+        cro_di(m->s, "  hilo %u: abierta en %.1f %% de los fotogramas, en %.1f %% de las marcas, %.1f %% del tiempo", c + 1, m->vistos[c] / j,
+               m->marcados[c] / j, m->tiempo_total ? 100.0 * (double)m->tiempo[c] / (double)m->tiempo_total : 0.0);
+    cro_di(m->s, "hilos cuya lista podria ser la del escalador: %u de %u", r->posibles, r->contextos);
     cro_di(m->s, "lista del hilo %u abierta: en %.1f %% de los fotogramas, en %.1f %% de las marcas, %.1f %% del tiempo", r->principal,
            r->vistos / j, r->en_la_marca / j, r->abierta * 100);
     cro_di(m->s, "abierta en algun hilo: %.1f %% de los fotogramas; tras la marca sigue abierta %.2f ms (mediana)", r->vistos_en_alguno / j,
@@ -326,7 +349,7 @@ const char *cro_texto(enum cro_final f)
 {
     static const char *const t[] = {
         [CRO_OTRA_VERSION] = "el juego abierto no es la version 01.003.000 con PSSR; no se ha medido nada",
-        [CRO_SIN_LISTA] = "ningun hilo tiene una lista como la que FGNG necesita",
+        [CRO_SIN_LISTA] = "no se ha encontrado el hilo de dibujo; esto no dice nada de su lista",
         [CRO_SIN_MARCA] = "no se ve cuando cambia de fotograma; no se puede juzgar",
         [CRO_MUESTREO] = "no concluyente: demasiados huecos entre miradas (error de muestreo)",
         [CRO_SIEMPRE] = "la lista se abre en todos los fotogramas; el 14 % era un error de muestreo",
@@ -351,8 +374,12 @@ enum cro_final cro_mide(const struct cro_sistema *s, struct cro_resultado *r)
         f = CRO_SIN_MARCA;
         if (cro_busca_marca(s, &m.mapa, &m.marca) == 0) {
             m.base_fps = m.marca.por_s;
-            r->contextos = cro_contextos(s, &m.mapa, m.contexto);
-            f = r->contextos ? sigue(&m) : CRO_SIN_LISTA;
+            const int hilos = cro_contextos(s, &m.mapa, &m.marca, m.contexto);
+            r->contextos = hilos > 0 ? (uint32_t)hilos : 0;
+            if (hilos < 0)
+                f = CRO_ANOMALIA, m.motivo = "el juego va mas lento mientras se busca";
+            else
+                f = hilos ? sigue(&m) : CRO_SIN_LISTA;
         }
     }
     if (!s->abierto(s->ctx))

@@ -16,7 +16,7 @@
 #include <stdint.h>
 
 #define CRO_ZONAS_MAX    4096
-#define CRO_CONTEXTOS    4u       /* hilos de dibujo que se siguen a la vez */
+#define CRO_CONTEXTOS    8u       /* hilos con lista de ordenes que se siguen a la vez */
 #define CRO_MEDIDA_US    180000000ull
 #define CRO_PERIODO_US   1000u    /* entre dos miradas, si leer cuesta poco */
 #define CRO_CARGA        4u       /* el programa lee, como mucho, uno de cada tantos microsegundos */
@@ -25,7 +25,8 @@
 struct cro_zona {
     uint64_t desde, hasta;
     int lee, escribe, ejecuta;
-    int propia; /* memoria corriente del proceso: ni un archivo, ni memoria directa */
+    int propia;  /* memoria corriente del proceso: ni un archivo, ni memoria directa */
+    int directa; /* memoria directa: de ahi reparte el juego la suya, tambien la de sus hilos */
 };
 
 struct cro_sistema {
@@ -44,7 +45,7 @@ struct cro_sistema {
 
 enum cro_final {
     CRO_OTRA_VERSION, /* no es la 01.003.000: no se ha medido nada */
-    CRO_SIN_LISTA,    /* ningun hilo tiene una lista como la que FGNG necesita */
+    CRO_SIN_LISTA,    /* no se ha encontrado el hilo de dibujo: no dice nada de su lista */
     CRO_SIN_MARCA,    /* no se ve cuando cambia de fotograma: no se puede juzgar */
     CRO_MUESTREO,     /* demasiados huecos entre miradas: no concluyente */
     CRO_SIEMPRE,      /* la lista se abre en todos los fotogramas: el 14 % era un error de muestreo */
@@ -61,6 +62,7 @@ struct cro_resultado {
     double fps, abierta;       /* fotogramas por segundo; parte del tiempo que la lista principal esta abierta, 0..1 */
     double tras_la_marca_ms;   /* mediana de lo que sigue abierta despues de la marca */
     double periodo_ms, medido_s;
+    uint32_t posibles; /* hilos cuya lista podria ser la del escalador */
 };
 
 enum cro_final cro_mide(const struct cro_sistema *s, struct cro_resultado *r);

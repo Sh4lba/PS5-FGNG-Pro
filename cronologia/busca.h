@@ -26,8 +26,9 @@ int cro_permitido(const struct cro_mapa *m, uint64_t en, size_t n);
 int cro_lee(const struct cro_sistema *s, const struct cro_mapa *m, uint64_t en, void *a, size_t n);
 int cro_version(const struct cro_sistema *s, const struct cro_mapa *m);
 enum cro_estado cro_mira_lista(const struct cro_sistema *s, const struct cro_mapa *m, uint64_t contexto, struct lec_lista *l);
-/* los contextos con una lista de ordenes de verdad, de mas a menos vista; cuantos */
-unsigned cro_contextos(const struct cro_sistema *s, const struct cro_mapa *m, uint64_t contexto[CRO_CONTEXTOS]);
+/* los contextos con una lista de ordenes de verdad, de mas a menos vista; cuantos, o -1 si el juego va mas lento mientras
+ * se busca (marca: su ritmo de antes) */
+int cro_contextos(const struct cro_sistema *s, struct cro_mapa *m, const struct cro_marca *marca, uint64_t contexto[CRO_CONTEXTOS]);
 int cro_busca_marca(const struct cro_sistema *s, const struct cro_mapa *m, struct cro_marca *marca);
 
 #endif

@@ -28,8 +28,9 @@
 #include "cronologia.h"
 
 #define ESPERA_JUEGO_S 300
-#define PREPARATE_S    15
+#define PREPARATE_S    5
 #define TIPO_CORRIENTE 1 /* kve_type de la memoria corriente de un proceso (KVME_TYPE_DEFAULT) */
+#define TIPO_DIRECTA   4 /* KVME_TYPE_DEVICE: con este sale la memoria directa en el mapa del 29-dic */
 #define FILAS_BYTES    (16u << 20)
 
 /* las filas se guardan en la memoria de este programa y van al archivo al final: escribir mientras se mide abre huecos */
@@ -66,7 +67,7 @@ static int mapa(void *ctx, struct cro_zona *z, int max)
             break;
         z[n] = (struct cro_zona){ v->kve_start, v->kve_end, !!(v->kve_protection & KVME_PROT_READ),
                                   !!(v->kve_protection & KVME_PROT_WRITE), !!(v->kve_protection & KVME_PROT_EXEC),
-                                  v->kve_type == TIPO_CORRIENTE };
+                                  v->kve_type == TIPO_CORRIENTE, v->kve_type == TIPO_DIRECTA };
         p += v->kve_structsize;
     }
     free(b);
