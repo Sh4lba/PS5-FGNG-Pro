@@ -81,7 +81,8 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(BUILD)/host/fsr3_uimo_test.ok $(BUILD)/host/fsr3_shadow_test.ok $(BUILD)/host/sensors_test.ok \
       $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
       $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
-      $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok
+      $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok $(BUILD)/host/lectura_hilos_test.ok \
+      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -718,7 +719,7 @@ $(BUILD)/lectura/pieza.bin: lectura/pieza.c lectura/bloque.h core/stub.ld tools/
 	$(BLOB_CC) $(BLOB_FLAGS) -fPIC -mno-red-zone -mgeneral-regs-only -Os -c lectura/pieza.c -o $(@D)/pieza.o
 	ld.lld -T core/stub.ld -e lec_pieza -o $(@D)/pieza.elf $(@D)/pieza.o
 	llvm-objcopy -O binary $(@D)/pieza.elf $@
-	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x200 0x5a5a4543544c415a
+	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x300 0x5a5a4543544c415a
 
 $(BUILD)/lectura/pieza_bin.c: $(BUILD)/lectura/pieza.bin tools/bin2c.py
 	$(PY) tools/bin2c.py lec_pieza_bin $< $@
@@ -729,11 +730,52 @@ $(BUILD)/lectura/lectura.elf: lectura/ps5.c lectura/lectura.c lectura/engancha.c
 	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -o $@ lectura/ps5.c lectura/lectura.c lectura/engancha.c \
 	    $(BUILD)/lectura/pieza_bin.c
 
+$(BUILD)/host/lectura_hilos_test.ok: tests/host/lectura_hilos_test.c lectura/lectura.c lectura/pieza.c $(LECTURA_H)
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O2 $(WARN) -Wno-unused-function -DLEC_EN_EL_MAC -o $(@:.ok=) tests/host/lectura_hilos_test.c lectura/pieza.c
+	$(@:.ok=)
+	@touch $@
+
 $(BUILD)/host/lectura_test.ok: tests/host/lectura_test.c lectura/lectura.c lectura/engancha.c lectura/pieza.c $(LECTURA_H)
 	@mkdir -p $(@D)
 	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DLEC_EN_EL_MAC \
 	    -o $(@:.ok=) tests/host/lectura_test.c lectura/lectura.c lectura/engancha.c lectura/pieza.c
 	$(@:.ok=)
+	@touch $@
+
+# --- la pieza unica de FGNG para 30 -> 60 (compacto/): lo que tiene que caber en el hueco del juego. Ningun programa la usa
+# todavia. Tiene que medir menos que el hueco del codigo de la 01.003.000 (1.876 bytes) con sus margenes, aunque vaya en
+# la cola de datos
+COMPACTO_MAX := 0x600
+compacto: $(BUILD)/compacto/lanza.bin
+
+$(BUILD)/compacto/lanza.bin: compacto/lanza.c compacto/bloque.h common/ng_launch.h core/stub.ld tools/check_blob.py
+	@mkdir -p $(@D)
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIC -mno-red-zone -mgeneral-regs-only -Oz -march=znver2 -c compacto/lanza.c -o $(@D)/lanza.o
+	ld.lld -T core/stub.ld -e cp_entradas -o $(@D)/lanza.elf $(@D)/lanza.o
+	llvm-objcopy -O binary $(@D)/lanza.elf $@
+	$(PY) tools/check_blob.py compact $(@D)/lanza.elf $@ $(COMPACTO_MAX) 0x5a5a4f544341505a
+
+# la de FGNG, para compararlas en este ordenador: su unica linea de ensamblador (la direccion del bloque) cambiada
+$(BUILD)/compacto/regstub_pc.c: core/regstub.c
+	@mkdir -p $(@D)
+	sed -e 's|__asm__ volatile("movabsq $$0x5a5a474e3247525a, %0" : "=r"(p));|{ extern struct ng_launch *ng_bloque_de_prueba; p = (uint64_t)(uintptr_t)ng_bloque_de_prueba; }|' \
+	    -e 's|"../common/|"common/|' -e 's|__attribute__((section(".text.entry"), used))||' $< > $@
+	! grep -q __asm__ $@
+
+$(BUILD)/host/compacto_test.ok: tests/host/compacto_test.c compacto/lanza.c compacto/bloque.h $(BUILD)/compacto/regstub_pc.c common/ng_launch.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC -I. \
+	    -o $(@:.ok=) tests/host/compacto_test.c compacto/lanza.c $(BUILD)/compacto/regstub_pc.c
+	$(@:.ok=)
+	@touch $@
+
+$(BUILD)/host/compacto_prototipo_test.ok: tests/host/compacto_prototipo_test.cpp compacto/lanza.c compacto/bloque.h $(BUILD)/host/prototipo_consola_test.ok
+	$(HOSTCC) -std=gnu11 -O1 -g $(WARN) -DCP_EN_EL_MAC -c -o $(BUILD)/host/consola/lanza.o compacto/lanza.c
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/compacto_prototipo_test.cpp \
+	    prototipo/mac/consola_falsa.cpp $(BUILD)/host/consola/lanza.o $(foreach f,$(PROTO_FAKE_C),$(BUILD)/host/consola/$(notdir $(f:.c=.o))) \
+	    $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+	$(@:.ok=) $(BUILD)/release/shaders
 	@touch $@
 
 # --- the prototype for the console (prototipo/ps5): its own process and scene, no game. Made with the payload SDK ---

@@ -1,5 +1,6 @@
 /* lectura.c - ver lectura.h. SPDX-License-Identifier: GPL-3.0-or-later */
 #include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "../sonda/posiciones.h"
@@ -8,8 +9,12 @@
 
 #define ESPERA_MS  600000u /* hasta que el juego dibuja su primer fotograma con el escalador */
 #define OBSERVA_MS 180000u
-#define MIRA_CADA  250u
+#define MIRA_CADA  233u /* mas un poco distinto cada vez: asi se mira en todos los momentos del fotograma */
+#define MIRA_VARIA 34u
+#define AFINA_MS   500u /* lo que se mide el contador del procesador */
+#define EDAD_MAX_US 1000000.0 /* mas vieja, o negativa: el contador del juego y el de este programa no son el mismo */
 #define PARTE_MS   30000u /* una linea del informe */
+#define PARADAS_MAX 5u    /* veces que se intenta parar el juego para apuntar un contexto */
 
 #define MUESTRAS_MIN 20u
 #define BASTA(si, total) ((total) >= MUESTRAS_MIN && (si) * 10ull >= (total) * 9ull) /* nueve de cada diez */
@@ -23,20 +28,34 @@ static const char *const nombre_imagen[LEC_IMAGENES] = { "color", "profundidad",
 /* del objeto de la imagen a sus ocho palabras hay tres punteros */
 static const uint32_t cadena[] = { 0x08, 0x28, 0x18 };
 
-/* la lista de ordenes del hilo de dibujo, en su contexto (core/motion.c, struct thread_cb) */
-#define CONTEXTO_LISTA 0x12610u
-#define LISTA_MAX      (64ull << 20)
-struct lista_ordenes {
-    uint64_t fondo, techo, sube, baja, crece, crece_arg;
-};
+/* Como esta una lista de ordenes. Las tres primeras son las que FGNG rechaza (core/motion.c, after_apply); las otras
+ * dos son mas exigentes que FGNG, para no dar por buenos unos numeros que solo esten en orden por casualidad */
+#define LISTA_MAX (64ull << 20)
+enum estado_lista { LISTA_BIEN, LISTA_SIN_LEER, LISTA_VACIA, LISTA_DESORDEN, LISTA_GRANDE, LISTA_FUNCION, LISTA_ESTADOS };
+static const char *const nombre_estado[LISTA_ESTADOS] = { "bien", "sin leer", "cerrada", "en desorden", "demasiado grande",
+                                                          "con otra funcion" };
 
 #define PUNTERO_MIN 0x10000ull
 #define PUNTERO_MAX 0x800000000000ull
 
 #define FICHAS 12u /* fichas distintas que se cuentan enteras */
 
+#define TRAMOS   10u /* partes del fotograma de 33,3 ms en que se reparte lo visto desde fuera */
+#define TRAMO_US 3333.4
+#define SITIOS   16u /* direcciones distintas que se cuentan de cada imagen */
+
 struct cuenta {
-    uint32_t muestras, buenas, sin_leer, contexto, cortes;
+    uint32_t muestras, buenas, sin_leer, cortes;
+    uint32_t miradas;                             /* muestras cuyo contexto ya estaba comprobado */
+    uint32_t dentro[LEC_VECES][LISTA_ESTADOS];    /* la lista, vista por la pieza */
+    uint32_t fuera[LISTA_ESTADOS];                /* la misma, vista desde fuera un rato despues */
+    uint32_t tramo[TRAMOS][2];                    /* desde fuera, segun lo que haya pasado: bien, muestras */
+    uint32_t sin_edad;
+    uint64_t contexto[LEC_CONTEXTOS];
+    uint32_t contextos, contextos_de_mas, sin_parar;
+    uint64_t sitio[LEC_IMAGENES][SITIOS];
+    uint32_t sitios[LEC_IMAGENES];
+    double por_us; /* cuantas veces cuenta el procesador por microsegundo */
     float vista_min, vista_max;
     uint32_t fichas;
     uint32_t ficha[FICHAS][LEC_IMAGENES][3]; /* las palabras 1 a 3: tamano y formato, sin la parte de la direccion */
@@ -84,13 +103,54 @@ static int lee_imagen(const struct arr_sistema *s, uint64_t objeto, struct lec_i
     return memcmp(im->w, otra, sizeof otra) ? -1 : 0;
 }
 
-/* 1 = en el contexto del hilo esta la lista de ordenes donde FGNG la busca, y su funcion es del codigo del juego */
-static int contexto_vale(const struct arr_sistema *s, uint64_t contexto, struct lista_ordenes *l)
+static enum estado_lista estado_de(const struct arr_sistema *s, const struct lec_lista *l)
+{
+    if (!l->fondo)
+        return LISTA_VACIA;
+    if (l->fondo > l->sube || l->sube > l->baja)
+        return LISTA_DESORDEN;
+    if (l->baja - l->fondo > LISTA_MAX)
+        return LISTA_GRANDE;
+    return l->crece >= s->base && l->crece < s->base + FIN_CODIGO ? LISTA_BIEN : LISTA_FUNCION;
+}
+
+/* la lista como se ve desde fuera, como hacia la primera lectura */
+static enum estado_lista lista_fuera(const struct arr_sistema *s, uint64_t contexto, struct lec_lista *l)
 {
     memset(l, 0, sizeof *l);
-    return puntero(contexto) && s->leer(s->ctx, contexto + CONTEXTO_LISTA, l, sizeof *l) == 0 && puntero(l->fondo & ~7ull) &&
-           l->fondo <= l->sube && l->sube <= l->baja && l->baja - l->fondo <= LISTA_MAX && l->crece >= s->base &&
-           l->crece < s->base + FIN_CODIGO;
+    if (!puntero(contexto) || s->leer(s->ctx, contexto + LEC_LISTA_EN, l, sizeof *l) != 0)
+        return LISTA_SIN_LEER;
+    return estado_de(s, l);
+}
+
+/* Un contexto nuevo que se puede leer entero desde fuera: desde ahora la pieza tambien lo lee dentro. Es lo unico que se
+ * escribe en el juego despues de enganchar, y va al propio bloque, con el juego parado un instante */
+static void comprueba_contexto(const struct arr_sistema *s, struct cuenta *c, unsigned gancho, uint64_t contexto)
+{
+    struct lec_lista l;
+    for (uint32_t i = 0; i < c->contextos; i++)
+        if (c->contexto[i] == contexto)
+            return;
+    if (lista_fuera(s, contexto, &l) == LISTA_SIN_LEER)
+        return;
+    if (c->contextos == LEC_CONTEXTOS) {
+        c->contextos_de_mas++;
+        return;
+    }
+    const uint64_t en = s->base + LEC_BLOQUE_EN + offsetof(struct lec_bloque, gancho) + gancho * sizeof(struct lec_gancho) +
+                        offsetof(struct lec_gancho, comprobado) + c->contextos * 8;
+    if (c->sin_parar >= PARADAS_MAX)
+        return;
+    if (s->parar(s->ctx) != 0) {
+        c->sin_parar++; /* en la siguiente muestra se vuelve a intentar */
+        return;
+    }
+    const int escrito = s->escribir(s->ctx, en, &contexto, 8) == 0;
+    s->seguir(s->ctx);
+    if (!escrito)
+        return;
+    c->contexto[c->contextos++] = contexto;
+    lec_di(s, "contexto del hilo de dibujo %u: %#" PRIx64 ", se puede leer; la pieza ya mira su lista", c->contextos, contexto);
 }
 
 static uint64_t de_entrada(const struct lec_nota *n, unsigned byte)
@@ -142,34 +202,97 @@ static int imagenes_valen(const struct lec_imagen *im)
            lec_alto(im[LEC_PROFUNDIDAD].w) == lec_alto(im[LEC_MOVIMIENTO].w);
 }
 
-/* una llamada del escalador: sus tres imagenes y su contexto */
-static void muestra(const struct arr_sistema *s, const struct lec_nota *n, struct cuenta *c, struct lec_nota *mala)
+static void apunta_sitio(struct cuenta *c, unsigned cual, uint64_t direccion)
+{
+    for (uint32_t i = 0; i < c->sitios[cual]; i++)
+        if (c->sitio[cual][i] == direccion)
+            return;
+    if (c->sitios[cual] < SITIOS)
+        c->sitio[cual][c->sitios[cual]++] = direccion;
+}
+
+static void di_lista(const struct arr_sistema *s, const char *cuando, const struct lec_lista *l)
+{
+    lec_di(s, "  lista %s: %#" PRIx64 " a %#" PRIx64 ", va por %#" PRIx64 ", techo %#" PRIx64 ", funcion %#" PRIx64 ", reserva %u", cuando,
+           l->fondo, l->baja, l->sube, l->techo, l->crece ? l->crece - s->base : 0, (uint32_t)l->reserva);
+}
+
+/* la lista de ordenes de esta llamada: dentro, antes y despues de la funcion del juego, y desde fuera ahora mismo */
+static void muestra_lista(const struct arr_sistema *s, const struct lec_nota *n, double edad_us, struct cuenta *c,
+                          enum estado_lista *e)
+{
+    struct lec_lista l[LEC_VECES + 1];
+    e[LEC_VECES] = lista_fuera(s, n->contexto, &l[LEC_VECES]);
+    for (unsigned vez = 0; vez < LEC_VECES; vez++) {
+        memcpy(&l[vez], (const void *)n->lista[vez], sizeof l[vez]);
+        e[vez] = n->mirada ? estado_de(s, &l[vez]) : LISTA_SIN_LEER;
+    }
+    if (!n->mirada)
+        return;
+    if (!c->miradas++) {
+        di_lista(s, "al entrar", &l[LEC_ANTES]);
+        di_lista(s, "al salir", &l[LEC_DESPUES]);
+    }
+    c->dentro[LEC_ANTES][e[LEC_ANTES]]++;
+    c->dentro[LEC_DESPUES][e[LEC_DESPUES]]++;
+    if (!c->fuera[e[LEC_VECES]]++ && e[LEC_VECES] != LISTA_BIEN)
+        di_lista(s, nombre_estado[e[LEC_VECES]], &l[LEC_VECES]);
+    if (edad_us < 0 || edad_us > EDAD_MAX_US) {
+        c->sin_edad++;
+        return;
+    }
+    const unsigned t = edad_us >= TRAMOS * TRAMO_US ? TRAMOS - 1 : (unsigned)(edad_us / TRAMO_US);
+    c->tramo[t][0] += e[LEC_VECES] == LISTA_BIEN;
+    c->tramo[t][1]++;
+}
+
+#define COLUMNAS "muestra,ms,llamada,edad_ms,dentro_ms,contexto,lista_al_entrar,lista_al_salir,lista_desde_fuera," \
+                 "color,profundidad,movimiento,ancho,alto,formato_color,formato_profundidad,formato_movimiento," \
+                 "imagenes_validas,corte,vista"
+
+static void fila(const struct arr_sistema *s, const struct lec_medida *m, uint64_t ms, const struct lec_nota *n, double edad_us,
+                 const struct cuenta *c, const enum estado_lista *e, const struct lec_imagen *im, int valen)
+{
+    char f[400];
+    snprintf(f, sizeof f, "%u,%" PRIu64 ",%" PRIu64 ",%.3f,%.3f,%#" PRIx64 ",%s,%s,%s,%#" PRIx64 ",%#" PRIx64 ",%#" PRIx64
+             ",%u,%u,%u,%u,%u,%d,%u,%.4f", c->muestras, ms, n->numero, edad_us / 1000,
+             (double)(n->reloj[LEC_DESPUES] - n->reloj[LEC_ANTES]) / c->por_us / 1000, n->contexto, nombre_estado[e[LEC_ANTES]],
+             nombre_estado[e[LEC_DESPUES]], nombre_estado[e[LEC_VECES]], lec_direccion(im[0].w), lec_direccion(im[1].w),
+             lec_direccion(im[2].w), lec_ancho(im[0].w), lec_alto(im[0].w), lec_formato(im[0].w), lec_formato(im[1].w),
+             lec_formato(im[2].w), valen, (unsigned)(de_entrada(n, ENTRADA_CORTE) & 0xff), (double)vista_de(n));
+    m->dato(s->ctx, f);
+}
+
+/* una llamada del escalador: sus tres imagenes y su lista de ordenes. La lista va primero: lo que se ve desde fuera
+ * depende del momento, y la edad se cuenta hasta aqui */
+static void muestra(const struct arr_sistema *s, const struct lec_medida *m, uint64_t ms, unsigned gancho,
+                    const struct lec_nota *n, struct cuenta *c, struct lec_nota *mala)
 {
     struct lec_imagen im[LEC_IMAGENES];
-    struct lista_ordenes l;
+    enum estado_lista e[LEC_VECES + 1];
     int leidas = 1;
     c->muestras++;
+    const double edad_us = (double)(int64_t)(m->reloj() - n->reloj[LEC_DESPUES]) / c->por_us;
+    muestra_lista(s, n, edad_us, c, e);
+    comprueba_contexto(s, c, gancho, n->contexto);
+    memset(im, 0, sizeof im);
     for (unsigned i = 0; leidas && i < LEC_IMAGENES; i++)
         leidas = lee_imagen(s, n->copia[0][en_entrada[i] / 8], &im[i]) == 0;
-    const int contexto = contexto_vale(s, n->contexto, &l);
-    if (contexto && !c->contexto)
-        lec_di(s, "  lista de ordenes: %#" PRIx64 " a %#" PRIx64 ", va por %#" PRIx64 ", funcion del juego %#" PRIx64, l.fondo,
-               l.baja, l.sube, l.crece - s->base);
-    c->contexto += (uint32_t)contexto;
+    const int valen = leidas && imagenes_valen(im);
+    fila(s, m, ms, n, edad_us, c, e, im, valen);
+    if (!valen && !mala->numero)
+        memcpy((void *)mala, (const void *)n, sizeof *mala);
     if (!leidas) {
         c->sin_leer++;
-        if (!mala->numero)
-            memcpy((void *)mala, (const void *)n, sizeof *mala);
         return;
     }
     const float vista = vista_de(n);
     c->vista_min = c->vista_max == 0 || vista < c->vista_min ? vista : c->vista_min;
     c->vista_max = c->vista_max == 0 || vista > c->vista_max ? vista : c->vista_max;
     c->cortes += (de_entrada(n, ENTRADA_CORTE) & 0xff) != 0;
-    const int valen = imagenes_valen(im);
     c->buenas += (uint32_t)valen;
-    if (!valen && !mala->numero)
-        memcpy((void *)mala, (const void *)n, sizeof *mala);
+    for (unsigned i = 0; valen && i < LEC_IMAGENES; i++)
+        apunta_sitio(c, i, lec_direccion(im[i].w));
     if (ficha_nueva(c, im)) {
         lec_di(s, "imagenes, forma %u (vista %.3f):", c->fichas, (double)vista);
         for (unsigned i = 0; i < LEC_IMAGENES; i++)
@@ -189,7 +312,8 @@ static void di_registro(const struct arr_sistema *s, const struct lec_nota *n)
 }
 
 /* lo que haya nuevo en los cuatro ganchos. 1 = el escalador ha trabajado desde la ultima vez */
-static int novedades(const struct arr_sistema *s, struct cuenta *c, struct lec_nota *mala, uint32_t *llamadas)
+static int novedades(const struct arr_sistema *s, const struct lec_medida *m, uint64_t ms, struct cuenta *c,
+                     struct lec_nota *mala, struct lec_bloque *visto)
 {
     static struct lec_bloque a, b;
     int trabaja = 0;
@@ -197,7 +321,7 @@ static int novedades(const struct arr_sistema *s, struct cuenta *c, struct lec_n
         return 0;
     for (unsigned i = 0; i < LEC_GANCHOS; i++) {
         const struct lec_nota *n = nota_entera(&a, &b, i);
-        llamadas[i] = b.gancho[i].llamadas;
+        memcpy(&visto->gancho[i], &b.gancho[i], sizeof b.gancho[i]);
         if (!n || n->numero <= c->ultima[i])
             continue;
         const int primera = !c->ultima[i];
@@ -211,7 +335,7 @@ static int novedades(const struct arr_sistema *s, struct cuenta *c, struct lec_n
         } else {
             if (primera)
                 lec_di(s, "el juego usa el escalador %s", i == LEC_PSSR ? "PSSR" : "TAA2U");
-            muestra(s, n, c, mala);
+            muestra(s, m, ms, i, n, c, mala);
             trabaja = 1;
         }
     }
@@ -238,12 +362,36 @@ static double por_segundo(uint32_t n, uint64_t ms)
     return ms ? n * 1000.0 / (double)ms : 0;
 }
 
-static enum lec_final concluye(const struct arr_sistema *s, const struct cuenta *c, const struct lec_nota *mala)
+/* lo que se ha visto de la lista de ordenes, dentro y fuera */
+static void di_listas(const struct arr_sistema *s, const struct cuenta *c)
 {
-    lec_di(s, "muestras %u: imagenes validas %u, sin poder leerlas %u, lista de ordenes %u", c->muestras, c->buenas, c->sin_leer,
-           c->contexto);
+    static const char *const donde[LEC_VECES + 1] = { "dentro, al entrar", "dentro, al salir", "desde fuera, despues" };
+    for (unsigned d = 0; d <= LEC_VECES; d++) {
+        const uint32_t *e = d < LEC_VECES ? c->dentro[d] : c->fuera;
+        lec_di(s, "lista vista %s: bien %u, cerrada %u, en desorden %u, grande %u, otra funcion %u, sin leer %u", donde[d],
+               e[LISTA_BIEN], e[LISTA_VACIA], e[LISTA_DESORDEN], e[LISTA_GRANDE], e[LISTA_FUNCION], e[LISTA_SIN_LEER]);
+    }
+    lec_di(s, "lista desde fuera segun el tiempo pasado desde la llamada (bien/muestras; sin hora %u):", c->sin_edad);
+    for (unsigned i = 0; i < TRAMOS; i++)
+        if (c->tramo[i][1])
+            lec_di(s, "  %4.1f a %4.1f ms%s: %u/%u", i * TRAMO_US / 1000, (i + 1) * TRAMO_US / 1000, i + 1 == TRAMOS ? " o mas" : "",
+                   c->tramo[i][0], c->tramo[i][1]);
+}
+
+static enum lec_final concluye(const struct arr_sistema *s, const struct cuenta *c, const struct lec_nota *mala,
+                               const struct lec_bloque *visto)
+{
+    const struct lec_gancho *p = &visto->gancho[LEC_PSSR], *t = &visto->gancho[LEC_TAA2U];
+    const uint32_t miradas = p->miradas + t->miradas, entra = p->bien[LEC_ANTES] + t->bien[LEC_ANTES],
+                   sale = p->bien[LEC_DESPUES] + t->bien[LEC_DESPUES];
+    lec_di(s, "muestras %u: imagenes validas %u, sin poder leerlas %u", c->muestras, c->buenas, c->sin_leer);
     lec_di(s, "formas distintas %u%s, cortes de camara %u, vista de %.3f a %.3f", c->fichas, c->fichas == FICHAS ? " o mas" : "",
            c->cortes, (double)c->vista_min, (double)c->vista_max);
+    lec_di(s, "sitios distintos en memoria: color %u, profundidad %u, movimiento %u", c->sitios[LEC_COLOR],
+           c->sitios[LEC_PROFUNDIDAD], c->sitios[LEC_MOVIMIENTO]);
+    di_listas(s, c);
+    lec_di(s, "contextos %u%s; TODAS las llamadas con la lista mirada dentro: %u, valida para FGNG al entrar %u, al salir %u",
+           c->contextos, c->contextos_de_mas ? " y alguno mas" : "", miradas, entra, sale);
     if (!BASTA(c->buenas, c->muestras)) {
         if (mala->numero)
             vuelca(s, mala);
@@ -251,59 +399,78 @@ static enum lec_final concluye(const struct arr_sistema *s, const struct cuenta 
                                                                 "las imagenes no estan donde FGNG las busca");
         return LEC_DISTINTO;
     }
-    if (!BASTA(c->contexto, c->muestras)) {
-        lec_di(s, "RESULTADO: las imagenes estan donde FGNG las busca; la lista de ordenes del hilo de dibujo, no");
+    if (!BASTA(c->dentro[LEC_DESPUES][LISTA_BIEN], c->miradas) || !BASTA(sale, miradas)) {
+        lec_di(s, "RESULTADO: las imagenes estan donde FGNG las busca; la lista de ordenes no vale dentro de la llamada");
         return LEC_SIN_CONTEXTO;
     }
     lec_di(s, "RESULTADO: color, profundidad, movimiento y lista de ordenes estan donde FGNG los busca");
     return LEC_CONFIRMADO;
 }
 
-enum lec_final lec_lectura(const struct arr_sistema *s, uint64_t (*ahora_ms)(void))
+/* cuantas veces cuenta el procesador por microsegundo, contra el reloj del sistema */
+static double afina(const struct arr_sistema *s, const struct lec_medida *m)
+{
+    const uint64_t t = m->ahora_us(), k = m->reloj();
+    s->esperar(s->ctx, AFINA_MS);
+    const uint64_t dt = m->ahora_us() - t, dk = m->reloj() - k;
+    return dt && dk ? (double)dk / (double)dt : 1;
+}
+
+static uint32_t escalados(const struct lec_bloque *b)
+{
+    return b->gancho[LEC_PSSR].llamadas + b->gancho[LEC_TAA2U].llamadas;
+}
+
+enum lec_final lec_lectura(const struct arr_sistema *s, const struct lec_medida *m)
 {
     static struct cuenta c;
     static struct lec_nota mala;
-    uint32_t n[LEC_GANCHOS] = { 0 }, antes[LEC_GANCHOS] = { 0 };
+    static struct lec_bloque n, antes; /* solo sus ganchos: las cuentas de la pieza */
     enum lec_final final;
-    memset(&c, 0, sizeof c);
-    memset(&mala, 0, sizeof mala);
-    lec_di(s, "lectura de imagenes: solo lee sus fichas, no genera fotogramas");
+    memset(&c, 0, sizeof c), memset(&n, 0, sizeof n), memset(&antes, 0, sizeof antes);
+    memset((void *)&mala, 0, sizeof mala);
+    lec_di(s, "lectura 2: imagenes y lista de ordenes, sin leer pixeles ni generar fotogramas");
     if (lec_engancha(s, &final) != 0) {
         lec_di(s, "RESULTADO: %s", final == LEC_NADA_ESCRITO ? "no se ha escrito nada en el juego" :
                final == LEC_DESHECHO ? "deshecho, el juego sigue como estaba" : "a medias: cierra el juego");
         return final;
     }
     lec_di(s, "piezas dentro; esperando a que el juego dibuje");
-    uint64_t desde = ahora_ms(), parte = 0;
+    m->dato(s->ctx, COLUMNAS);
+    c.por_us = afina(s, m);
+#define AHORA_MS() (m->ahora_us() / 1000)
+    uint64_t desde = AHORA_MS(), parte = 0;
     int dibuja = 0;
-    for (;;) {
-        const uint64_t ahora = ahora_ms();
+    for (unsigned vuelta = 0;; vuelta++) {
+        const uint64_t ahora = AHORA_MS();
         if (!s->abierto(s->ctx)) {
-            lec_di(s, "RESULTADO: el juego se cerro tras %u muestras, %u validas", c.muestras, c.buenas);
+            lec_di(s, "el juego se cerro tras %u muestras, %u con imagenes validas", c.muestras, c.buenas);
+            di_listas(s, &c);
+            lec_di(s, "RESULTADO: el juego se ha cerrado antes de acabar");
             return LEC_CERRADO;
         }
         if (dibuja ? ahora - desde >= OBSERVA_MS : ahora - desde >= ESPERA_MS)
             break;
-        if (novedades(s, &c, &mala, n) && !dibuja) {
+        if (novedades(s, m, dibuja ? ahora - desde : 0, &c, &mala, &n) && !dibuja) {
             dibuja = 1;
-            desde = parte = ahora_ms();
-            memcpy(antes, n, sizeof antes);
-            s->aviso(s->ctx, "Lectura FGNG: leyendo las imagenes. Juega 3 minutos con normalidad");
+            desde = parte = AHORA_MS();
+            antes = n;
+            s->aviso(s->ctx, "Lectura FGNG: leyendo. Juega 3 minutos con normalidad");
         }
-        if (dibuja && ahora_ms() - parte >= PARTE_MS) {
-            const uint64_t t = ahora_ms() - parte;
+        if (dibuja && AHORA_MS() - parte >= PARTE_MS) {
+            const uint64_t t = AHORA_MS() - parte;
             lec_di(s, "  a los %u s: el escalador trabaja %.1f veces por segundo, cambios de imagen %.1f",
-                   (unsigned)((ahora_ms() - desde) / 1000), por_segundo(n[LEC_PSSR] + n[LEC_TAA2U] - antes[LEC_PSSR] - antes[LEC_TAA2U], t),
-                   por_segundo(n[LEC_CAMBIO] - antes[LEC_CAMBIO], t));
-            memcpy(antes, n, sizeof antes);
-            parte = ahora_ms();
+                   (unsigned)((AHORA_MS() - desde) / 1000), por_segundo(escalados(&n) - escalados(&antes), t),
+                   por_segundo(n.gancho[LEC_CAMBIO].llamadas - antes.gancho[LEC_CAMBIO].llamadas, t));
+            antes = n;
+            parte = AHORA_MS();
         }
-        s->esperar(s->ctx, MIRA_CADA);
+        s->esperar(s->ctx, MIRA_CADA + vuelta * 7 % MIRA_VARIA);
     }
     if (!dibuja) {
         lec_di(s, "RESULTADO: el juego no ha usado ningun escalador en 10 minutos (llamadas: registro %u, cambio %u)",
-               n[LEC_REGISTRO], n[LEC_CAMBIO]);
+               n.gancho[LEC_REGISTRO].llamadas, n.gancho[LEC_CAMBIO].llamadas);
         return LEC_SIN_LLAMADAS;
     }
-    return concluye(s, &c, &mala);
+    return concluye(s, &c, &mala, &n);
 }

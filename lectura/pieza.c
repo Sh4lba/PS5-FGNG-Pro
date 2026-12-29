@@ -5,8 +5,9 @@
  * constante dentro de una instruccion. Los argumentos llegan a la funcion como los puso el juego, y el juego recibe
  * su respuesta tal cual.
  *
- * Del juego solo sigue los punteros que recibe como argumento y que su gancho nombra. Los que haya dentro de lo copiado
- * los sigue el programa desde fuera, donde una direccion mala da un error y no cierra el juego.
+ * Del juego solo sigue los punteros que recibe como argumento y que su gancho nombra, y la lista de ordenes de un
+ * contexto que el programa ya ha comprobado. Los que haya dentro de lo copiado los sigue el programa desde fuera, donde
+ * una direccion mala da un error y no cierra el juego.
  */
 #include "bloque.h"
 
@@ -23,8 +24,10 @@ typedef uint64_t (*original_fn)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t
 uint64_t lec_pieza(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 extern struct lec_gancho *lec_gancho_de_prueba;
 extern uint64_t lec_contexto_de_prueba;
+uint64_t lec_reloj_de_prueba(void);
 EN_LINEA struct lec_gancho *mi_gancho(void) { return lec_gancho_de_prueba; }
 EN_LINEA uint64_t contexto(void) { return lec_contexto_de_prueba; }
+EN_LINEA uint64_t reloj(void) { return lec_reloj_de_prueba(); }
 #else
 #define PRINCIPIO __attribute__((section(".text.entry"), used))
 EN_LINEA struct lec_gancho *mi_gancho(void)
@@ -39,6 +42,12 @@ EN_LINEA uint64_t contexto(void)
     __asm__ volatile("movq %%fs:0, %0" : "=r"(hilo));
     return *(const volatile uint64_t *)(uintptr_t)(hilo - LEC_CONTEXTO);
 }
+EN_LINEA uint64_t reloj(void)
+{
+    uint32_t bajo, alto;
+    __asm__ volatile("rdtsc" : "=a"(bajo), "=d"(alto));
+    return (uint64_t)alto << 32 | bajo;
+}
 #endif
 
 EN_LINEA void copia(volatile uint64_t *a, uint64_t de, uint32_t bytes)
@@ -48,18 +57,50 @@ EN_LINEA void copia(volatile uint64_t *a, uint64_t de, uint32_t bytes)
         a[i] = bueno && i < bytes / 8 ? ((const volatile uint64_t *)(uintptr_t)de)[i] : 0;
 }
 
+EN_LINEA int comprobado(const struct lec_gancho *g, uint64_t c)
+{
+    int si = 0;
+    for (uint32_t i = 0; i < LEC_CONTEXTOS; i++)
+        si |= c && g->comprobado[i] == c;
+    return si;
+}
+
+/* la lista como esta en este momento, en el hilo que la usa. La condicion es la de FGNG */
+EN_LINEA void mira_lista(struct lec_gancho *g, struct lec_nota *n, uint32_t vez, int si)
+{
+    n->reloj[vez] = reloj();
+    const volatile uint64_t *l = (const volatile uint64_t *)(uintptr_t)(n->contexto + LEC_LISTA_EN);
+    for (uint32_t i = 0; i < LEC_LISTA_PALABRAS; i++)
+        n->lista[vez][i] = si ? l[i] : 0;
+    const uint64_t fondo = n->lista[vez][0], sube = n->lista[vez][2], baja = n->lista[vez][3];
+    if (si && fondo && fondo <= sube && sube <= baja)
+        __atomic_fetch_add(&g->bien[vez], 1, __ATOMIC_RELAXED);
+}
+
 PRINCIPIO
 uint64_t lec_pieza(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6, uint64_t a7)
 {
     struct lec_gancho *g = mi_gancho();
+    const original_fn original = (original_fn)g->original;
     const uint32_t llamada = __atomic_fetch_add(&g->llamadas, 1, __ATOMIC_RELAXED);
     struct lec_nota *n = (struct lec_nota *)(uintptr_t)g->notas + (llamada & g->mascara);
     __atomic_exchange_n(&n->numero, 0, __ATOMIC_SEQ_CST); /* a medias, desde antes de la primera escritura */
     n->arg[0] = a0, n->arg[1] = a1, n->arg[2] = a2, n->arg[3] = a3;
     n->arg[4] = a4, n->arg[5] = a5, n->arg[6] = a6, n->arg[7] = a7;
-    n->contexto = g->contexto ? contexto() : 0;
     for (uint32_t i = 0; i < LEC_COPIAS; i++)
         copia(n->copia[i], n->arg[g->copia[i].arg & (LEC_ARGUMENTOS - 1)], g->copia[i].bytes);
+    if (!g->contexto) {
+        __atomic_store_n(&n->numero, (uint64_t)llamada + 1, __ATOMIC_RELEASE);
+        return original(a0, a1, a2, a3, a4, a5, a6, a7);
+    }
+    n->contexto = contexto();
+    const int si = comprobado(g, n->contexto);
+    n->mirada = (uint64_t)si;
+    mira_lista(g, n, LEC_ANTES, si);
+    const uint64_t respuesta = original(a0, a1, a2, a3, a4, a5, a6, a7);
+    mira_lista(g, n, LEC_DESPUES, si);
+    if (si)
+        __atomic_fetch_add(&g->miradas, 1, __ATOMIC_RELAXED);
     __atomic_store_n(&n->numero, (uint64_t)llamada + 1, __ATOMIC_RELEASE);
-    return ((original_fn)g->original)(a0, a1, a2, a3, a4, a5, a6, a7);
+    return respuesta;
 }

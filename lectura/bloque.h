@@ -12,14 +12,14 @@
 
 #include <stdint.h>
 
-#define LEC_MAGIA     0x314152555443454cull /* "LECTURA1" */
+#define LEC_MAGIA     0x324152555443454cull /* "LECTURA2" */
 #define LEC_MARCA     0x5a5a4543544c415aull /* la pieza lleva este numero donde el programa pone su gancho */
-#define LEC_PIEZA_MAX 0x200u
+#define LEC_PIEZA_MAX 0x300u
 
 /* donde va cada cosa, desde donde esta cargado el juego */
 #define LEC_PIEZAS_EN 0x0e6ddc00u
-#define LEC_BLOQUE_EN 0x0e6de400u
-#define LEC_BLOQUE_MAX 0x1c00u
+#define LEC_BLOQUE_EN 0x0e6de800u
+#define LEC_BLOQUE_MAX 0x1800u
 
 #define LEC_ARGUMENTOS 8u  /* el registro de pantallas tiene ocho; los demas, seis o menos */
 #define LEC_COPIAS     2u
@@ -27,6 +27,18 @@
 
 /* el hilo de dibujo guarda la direccion de su contexto a esta distancia de su puntero de hilo (core/applystub.c) */
 #define LEC_CONTEXTO 0x28u
+
+/* La lista de ordenes del hilo de dibujo, en su contexto (core/motion.c, struct thread_cb y CONTEXT_CB). FGNG la mira en
+ * el propio hilo, nada mas volver la funcion del escalador. La primera lectura la miraba desde fuera, hasta un fotograma
+ * despues, y solo la vio valida en 95 de 679 muestras: por eso ahora la mira la pieza, antes y despues de esa funcion.
+ * La pieza no sigue un contexto hasta que el programa ha comprobado desde fuera que se puede leer */
+#define LEC_LISTA_EN 0x12610u
+struct lec_lista {
+    uint64_t fondo, techo, sube, baja, crece, crece_arg, reserva; /* reserva: 32 bits, y 32 de relleno */
+};
+#define LEC_LISTA_PALABRAS (sizeof(struct lec_lista) / 8)
+enum { LEC_ANTES, LEC_DESPUES, LEC_VECES };
+#define LEC_CONTEXTOS 4u /* hilos de dibujo distintos que se admiten */
 
 enum lec_ganchos {
     LEC_PSSR,      /* el escalador PSSR: (?, objeto, ENTRADA, ...) una vez por fotograma */
@@ -42,6 +54,9 @@ struct lec_nota {
     volatile uint64_t contexto; /* del hilo, solo si el gancho lo pide */
     volatile uint64_t arg[LEC_ARGUMENTOS];
     volatile uint64_t copia[LEC_COPIAS][LEC_COPIA_MAX / 8];
+    volatile uint64_t reloj[LEC_VECES]; /* el contador del procesador, antes y despues de la funcion del juego */
+    volatile uint64_t mirada; /* 1 = la lista se ha leido; 0 = su contexto no estaba comprobado, y va a cero */
+    volatile uint64_t lista[LEC_VECES][LEC_LISTA_PALABRAS];
 };
 
 struct lec_gancho {
@@ -53,13 +68,15 @@ struct lec_gancho {
     struct {
         uint32_t arg, bytes; /* copia tantos bytes de donde apunta ese argumento; 0 = ninguno */
     } copia[LEC_COPIAS];
+    volatile uint64_t comprobado[LEC_CONTEXTOS]; /* contextos que se pueden leer; 0 = ninguno */
     /* de la pieza */
     volatile uint32_t llamadas;
-    uint32_t hueco;
+    volatile uint32_t miradas;          /* llamadas con la lista leida dentro */
+    volatile uint32_t bien[LEC_VECES];  /* cuantas de ellas cumplen lo que FGNG exige (core/motion.c, after_apply) */
 };
 
-#define LEC_NOTAS_ESCALADOR 8u
-#define LEC_NOTAS_OTRAS     4u
+#define LEC_NOTAS_ESCALADOR 4u
+#define LEC_NOTAS_OTRAS     2u
 #define LEC_NOTAS           (2 * LEC_NOTAS_ESCALADOR + 2 * LEC_NOTAS_OTRAS)
 
 struct lec_bloque {

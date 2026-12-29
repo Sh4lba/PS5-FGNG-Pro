@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Hay que enviarla con el juego cerrado: las piezas solo se pueden poner mientras arranca. El lado de la consola es el
- * de la prueba de arranque (arranque/consola.h). En ella escribe un solo archivo, CARPETA/lectura.txt.
+ * de la prueba de arranque (arranque/consola.h). En ella escribe dos archivos: CARPETA/lista.txt
+ * (el informe) y CARPETA/lista.csv (una fila por muestra).
  */
 #define ETIQUETA "[lectura] "
 #include "../arranque/consola.h"
@@ -14,26 +15,39 @@
 extern const uint8_t lec_pieza_bin[];
 extern const uint32_t lec_pieza_bin_len;
 
-static uint64_t ahora_ms(void)
+static uint64_t ahora_us(void)
 {
     struct timespec t = { 0 };
     clock_gettime(CLOCK_MONOTONIC, &t);
-    return (uint64_t)t.tv_sec * 1000u + (uint64_t)t.tv_nsec / 1000000u;
+    return (uint64_t)t.tv_sec * 1000000u + (uint64_t)t.tv_nsec / 1000u;
+}
+
+static uint64_t reloj(void)
+{
+    return __builtin_ia32_rdtsc();
+}
+
+static FILE *datos;
+static void dato(void *ctx, const char *fila)
+{
+    (void)ctx;
+    if (datos)
+        fprintf(datos, "%s\n", fila);
 }
 
 static const char *texto_final(enum lec_final f)
 {
     switch (f) {
-    case LEC_CONFIRMADO:   return "Lectura FGNG: terminada. Las imagenes estan donde FGNG las busca";
-    case LEC_SIN_CONTEXTO: return "Lectura FGNG: terminada. Imagenes bien, falta la lista de ordenes";
+    case LEC_CONFIRMADO:   return "Lectura FGNG: terminada. Todo esta donde FGNG lo busca";
+    case LEC_SIN_CONTEXTO: return "Lectura FGNG: terminada. Imagenes bien; la lista de ordenes, no";
     case LEC_DISTINTO:     return "Lectura FGNG: terminada. Las imagenes no estan donde esperaba";
     case LEC_SIN_LLAMADAS: return "Lectura FGNG: terminada. El juego no ha usado el escalador";
-    case LEC_CERRADO:      return "Lectura FGNG: el juego se ha cerrado. El detalle esta en lectura.txt";
+    case LEC_CERRADO:      return "Lectura FGNG: el juego se ha cerrado. El detalle esta en lista.txt";
     case LEC_A_MEDIAS:     return "Lectura FGNG: ha fallado a medias. CIERRA EL JUEGO";
     case LEC_DESHECHO:     return "Lectura FGNG: no se pudo aplicar. El juego sigue como estaba";
     case LEC_NADA_ESCRITO: break;
     }
-    return "Lectura FGNG: no he tocado el juego. El motivo esta en lectura.txt";
+    return "Lectura FGNG: no he tocado el juego. El motivo esta en lista.txt";
 }
 
 int main(void)
@@ -58,7 +72,8 @@ int main(void)
             espera_ms(10);
     }
     mkdir(CARPETA, 0777);
-    c->informe = fopen(CARPETA "/lectura.txt", "w");
+    c->informe = fopen(CARPETA "/lista.txt", "w");
+    datos = fopen(CARPETA "/lista.csv", "w");
     if (!c->informe)
         klog_printf(ETIQUETA "no se puede crear el informe: %s; queda en este registro\n", strerror(errno));
     enum lec_final final = LEC_NADA_ESCRITO;
@@ -67,12 +82,14 @@ int main(void)
                                        .ejecutable = ejecutable, .abierto = abierto, .esperar = esperar, .linea = linea,
                                        .aviso = aviso, .ctx = c, .base = c->base, .pieza = lec_pieza_bin,
                                        .pieza_bytes = lec_pieza_bin_len };
-        final = lec_lectura(&s, ahora_ms);
+        final = lec_lectura(&s, &(struct lec_medida){ ahora_us, reloj, dato });
     } else {
         linea(c, "el juego no se deja localizar; no se ha escrito nada");
     }
     if (c->informe)
         fclose(c->informe);
+    if (datos)
+        fclose(datos);
     avisa(texto_final(final));
     return final == LEC_CONFIRMADO ? 0 : 1;
 }

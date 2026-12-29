@@ -11,6 +11,9 @@
       the shaders' code, placed one after the other on <align> bytes as the core places it, fits the room between the
       two offsets of core.h, and no shader's table is longer than the table step there
 
+  check_blob.py compact <lanza.elf> <lanza.bin> <max bytes> <placeholder>
+      the single launch blob of compacto/: as stub, with calls between its own functions
+
 The first two need llvm-readelf and llvm-objdump on PATH.
 """
 import re
@@ -65,6 +68,31 @@ def stub(elf, binary, limit, placeholder=PLACEHOLDER):
     print(f"check_blob: stub ok, {len(data)} bytes")
 
 
+def compact(elf, binary, limit, placeholder):
+    """compacto/lanza.c: as stub, but its functions may call each other. A call must land inside the blob: a compiler's
+    helper would be an undefined symbol, which the linker refuses, and nothing else is linked in."""
+    sec = sections(elf)
+    if sec.get(".data", 0) or sec.get(".rodata", 0) or sec.get(".bss", 0):
+        sys.exit(f"{elf}: the blob has data; its pages cannot be read")
+    if any(name.startswith(".rela") and size for name, size in sec.items()):
+        sys.exit(f"{elf}: the blob has relocations")
+    data = open(binary, "rb").read()
+    inner = 0
+    for line in run("llvm-objdump", "-d", "--no-show-raw-insn", elf).splitlines():
+        if "(%rip)" in line:
+            sys.exit(f"{elf}: the blob addresses something through the instruction pointer:\n  {line.strip()}")
+        if direct_call(line):
+            target = int(line.split("\t")[2].split()[0], 16)
+            if not 0 <= target < len(data):
+                sys.exit(f"{elf}: a call leaves the blob:\n  {line.strip()}")
+            inner += 1
+    if len(data) > int(limit, 0):
+        sys.exit(f"{binary}: {len(data)} bytes, more than the {limit} allowed")
+    if data[0] not in (0xEB, 0xE9) or data[8] not in (0xEB, 0xE9):
+        sys.exit(f"{binary}: the two entries are not at 0 and 8")
+    print(f"check_blob: compact ok, {len(data)} bytes, {data.count(placeholder)} places for the block, {inner} calls inside")
+
+
 def core(elf, binary):
     for line in run("llvm-readelf", "-r", "-W", elf).splitlines():
         if "R_X86_64_" in line and "R_X86_64_RELATIVE" not in line:
@@ -116,6 +144,8 @@ if __name__ == "__main__":
     elif len(sys.argv) >= 5 and sys.argv[1] == "stub":
         stub(sys.argv[2], sys.argv[3], sys.argv[4],
              struct.pack("<Q", int(sys.argv[5], 0)) if len(sys.argv) > 5 else PLACEHOLDER)
+    elif len(sys.argv) == 6 and sys.argv[1] == "compact":
+        compact(sys.argv[2], sys.argv[3], sys.argv[4], struct.pack("<Q", int(sys.argv[5], 0)))
     elif len(sys.argv) >= 4 and sys.argv[1] == "core":
         core(sys.argv[2], sys.argv[3])
     else:
