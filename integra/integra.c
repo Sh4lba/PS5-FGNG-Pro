@@ -284,7 +284,8 @@ static void cuenta_nucleo(const struct arr_sistema *s, const struct int_muestra 
         ent_di(s, "  reparto: estado %u (%d), regulares %u, rafagas %u, sin mostrar %u, negados %u (%d), desordenados %u, tarde %u us, latencia "
                "dudosa %u", r->state, r->create_rc, r->even, r->burst, r->dropped, r->refused, r->last_rc, r->behind, r->late_max_us,
                a->ritmo.latencia.dudas);
-    ent_di(s, "  memoria de video del juego: %" PRIu64 " MiB, maximo %" PRIu64 ", rechazos %u", a->en_uso >> 20, a->maximo >> 20, a->rechazado);
+    ent_di(s, "  memoria de video del juego: %" PRIu64 " MiB, maximo %" PRIu64 " de %u, rechazos %u", a->en_uso >> 20, a->maximo >> 20,
+           (unsigned)(ENT_RESERVA_MIB - (CP_RECORTE >> 20)), a->rechazado);
 }
 
 /* con el nucleo dentro. Pase lo que pase, al acabar se saca */

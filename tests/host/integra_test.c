@@ -353,6 +353,7 @@ static void recogido(void)
     for (unsigned i = 0; i < 16; i++)
         quedan += so.tomada[i].en != 0;
     EXPECT(quedan == NG_LAUNCH_BLOCKS); /* las seis pantallas de FGNG, que se registraron con las del juego */
+    EXPECT(cp_bloque_de_prueba->recortadas == 1 && cp_bloque_de_prueba->recorte == 448 * ENT_MIB); /* integra/recorte.h, y no el de antes */
 }
 
 static double por_s(double cuanto, const struct int_suma *t)
@@ -382,6 +383,7 @@ static void genera(unsigned n)
     recogido();
     const double real = por_s(res.con.reales, &res.con), nuevos = por_s(res.con.interpolados, &res.con);
     EXPECT(res.con.medidas > 200 && res.sin.medidas > 25);
+    EXPECT(strstr(jg->texto, " de 5788, rechazos 0") != NULL);
     EXPECT(por_s(res.con.mostrados, &res.con) > v[n].mostrados && nuevos > real - 0.5 && por_s(res.con.mezclas, &res.con) < 0.1);
     EXPECT(por_s(res.sin.interpolados, &res.sin) == 0 && por_s(res.sin.mostrados, &res.sin) < 31);
 }

@@ -755,6 +755,8 @@ int foto(const std::string &carpeta, const Variante &v, Size size, int par, cons
 {
     Tarjeta g(carpeta, size, v);
     parada(g, par);
+    for (int i = del_entorno("ANTES"); i > 0; i--) /* los que ya se han visto moverse: el mapa escondido tarda tres en darse por tal */
+        g.prepara(par - i), g.genera(par - i);
     g.prepara(par), g.genera(par);
     const Picture x = g.lee("dst"), real = g.lee("real");
     return write_ppm(donde + "/generado.ppm", x, size) && write_ppm(donde + "/real.ppm", real, size) &&

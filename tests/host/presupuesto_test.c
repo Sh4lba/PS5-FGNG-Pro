@@ -12,6 +12,9 @@
 
 #include "common/ng_inject.h"
 #include "compacto/bloque.h"
+enum { RECORTE_ENTERO = CP_RECORTE >> 20 }; /* MiB: el de la prueba de entrada, con el campo de movimiento entero */
+#include "integra/recorte.h"
+enum { RECORTE_INTEGRA = CP_RECORTE >> 20 }; /* el del nucleo integrado, que lo lleva a la mitad (tools/nucleo_integrado.py) */
 #include "presupuesto/directa.h"
 #include "presupuesto/trozos.h"
 
@@ -38,6 +41,7 @@ static struct ng_shared fgng;
 #define NUCLEO_BYTES 0xa0000ull
 #define VIDEO_MIB 6236u
 #define USO_MAXIMO_MIB 4890u /* medido en la consola el 29-dic, diez minutos */
+#define USO_CON_FGNG_MIB 5605u /* lo mismo, con FGNG generando y 5.644 de limite (29-dic, 21:16) */
 #define MARGEN    (64 * MIB) /* core/core.h MOTION_RESERVE */
 
 /* --- el juego: lo que pidio en la consola, en su orden (registros/consola-20261229-arranque1 y -arranque2). Lo que hay
@@ -241,7 +245,7 @@ static void prueba_recortes(const char *carpeta)
     if (f)
         fclose(f);
     for (int cuando = 0; cuando < MOMENTOS; cuando++) {
-        struct caso c = { CP_RECORTE / MIB, cuando, 0, 1, 2560, 1440, 0 };
+        struct caso c = { RECORTE_ENTERO, cuando, 0, 1, 2560, 1440, 0 };
         struct salida s = corre(&c);
         EXPECT(entero(&c, &s) && s.final >= MARGEN && trozo_movimiento_fin() <= fgng.motion_bytes && fgng.motion_bytes == 180 * MIB);
         EXPECT(s.max == 6 * BLOQUE_BYTES + NUCLEO_BYTES + DOS + 180 * MIB + 8 * MIB);
@@ -311,9 +315,9 @@ static void prueba_margen(const char *carpeta)
                         aguanta(recortes[r], k >> 1, k & 1), VIDEO_MIB - recortes[r], (int)(VIDEO_MIB - recortes[r]) - (int)USO_MAXIMO_MIB);
     if (f)
         fclose(f);
-    EXPECT(aguanta(CP_RECORTE / MIB, 0, 1) >= 128);
+    EXPECT(aguanta(RECORTE_ENTERO, 0, 1) >= 128);
     printf("  con 448, despues de arrancar el juego puede pedir %u MiB mas (%u si no hay mascaras)\n", aguanta(448, 0, 1), aguanta(448, 0, 0));
-    printf("  con %u, %u MiB mas\n", (unsigned)(CP_RECORTE / MIB), aguanta(CP_RECORTE / MIB, 0, 1));
+    printf("  con %u, %u MiB mas\n", (unsigned)RECORTE_ENTERO, aguanta(RECORTE_ENTERO, 0, 1));
 }
 
 /* --- cada peticion de FGNG negada, de cuatro maneras --- */
@@ -397,7 +401,7 @@ static void prueba_muchas_veces(const char *carpeta)
                 fprintf(f, "simulado,%u,%s,%s,%u,%u,%s\n", recortes[r], ultimo ? "el ultimo" : "el primero", k ? "2560x1440" : "cualquiera", vueltas, n, si(malas != 0));
             if (!ultimo)
                 printf("  %u MiB, 5.000 paradas y cambios, empezando a %s: %u negadas\n", recortes[r], k ? "2560x1440" : "cualquier resolucion", n);
-            if (k || recortes[r] >= CP_RECORTE / MIB)
+            if (k || recortes[r] >= RECORTE_ENTERO)
                 EXPECT(n == 0);
             else if (recortes[r] == 448)
                 EXPECT(n > 0); /* el problema conocido: si deja de salir, hay que mirar por que */
@@ -419,6 +423,69 @@ static void prueba_tramos(void)
     trozo_movimiento_suelta();
     EXPECT(dir_mayor(DOS) == arriba && dir_suma_libre() == suma + 102 * MIB);
     EXPECT(!trozo_movimiento(2560, 1440)); /* sumando habria sitio; seguido, no */
+}
+
+/* El nucleo integrado: el campo de movimiento a la mitad, que es como si el juego dibujara a la mitad de su tamano. Cuanto se le puede quitar
+ * de menos al juego, con lo mismo que se le pidio al recorte de 592: que quepa todo en el peor momento, que el juego pueda pedir 128 MiB mas por
+ * su cuenta, y que no se niegue nada en 5.000 paradas y cambios de resolucion, empiece por la que empiece */
+static int cabe_integrado(uint32_t recorte, uint32_t mas, uint32_t ancho, uint32_t alto)
+{
+    for (int cuando = 0; cuando < MOMENTOS; cuando++) {
+        const struct caso c = { recorte, cuando, 0, 1, ancho / 2, alto / 2, mas };
+        const struct salida s = corre(&c);
+        if (!entero(&c, &s) || s.juego_negado || s.final < MARGEN)
+            return 0;
+    }
+    return 1;
+}
+static uint32_t negadas_integrado(uint32_t recorte, int ultimo_hueco)
+{
+    static const uint32_t lados[][2] = { { 1280, 720 }, { 960, 540 }, { 640, 360 }, { 1120, 630 } };
+    uint32_t azar = 1, negadas = 0;
+    prepara(recorte);
+    directa.ultimo_hueco = ultimo_hueco;
+    arranca_juego(AL_FINAL);
+    EXPECT(trozo_nucleo(&fgng) == 0);
+    const uint64_t mayor = dir_mayor(DOS), suma = dir_suma_libre();
+    for (unsigned i = 0; i < 5000; i++) {
+        azar = azar * 1664525u + 1013904223u;
+        const uint32_t *l = lados[azar >> 28 & 3];
+        negadas += !trozo_movimiento(l[0], l[1]);
+        if (azar >> 27 & 1)
+            negadas += !trozo_interfaz();
+        if (azar >> 26 & 1)
+            para();
+    }
+    para();
+    EXPECT(dir_mayor(DOS) == mayor && dir_suma_libre() == suma && directa.malas == 0);
+    return negadas;
+}
+static void prueba_integrado(const char *carpeta)
+{
+    static const uint32_t recortes[] = { 304, 312, 320, 352, 384, 416, 448, 480, 512, 592 };
+    /* antes, que el simulador acierte: con 592, la consola dijo 400 MiB de hueco con los bloques y el nucleo ya tomados, y 46 del campo */
+    prepara(RECORTE_ENTERO);
+    arranca_juego(TRAS_998);
+    EXPECT(dir_mayor(DOS) == 400 * MIB && trozo_nucleo(&fgng) == 0 && trozo_movimiento(1280, 720) && fgng.motion_bytes == 46 * MIB);
+    FILE *f = abre(carpeta, "integrado.csv", "origen,recorte_mib,cabe_todo,el_juego_puede_pedir_despues_mib,negadas_en_5000_cambios,"
+                                             "reserva_del_juego_mib,margen_sobre_el_maximo_con_fgng_mib");
+    for (unsigned r = 0; r < sizeof recortes / sizeof recortes[0]; r++) {
+        const uint32_t q = recortes[r];
+        const int cabe = cabe_integrado(q, 0, 2560, 1440);
+        uint32_t mas = 0;
+        while (cabe && cabe_integrado(q, mas + 2, 2560, 1440))
+            mas += 2;
+        const uint32_t una = negadas_integrado(q, 0), otra = negadas_integrado(q, 1), negadas = una > otra ? una : otra;
+        if (f)
+            fprintf(f, "simulado,%u,%s,%u,%u,%u,%d\n", q, si(cabe), mas, negadas, VIDEO_MIB - q, (int)(VIDEO_MIB - q) - (int)USO_CON_FGNG_MIB);
+        printf("  integrado, %u MiB: %s, el juego puede pedir %u mas, %u negadas\n", q, cabe ? "cabe" : "no cabe", mas, negadas);
+        EXPECT(cabe == (q >= 312));
+        if (q == RECORTE_INTEGRA)
+            EXPECT(mas >= 128 && negadas == 0);
+    }
+    EXPECT(cabe_integrado(RECORTE_INTEGRA, 0, 3840, 2160)); /* aunque el juego dibujara a 4K */
+    if (f)
+        fclose(f);
 }
 
 static void prueba_efectos(void)
@@ -456,6 +523,7 @@ int main(int argc, char **argv)
     prueba_errores(carpeta);
     prueba_muchas_veces(carpeta);
     prueba_tramos();
+    prueba_integrado(carpeta);
     prueba_efectos();
     prueba_coste();
     dir_termina();

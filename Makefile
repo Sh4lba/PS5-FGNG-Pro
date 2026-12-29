@@ -966,7 +966,7 @@ $(BUILD)/host/seguimiento_test.ok: tests/host/seguimiento_test.c seguimiento/seg
 # --- el presupuesto de memoria (presupuesto/): la pieza unica y las peticiones de memoria de FGNG, sacadas de su codigo sin
 # cambiarlas, contra la memoria directa de la consola simulada
 PRESUPUESTO_T := nucleo movimiento interfaz fsr3 efectos
-$(BUILD)/host/presupuesto_test.ok: tests/host/presupuesto_test.c $(wildcard presupuesto/*.[ch]) compacto/lanza.c compacto/bloque.h \
+$(BUILD)/host/presupuesto_test.ok: tests/host/presupuesto_test.c $(wildcard presupuesto/*.[ch]) compacto/lanza.c compacto/bloque.h integra/recorte.h \
                                    core/entry.c core/motion.c core/ui.c core/fsr3.c core/show.c core/core.h tools/trozos_memoria.py
 	@mkdir -p $(@D) $(BUILD)/presupuesto
 	$(PY) tools/trozos_memoria.py $(BUILD)/presupuesto
@@ -1137,6 +1137,7 @@ $(INT_NAT)/.ok: $(INT)/core/core.img tools/nucleo_nativo.py
 # cuando quien juega avisa y, si dice que siga, cinco minutos
 INT_C := integra/integra.c integra/conecta.c integra/medida.c integra/juicio.c integra/salida.c entrada/engancha.c entrada/nucleo.c
 INT_H := $(wildcard integra/*.h) $(ENTRADA_H) entrada/entrada.c entrada/comprueba.c common/ng_apply.h common/ng_pace.h common/ng_switch.h switches/switches.def
+INT_CC := -include integra/recorte.h # lo que se le quita al juego, menos que en los programas anteriores
 INT_GEN := $(BUILD)/entrada/gen/lanza_bin.c $(BUILD)/entrada/gen/stub_bin.c $(INT)/gen/escala_bin.c $(INT)/gen/nucleo_img.c
 integra: $(INT)/integra-espera.elf $(INT)/integra-GENERA.elf
 .PHONY: integra
@@ -1151,7 +1152,7 @@ $(INT)/integra-GENERA.elf: INT_GENERA := 1
 $(INT)/integra-espera.elf $(INT)/integra-GENERA.elf: integra/ps5.c entrada/ps5.c $(INT_C) $(INT_H) $(INT_GEN) arranque/consola.h \
         sonda/comun_ps5.h loader/access.h loader/hold.h $(BUILD)/host/integra_test.ok
 	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
-	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -DINT_GENERA=$(INT_GENERA) -o $@ integra/ps5.c \
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections $(INT_CC) -DINT_GENERA=$(INT_GENERA) -o $@ integra/ps5.c \
 	    $(INT_C) common/ng_switch.c $(INT_GEN)
 	@# el de espera no lleva el codigo que quita la espera; el otro si
 	@if LC_ALL=C grep -aq "espera quitada en el segundo" $@; then test "$@" = "$(INT)/integra-GENERA.elf"; else test "$@" = "$(INT)/integra-espera.elf"; fi \
@@ -1161,7 +1162,7 @@ $(BUILD)/host/integra_test.ok: tests/host/integra_test.c tests/host/integra_gpu.
                                $(INT_C) $(INT_H) compacto/lanza.c $(INT_NAT)/.ok $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin \
                                $(BUILD)/release/core/applystub.bin
 	@mkdir -p $(@D)
-	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC -Icore \
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) $(INT_CC) -DCP_EN_EL_MAC -Icore \
 	    -o $(@:.ok=) tests/host/integra_test.c $(INT_C) compacto/lanza.c $(INT_NAT)/*.o
 	@for i in 0 1 2; do PARTE=$$i $(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(INT)/core/core.img \
 	    $(BUILD)/release/core/applystub.bin & p="$$p $$!"; done; for i in $$p; do wait $$i || mal=1; done; test -z "$$mal"
