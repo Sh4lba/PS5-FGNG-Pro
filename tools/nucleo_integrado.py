@@ -14,7 +14,9 @@ su texto exacto y un numero fijo de veces; si FGNG cambia, esto falla en vez de 
              las cajas se encendian sin nada dentro, y 60 fotogramas despues seguian ahi, como un recorte a la derecha. Ahora solo cuentan los
              bordes quietos de una caja por la que el mundo se mueve
   mapa       FGNG sabe si el mapa es el grande por la capa de interfaz del juego, que este programa no lee; sin ella supone el pequeno, y el
-             resto del grande salia cortado. Se lo dice el ajuste hud_fix, bit 32 (integra/conecta.c)"""
+             resto del grande salia cortado. Se lo dice el ajuste hud_fix, bit 32 (integra/conecta.c)
+  escondido  con 10 bits, FGNG da el mapa por visible siempre y deja quieto su sitio: cuando el juego lo esconde queda ahi un rastro. Ahora se
+             mira si lo que hay en ese sitio se mueve con el mundo (VOTA_MAPA y DECIDE_MAPA); si es asi, el sitio se trata como el resto"""
 import pathlib
 import shutil
 import sys
@@ -210,19 +212,76 @@ bool mundo_mueve(uint e, bool large)
 #endif
 
 """
+# escondido: la mitad 0, con sus 64 hilos, vota; la mitad 1, que va detras de una barrera, decide antes de que se haga la imagen
+MAPA_FUERA = """// No es de FGNG: esta escondido el mapa? Palabras del estado que FGNG no usa: los votos de este fotograma (16 bits bajos, el mundo; altos, el
+// mapa), los fotogramas seguidos que dicen que no esta, y los ultimos votos, para mirarlos
+const uint ST_MAPA_VOTOS = 21u, ST_MAPA_SIN = 22u, ST_MAPA_VISTO = 23u;
+const uint MAPA_SEGUIDOS = 3u; // cuantos hacen falta para darlo por escondido. Para darlo por visible, uno
+"""
+VOTA_MAPA = """#if HALF == 0
+// 128 puntos dentro del mapa pequeno, que tambien es del grande. En cada uno, el fotograma B contra A en el mismo sitio y contra A donde el
+// movimiento del mundo dice que estaba lo que se ve: si solo cuadra lo segundo, ahi se ve el mundo; si no, hay algo encima. Donde el mundo
+// apenas se mueve o las dos cuadran igual no se vota
+const float MAPA_CUADRA = 8.0; // codigos de 255; con la curva de HDR el asfalto apenas tiene contraste
+void vota_mapa(uint hilo)
+{
+    const vec2 lo = vec2(hud_map_side(0u, false), hud_map_side(1u, false)), hi = vec2(hud_map_side(2u, false), hud_map_side(3u, false));
+    const vec2 capa = vec2(float(OW), float(OH)), k = vec2(ui.render_size) / capa;
+    const float cielo = float(ui.render_size.x) * float(ui.render_size.x);
+    uint mundo = 0u, mapa = 0u;
+    for (uint i = hilo; i < 128u; i += 64u) {
+        const vec2 q = mix(lo, hi, (vec2(float(i % 16u), float(i / 16u)) + 0.5) / vec2(16.0, 8.0));
+        const vec2 m = snap_motion(clamp(ivec2(q * k), ivec2(0), ui.render_size - 1));
+        if (dot(m, m) >= cielo || length(m / k) < MUEVE)
+            continue;
+        const vec3 b = textureLod(newer, q / capa, 0.0).rgb * 255.0;
+        const float quieto = mx3(abs(textureLod(older, q / capa, 0.0).rgb * 255.0 - b));
+        const float llevado = mx3(abs(textureLod(older, (q + m / k) / capa, 0.0).rgb * 255.0 - b));
+        mundo += quieto - llevado >= MAPA_CUADRA ? 1u : 0u;
+        mapa += llevado - quieto >= MAPA_CUADRA || min(quieto, llevado) >= 2.0 * MAPA_CUADRA ? 1u : 0u;
+    }
+    if (mundo + mapa != 0u)
+        atomicAdd(uist.w[ST_MAPA_VOTOS], mundo | (mapa << 16));
+}
+#elif HALF == 1
+// los que lo dan por escondido: del todo claro. Uno que diga lo contrario lo devuelve; sin votos bastantes, como estaba
+void decide_mapa()
+{
+    const uint votos = uist.w[ST_MAPA_VOTOS], mundo = votos & 0xffffu, mapa = votos >> 16, sin = uist.w[ST_MAPA_SIN];
+    uist.w[ST_MAPA_VOTOS] = 0u;
+    uist.w[ST_MAPA_VISTO] = votos;
+    if (mundo >= 6u && mundo >= 4u * mapa)
+        uist.w[ST_MAPA_SIN] = min(sin + 1u, MAPA_SEGUIDOS);
+    else if (mapa >= 4u && mapa * 2u >= mundo)
+        uist.w[ST_MAPA_SIN] = 0u;
+}
+#endif
+
+"""
 MIRA_CAJAS = """    if ((ui.flags & UI_BOXES) != 0u) // bits 0..4 de ST_SIZE, libres: en que cajas valen los votos de este fotograma
         for (uint e = 0u; e < HUD_ELEMENTS; e++)
             uist.w[ST_SIZE] |= mundo_mueve(e, large) ? 1u << e : 0u;
 """
 LARGE = "    const bool large = leftL != 0u;\n" # de aqui lo leen, en ST_HUD, la mitad 1 y la pasada que hace la imagen
 VOTOS = "        for (; i < base + nx * ny; i += stride) {\n"
-HUD = [(PRINCIPAL, MAPA_GRANDE + MUEVE + PRINCIPAL, 1),
+MITAD1 = "#elif HALF == 1\n    if ((ui.flags & UI_BOXES) == 0u)\n        return;\n"
+SEGUIDO = "    const uint carry = hud_carry(ui.frame, uist.w[ST_HUD]);\n"
+HUD = [(PRINCIPAL, MAPA_GRANDE + MAPA_FUERA + MUEVE + VOTA_MAPA + PRINCIPAL + "    if ((ui.flags & UI_HDR) != 0u)\n        vota_mapa(gl_GlobalInvocationID.y * 8u + gl_GlobalInvocationID.x);\n", 1),
+       (SEGUIDO, SEGUIDO + "    if (carry == CARRY_NONE) // lo de antes de un parón no vale: a la vista hasta que se vea otra cosa\n        uist.w[ST_MAPA_SIN] = 0u;\n", 1),
+       (MITAD1, "#elif HALF == 1\n    if (gl_GlobalInvocationID.x == 0u && gl_GlobalInvocationID.y == 0u)\n        decide_mapa();\n" + MITAD1.split("\n", 1)[1], 1),
        (LARGE, "    const bool large = leftL != 0u || (ui.flags & UI_MAPA_GRANDE) != 0u;\n" + MIRA_CAJAS, 1),
        (VOTOS, "        const bool vale = (uist.w[ST_SIZE] >> e & 1u) != 0u; // la mitad 0 de este fotograma\n" + VOTOS +
         "            if (!vale)\n                continue;\n", 1)]
 LEIDO = "    // this pixel in A and in B: read once here"
 ATAJO_ARCHIVOS = "#if NG_HDR\n#include \"atajo10.glsl\"\n#else\n#include \"atajo.glsl\"\n#endif\n\nvoid main()\n"
-RESOLVE = [("void main()\n", ATAJO_ARCHIVOS, 1), (LEIDO, "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + LEIDO, 1)]
+# el sitio del mapa, en el resolve: on_minimap (hold.glsl) es la unica que lo dice, y las reglas del coche se apartan de esa esquina
+PANEL = "bool on_minimap(vec2 q, float grow, float k, bool large)\n{\n"
+HOLD = [(PANEL, "bool mapa_escondido = false; // no es de FGNG: el juego lo ha escondido, y su sitio es mundo (uihud.comp, decide_mapa)\n" + PANEL +
+         "    if (mapa_escondido)\n        return false;\n", 1)]
+ESQUINA = "                            (float(p.x) < (mapLarge ? size.x * (1080.0 / 3840.0)"
+MIRA_MAPA = "    mapa_escondido = (ui.flags & UI_HDR) != 0u && hud_fresh(ui.frame, uist.w[ST_HUD]) && uist.w[ST_MAPA_SIN] >= MAPA_SEGUIDOS;\n"
+RESOLVE = [("void main()\n", MAPA_FUERA + ATAJO_ARCHIVOS, 1), (ESQUINA, ESQUINA.replace("(float", "(!mapa_escondido && float"), 1),
+           (LEIDO, MIRA_MAPA + "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + LEIDO, 1)]
 CARPETAS = ("core", "common", "gpu", "switches")
 
 
@@ -253,6 +312,7 @@ def main():
     (pasadas / "resolve_atajo.comp").write_text(cambia("resolve.comp", pathlib.Path("shaders/motion/resolve.comp").read_text(), RESOLVE))
     for archivo in [*pathlib.Path("shaders/motion").glob("*.glsl"), pathlib.Path("shaders/prototipo/atajo.glsl"), pathlib.Path("shaders/integra/atajo10.glsl")]:
         shutil.copy(archivo, pasadas)
+    (pasadas / "hold.glsl").write_text(cambia("hold.glsl", pathlib.Path("shaders/motion/hold.glsl").read_text(), HOLD))
     (pasadas / "uihud.comp").write_text(cambia("uihud.comp", pathlib.Path("shaders/motion/uihud.comp").read_text(), HUD))
 
 

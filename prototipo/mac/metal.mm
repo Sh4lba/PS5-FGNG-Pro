@@ -4,9 +4,11 @@
  *   metal <carpeta .metal> fgng parejas                las ocho parejas que mide la consola, en esta GPU
  *   metal <carpeta .metal> fgng prueba                 lo anterior, y que la version barata no salga peor que FGNG
  *   metal <carpeta .metal> integrado pruebainterfaz    que la interfaz del juego no salga cortada (la escena, tools/mac/escena_juego.py)
+ *   metal <carpeta .metal> integrado pruebamapa [1|2|3] que sepa cuando ha escondido el juego el mapa, y no deje ahi un rastro
  *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
  *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
- *     interfaz  n fotogramas seguidos: que elementos da por visibles y que parte sale mal en sus cajas y en el mapa (QUIETOS, INTERFAZ)
+ *     interfaz  n fotogramas seguidos: que elementos da por visibles y que parte sale mal en sus cajas y en el mapa (QUIETOS, INTERFAZ); los dB en
+ *               el sitio del mapa, los del fotograma anterior ahi, si lo da por escondido y los votos: del mundo y del mapa
  *     mapa      cuantos pixeles van por el atajo            foto      el generado, el real y la diferencia, en la carpeta <n>
  *   metal <carpeta .metal> <variante> recorrido|parpadeo|pelicula|fotograma <w> <h> <rw> <rh> <fps> seguido|deprisa|giros <primero> <paso> <cuantos>
  *     recorrido la imagen a lo largo de un tramo del prototipo de 28 a 56 (prototipo/vrr), con su misma camara
@@ -104,9 +106,13 @@ public:
         horas_ = [d_ newCounterSampleBufferWithDescriptor:c error:nil];
     }
 
-    void prepara(int nuevo) /* los dos fotogramas del juego, el de en medio y sus vectores */
+    /* los dos fotogramas del juego, el de en medio y sus vectores; `otra`: la interfaz que dibuja el juego desde el mas nuevo de los dos */
+    void prepara(int nuevo, const char *otra = nullptr)
     {
-        dibuja(nuevo - 1, "older"), dibuja(nuevo, "newer"), dibuja(nuevo - 0.5, "real");
+        dibuja(nuevo - 1, "older");
+        if (otra)
+            cambia_interfaz(otra);
+        dibuja(nuevo, "newer"), dibuja(nuevo - 0.5, "real");
         if (!v_.diez)
             ensucia("older", 1u), ensucia("newer", 2u);
         cuadro_++;
@@ -222,6 +228,17 @@ public:
         }
         return mal;
     }
+
+    /* si FGNG da el mapa por escondido, y los votos del ultimo fotograma (tools/nucleo_integrado.py, decide_mapa) */
+    struct Mapa { bool escondido; unsigned mundo, mapa; };
+    Mapa mapa()
+    {
+        const auto *const w = static_cast<const uint32_t *>(buferes_["NgUiState"].contents);
+        return { w[22] >= 3u, w[23] & 0xffffu, w[23] >> 16 };
+    }
+    /* el juego dibuja otra interfaz a partir de ahora (tools/mac/escena_juego.py) */
+    void cambia_interfaz(const char *escena) { setenv("INTERFAZ", escena, 1), programas_.erase("color"); }
+    void para_de_generar() { cuadro_ += 5; } /* unos fotogramas del juego sin generar: las pasadas de la interfaz no se ejecutan */
 
 private:
     void bufer(const std::string &n, size_t palabras) { buferes_[n] = [d_ newBufferWithLength:palabras * 4 options:MTLResourceStorageModeShared]; }
@@ -571,6 +588,22 @@ double mal_en(const Picture &x, const Picture &real, Size size, const std::vecto
     return 100.0 * static_cast<double>(mal) / static_cast<double>(todos);
 }
 
+/* lo que se parecen dos imagenes dentro de una caja, en dB */
+double db_en(const Picture &x, const Picture &real, Size size, const Caja &c)
+{
+    double suma = 0;
+    long n = 0;
+    for (int y = c.y0 * size.h / 2160; y < c.y1 * size.h / 2160; y++)
+        for (int a = c.x0 * size.w / 3840; a < c.x1 * size.w / 3840; a++)
+            for (size_t k = 0; k < 3; k++, n++) {
+                const size_t i = (static_cast<size_t>(y) * static_cast<size_t>(size.w) + static_cast<size_t>(a)) * 4 + k;
+                const double d = static_cast<double>(x[i]) - real[i];
+                suma += d * d;
+            }
+    return 10.0 * std::log10(255.0 * 255.0 / std::max(suma / static_cast<double>(n), 1e-6));
+}
+constexpr Caja kPanel{ 64, 1639, 898, 2105 }; /* el mapa grande (ng_hud.glsl, hud_map_side) */
+
 /* las zonas donde FGNG trata la interfaz por su sitio: las tres cajas de la derecha con 160 pixeles alrededor (telefono, avisos, dinero), y el
  * mapa grande con el mismo margen. Con INTERFAZ=color_juego en las de la derecha no hay nada */
 int interfaz(const std::string &carpeta, const Variante &v, Size size, int cuantos, const std::vector<Prueba> &pruebas)
@@ -585,8 +618,9 @@ int interfaz(const std::string &carpeta, const Variante &v, Size size, int cuant
                 parada(g, n);
             g.prepara(n), g.genera(n);
             const Picture x = g.lee("dst"), real = g.lee("real");
-            std::printf("%s,%g,%g,%d,%u,%.2f,%.2f,%.2f,%.2f\n", v.nombre, q.velocidad, q.giro, n, g.elementos(), psnr(x, real), mal_en(x, real, size, derecha),
-                        mal_en(x, real, size, mapa), wrong_part(x, real, size));
+            std::printf("%s,%g,%g,%d,%u,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%u,%u\n", v.nombre, q.velocidad, q.giro, n, g.elementos(), psnr(x, real), mal_en(x, real, size, derecha),
+                        mal_en(x, real, size, mapa), wrong_part(x, real, size), db_en(x, real, size, kPanel), db_en(g.lee("older"), real, size, kPanel),
+                        static_cast<int>(g.mapa().escondido), g.mapa().mundo, g.mapa().mapa);
             std::fflush(stdout);
         }
     }
@@ -631,6 +665,89 @@ int prueba_interfaz(const std::string &carpeta)
     std::printf("cajas vistas en marcha %u y quietas %u\n", vistas & 31u, vistas >> 8);
     mal += (vistas & 31u) != 31u || vistas >> 8 != 31u;
     std::printf("interfaz: %s\n", mal ? "MAL" : "bien");
+    return mal != 0;
+}
+
+/* el mapa escondido. Con un mapa a la vista (grande, pequeno o que deja ver el mundo por detras) nunca se da por escondido; sin el, si, al tercer
+ * fotograma en marcha, y su sitio sale mejor que el fotograma anterior, que es lo que quedaba ahi. Y los cambios: se va, vuelve, se para todo */
+constexpr Prueba kEnMarcha[] = { { 30, 1, 100, 0 }, { 30, 1, 100, 60 }, { 30, 1, 0, 90 }, { 15, 1, 250, 0 }, { 30, 1, 25, 0 }, { 30, 1, 0, 15 } };
+
+int prueba_mapa_quieto(const std::string &carpeta, Size size, const std::vector<const char *> &escenas)
+{
+    int mal = 0;
+    for (const char *escena : escenas) {
+        const bool sin = std::string(escena).starts_with("color_juego_sinmapa"), hdr = std::string(escena).ends_with("+hdr");
+        setenv("INTERFAZ", std::string(escena).substr(0, std::string(escena).find('+')).c_str(), 1);
+        if (hdr)
+            setenv("PQ", "394", 1); /* la curva de HDR, con el blanco de la interfaz del juego (hdr.glsl) */
+        for (const Prueba &q : kEnMarcha) {
+            Tarjeta g(carpeta, size, *busca_variante("integrado"));
+            double gana = 1e9;
+            int fallos = 0;
+            mueve(q, q.par);
+            for (int i = 0; i < 6; i++) {
+                g.prepara(q.par + i), g.genera(q.par + i);
+                fallos += g.mapa().escondido != (sin && i >= 2);
+                const Picture real = g.lee("real");
+                if (sin && i >= 2)
+                    gana = std::min(gana, db_en(g.lee("dst"), real, size, kPanel) - db_en(g.lee("older"), real, size, kPanel));
+            }
+            const bool bien = !fallos && (!sin || gana > 2.5);
+            if (sin || !bien)
+                std::printf("%s, %g %% y %g grados/s: %d fotogramas con la respuesta que no es; el sitio del mapa, %.1f dB mejor que el fotograma anterior%s\n",
+                            escena, q.velocidad, q.giro, fallos, sin ? gana : 0.0, bien ? "" : "  MAL");
+            mal += !bien;
+        }
+        if (hdr)
+            unsetenv("PQ");
+    }
+    return mal;
+}
+
+int prueba_mapa_cambia(const std::string &carpeta, Size size)
+{
+    int mal = 0;
+    setenv("INTERFAZ", "color_juego", 1);
+    Tarjeta g(carpeta, size, *busca_variante("integrado"));
+    int n = 30;
+    const auto pasa = [&](const char *que, const std::string &espera, const char *otra = nullptr) { /* por fotograma: s escondido, n no */
+        std::string sale;
+        for (size_t i = 0; i < espera.size(); i++, n++)
+            g.prepara(n, i == 0 ? otra : nullptr), g.genera(n), sale += g.mapa().escondido ? 's' : 'n';
+        std::printf("%s: %s%s\n", que, sale.c_str(), sale == espera ? "" : ("  MAL, se esperaba " + espera).c_str());
+        mal += sale != espera;
+    };
+    mueve({ 30, 1, 100, 0 }, 30);
+    pasa("con el mapa", "nnn");
+    pasa("se va", "nnnss", "color_juego_sinmapa"); /* en el primero esta en un fotograma del juego y en el otro no */
+    pasa("vuelve", "nnn", "color_juego");
+    pasa("se va otra vez", "nnnss", "color_juego_sinmapa");
+    pasa("vuelve el pequeno", "nnn", "color_juego_pequeno");
+    pasa("se va otra vez", "nnnss", "color_juego_sinmapa");
+    const auto marcha = movement;
+    movement.speed = 0.0, movement.turn = 0.0;
+    pasa("todo quieto: como estaba", "sss");
+    movement = marcha;
+    g.para_de_generar();
+    pasa("despues de no generar: a la vista hasta verlo", "nnss");
+    movement.speed = 0.0;
+    pasa("vuelve con todo quieto", "ss", "color_juego"); /* nada se mueve: no hay con que saberlo, y tampoco se nota */
+    movement = marcha;
+    pasa("y en cuanto se mueve", "nn");
+    return mal;
+}
+
+int prueba_mapa(const std::string &carpeta, int parte) /* 1, 2 o 3: solo un tercio; 0: todo */
+{
+    const Size size{ 1920, 1080, 1280, 720 };
+    int mal = 0;
+    if (parte == 0 || parte == 1)
+        mal += prueba_mapa_quieto(carpeta, size, { "color_juego", "color_juego_pequeno", "color_juego_velado" });
+    if (parte == 0 || parte == 2)
+        mal += prueba_mapa_quieto(carpeta, size, { "color_juego_sinmapa", "color_juego_sinmapa+hdr" });
+    if (parte == 0 || parte == 3)
+        mal += prueba_mapa_quieto(carpeta, size, { "color_juego_velado+hdr" }) + prueba_mapa_cambia(carpeta, size);
+    std::printf("mapa escondido: %s\n", mal ? "MAL" : "bien");
     return mal != 0;
 }
 
@@ -736,6 +853,8 @@ int main(int argc, char **argv)
             return las_parejas(carpeta);
         if (modo == "pruebainterfaz")
             return prueba_interfaz(carpeta);
+        if (modo == "pruebamapa")
+            return prueba_mapa(carpeta, argc > 4 ? number(argv[4]) : 0);
         if (modo == "prueba")
             return prueba(carpeta);
         if (argc < 13)

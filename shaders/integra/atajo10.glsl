@@ -4,7 +4,8 @@
 // deja siempre puestos (motion/hdr.glsl): esa marca diria "interfaz" en toda la pantalla y el atajo no se tomaria nunca. Aqui la interfaz se
 // aparta como hacen las propias reglas de FGNG con 10 bits: por su sitio. Va por el camino entero:
 //   - lo que B no enseña (un hueco) y lo que cae fuera de la pantalla;
-//   - el minimapa con todo su borde (110 pixeles, hasta donde miran hdr_hold y hdr_panel), en el sitio y en las dos muestras;
+//   - el minimapa con todo su borde (110 pixeles, hasta donde miran hdr_hold y hdr_panel), en el sitio y en las dos muestras. Si el juego lo ha escondido, no
+//     (mapa_escondido, tools/nucleo_integrado.py);
 //   - la caja de cada elemento que este a la vista (dinero, barras, telefono...), igual;
 //   - la brujula, si la regla de su caja esta puesta (hud_fix 16), y todo si se usan las mascaras exactas de la interfaz;
 //   - algo quieto encima de un mundo que se mueve.
@@ -23,7 +24,7 @@ bool atajo_en_interfaz(vec2 lo, vec2 hi, bool brujula)
     const float borde = 30.5 + 110.0;
     const vec2 mapa0 = vec2(min(hud_map_side(0u, false), hud_map_side(0u, true)), min(hud_map_side(1u, false), hud_map_side(1u, true)));
     const vec2 mapa1 = vec2(max(hud_map_side(2u, false), hud_map_side(2u, true)), max(hud_map_side(3u, false), hud_map_side(3u, true)));
-    bool en = atajo_toca(lo, hi, mapa0 - borde, mapa1 + borde) || (brujula && atajo_toca(lo, hi, vec2(1320.0, 30.0), vec2(2520.0, 170.0)));
+    bool en = (!mapa_escondido && atajo_toca(lo, hi, mapa0 - borde, mapa1 + borde)) || (brujula && atajo_toca(lo, hi, vec2(1320.0, 30.0), vec2(2520.0, 170.0)));
     if ((ui.flags & UI_BOXES) != 0u)
         for (uint e = 0u; e < HUD_ELEMENTS; e++) {
             const vec2 a = vec2(float(hud_box(e, 0u, false, false)), float(min(hud_box(e, 1u, false, false), hud_box(e, 1u, false, true))));

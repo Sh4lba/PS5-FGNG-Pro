@@ -5,7 +5,7 @@ set -euo pipefail
 B=build/metal; mkdir -p $B/shaders
 msl() { python3 -I tools/mac/glsl2msl.py "shaders/$1" "$2" "$B/$3.metal" -Ibuild/release/gen "${@:4}"; }
 python3 -I tools/mac/escena_juego.py $B/shaders/escena_juego.comp # el mapa y las cajas de la interfaz, donde los pone el juego
-for v in "" "_pequeno -DMAPA_PEQUENO=1" "_telefono -DTELEFONO=1"; do set -- $v; n=${1:-}; [ $# = 0 ] || shift
+for v in "" "_pequeno -DMAPA_PEQUENO=1" "_telefono -DTELEFONO=1" "_sinmapa -DSIN_MAPA=1" "_velado -DMAPA_ALFA=0.75"; do set -- $v; n=${1:-}; [ $# = 0 ] || shift
     python3 -I tools/mac/glsl2msl.py $B/shaders/escena_juego.comp color $B/color_juego$n.metal -Ibuild/release/gen "$@"; done
 msl prototipo/escena.comp color color;          msl prototipo/escena.comp vectores vectores -DVECTORES=1
 msl motion/snap.comp snap snap;                 msl prototipo/snap_medio.comp snap snap_medio
