@@ -52,6 +52,7 @@ inline const Variante *busca_variante(const std::string &n)
         { "diez", 1, NG_DEF_hold_fix, { { "resolve", "resolve10" } }, true },
         { "diezcampo2", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10" } }, true },
         { "integrado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_resolve_atajo" }, { "hud0", "hud0_integra" }, { "hud1", "hud1_integra" } }, true, 8192 },
+        { "mapaintegrado", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_mapa" }, { "hud0", "hud0_integra" }, { "hud1", "hud1_integra" } }, true, 8192 },
         /* lo que genero en el juego a las 21:08 del 29 de diciembre: sin saber cuando esta escondido el mapa (metal.sh, si esta esa copia) */
         { "sinmirarmapa", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve10_atajo_antes" }, { "hud0", "hud0_integra_antes" }, { "hud1", "hud1_integra_antes" } }, true, 8192 },
         /* solo una de sus dos correcciones de la interfaz, y ninguna: lo que genero en el juego el 29 de diciembre de 2026 y salia cortado */

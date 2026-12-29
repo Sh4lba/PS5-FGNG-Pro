@@ -274,13 +274,13 @@ HUD = [(PRINCIPAL, MAPA_GRANDE + MAPA_FUERA + MUEVE + VOTA_MAPA + PRINCIPAL + " 
         "            if (!vale)\n                continue;\n", 1)]
 LEIDO = "    // this pixel in A and in B: read once here"
 ATAJO_ARCHIVOS = "#if NG_HDR\n#include \"atajo10.glsl\"\n#else\n#include \"atajo.glsl\"\n#endif\n\nvoid main()\n"
-# el sitio del mapa, en el resolve: on_minimap (hold.glsl) es la unica que lo dice, y las reglas del coche se apartan de esa esquina
+# el sitio del mapa, en el resolve: on_minimap (hold.glsl) es la unica que lo dice. Las reglas del coche se apartan tambien de esa esquina; con el
+# mapa escondido podrian no hacerlo, pero medido sale igual o algo peor (de 0 a 0,2 dB), y se quedan como en FGNG
 PANEL = "bool on_minimap(vec2 q, float grow, float k, bool large)\n{\n"
 HOLD = [(PANEL, "bool mapa_escondido = false; // no es de FGNG: el juego lo ha escondido, y su sitio es mundo (uihud.comp, decide_mapa)\n" + PANEL +
          "    if (mapa_escondido)\n        return false;\n", 1)]
-ESQUINA = "                            (float(p.x) < (mapLarge ? size.x * (1080.0 / 3840.0)"
 MIRA_MAPA = "    mapa_escondido = (ui.flags & UI_HDR) != 0u && hud_fresh(ui.frame, uist.w[ST_HUD]) && uist.w[ST_MAPA_SIN] >= MAPA_SEGUIDOS;\n"
-RESOLVE = [("void main()\n", MAPA_FUERA + ATAJO_ARCHIVOS, 1), (ESQUINA, ESQUINA.replace("(float", "(!mapa_escondido && float"), 1),
+RESOLVE = [("void main()\n", MAPA_FUERA + ATAJO_ARCHIVOS, 1),
            (LEIDO, MIRA_MAPA + "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + LEIDO, 1)]
 CARPETAS = ("core", "common", "gpu", "switches")
 

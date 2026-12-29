@@ -737,6 +737,29 @@ int prueba_mapa_cambia(const std::string &carpeta, Size size)
     return mal;
 }
 
+/* con el mapa escondido, su sitio va por el atajo como lo demas (sale algo mejor y cuesta menos); a la vista, nunca. mapaintegrado pinta de blanco
+ * los pixeles que van por el */
+int prueba_mapa_atajo(const std::string &carpeta, Size size)
+{
+    const auto parte = [&](const char *escena) {
+        setenv("INTERFAZ", escena, 1);
+        Tarjeta g(carpeta, size, *busca_variante("mapaintegrado"));
+        mueve({ 30, 1, 100, 0 }, 30);
+        for (int n = 30; n < 34; n++)
+            g.prepara(n), g.genera(n);
+        const Picture x = g.lee("dst");
+        long si = 0, todos = 0;
+        for (int y = kPanel.y0 * size.h / 2160; y < kPanel.y1 * size.h / 2160; y++)
+            for (int a = kPanel.x0 * size.w / 3840; a < kPanel.x1 * size.w / 3840; a++, todos++)
+                si += x[(static_cast<size_t>(y) * static_cast<size_t>(size.w) + static_cast<size_t>(a)) * 4] > 127;
+        return 100.0 * static_cast<double>(si) / static_cast<double>(todos);
+    };
+    const double vista = parte("color_juego"), escondido = parte("color_juego_sinmapa");
+    const bool bien = vista == 0.0 && escondido > 30.0;
+    std::printf("el sitio del mapa, por el atajo: a la vista %.1f %%, escondido %.1f %%%s\n", vista, escondido, bien ? "" : "  MAL");
+    return !bien;
+}
+
 int prueba_mapa(const std::string &carpeta, int parte) /* 1, 2 o 3: solo un tercio; 0: todo */
 {
     const Size size{ 1920, 1080, 1280, 720 };
@@ -746,7 +769,7 @@ int prueba_mapa(const std::string &carpeta, int parte) /* 1, 2 o 3: solo un terc
     if (parte == 0 || parte == 2)
         mal += prueba_mapa_quieto(carpeta, size, { "color_juego_sinmapa", "color_juego_sinmapa+hdr" });
     if (parte == 0 || parte == 3)
-        mal += prueba_mapa_quieto(carpeta, size, { "color_juego_velado+hdr" }) + prueba_mapa_cambia(carpeta, size);
+        mal += prueba_mapa_quieto(carpeta, size, { "color_juego_velado+hdr" }) + prueba_mapa_cambia(carpeta, size) + prueba_mapa_atajo(carpeta, size);
     std::printf("mapa escondido: %s\n", mal ? "MAL" : "bien");
     return mal != 0;
 }
