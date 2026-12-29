@@ -1,6 +1,7 @@
 /* metal.mm - las pasadas de FGNG en la GPU de este Mac: cuanto cuesta cada una y como sale la imagen, a 4K. SPDX-License-Identifier: GPL-3.0-or-later
  *
  *   metal <carpeta .metal> <variante> paridad           la imagen contra la de los mismos shaders en CPU (medir.cpp)
+ *   metal <carpeta .metal> fgng parejas                las ocho parejas que mide la consola, en esta GPU
  *   metal <carpeta .metal> fgng prueba                 lo anterior, y que la version barata no salga peor que FGNG
  *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
  *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
@@ -444,6 +445,23 @@ int misma_camara()
     return mal;
 }
 
+/* las ocho parejas que mide la consola (prototipo/vrr/parejas.h), en esta GPU: para comparar con su parejas.csv */
+int las_parejas(const std::string &carpeta)
+{
+    const Size size{ 3840, 2160, 2560, 1440 };
+    for (const pareja &p : PAREJAS)
+        for (const char *cual : { "fgng", "campo2atajo16" }) {
+            const int n = static_cast<int>(p.centro + 0.5);
+            game_fps = p.fps;
+            movement.speed = p.velocidad, movement.turn = p.giro * GRADOS, movement.centre = p.centro;
+            Tarjeta g(carpeta, size, *busca_variante(cual));
+            g.prepara(n), g.genera(n);
+            const Picture x = g.lee("dst"), real = g.lee("real");
+            std::printf("Mac,%s,%s,%.2f,%.3f\n", p.nombre, cual, p.fps, psnr(x, real));
+        }
+    return 0;
+}
+
 /* la prueba: la GPU hace la imagen de la CPU, y la version barata no sale peor que FGNG ni toca mas la interfaz */
 int prueba(const std::string &carpeta)
 {
@@ -478,6 +496,8 @@ int main(int argc, char **argv)
             muere("uso: al principio de metal.mm");
         if (modo == "paridad")
             return paridad(carpeta, *v);
+        if (modo == "parejas")
+            return las_parejas(carpeta);
         if (modo == "prueba")
             return prueba(carpeta);
         if (argc < 13)
