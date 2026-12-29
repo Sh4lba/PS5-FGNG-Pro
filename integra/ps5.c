@@ -1,7 +1,8 @@
 /* ps5.c - la integracion en la consola: espera a que se abra GTA VI, la hace una vez y termina. SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Hay que enviarla con el juego cerrado. Salen dos programas de este archivo: con INT_GENERA 0 (el de siempre) conecta todo y no genera; con
- * INT_GENERA 1 genera cinco minutos. En la consola escribe CARPETA/integra.txt y CARPETA/integra.csv; para acabar antes basta con dejar un
+ * INT_GENERA 1 espera al archivo CARPETA/jugando.txt, genera 15 segundos, se queda en pausa y, si aparece CARPETA/sigue.txt, genera cinco
+ * minutos mas. En la consola escribe CARPETA/integra.txt y CARPETA/integra.csv; para acabar antes basta con dejar un
  * archivo CARPETA/para.txt. */
 #ifndef INT_GENERA
 #define INT_GENERA 0
@@ -15,6 +16,14 @@
 #include "integra.h"
 
 #define PARA CARPETA "/para.txt"
+#if INT_GENERA
+static const char *const senales[] = { [INT_JUGANDO] = CARPETA "/jugando.txt", [INT_SIGUE] = CARPETA "/sigue.txt" };
+static int senal(void *ctx, enum int_senal cual)
+{
+    (void)ctx;
+    return unlink(senales[cual]) == 0;
+}
+#endif
 
 extern const uint8_t int_escala_bin[], int_nucleo_img[];
 extern const uint32_t int_escala_bin_len, int_nucleo_img_len;
@@ -79,13 +88,20 @@ int main(void)
     }
     mkdir(CARPETA, 0777);
     unlink(PARA);
+#if INT_GENERA
+    unlink(senales[INT_JUGANDO]), unlink(senales[INT_SIGUE]);
+#endif
     c->informe = fopen(CARPETA "/integra.txt", "w");
     datos_csv = fopen(CARPETA "/integra.csv", "w");
     if (!c->informe || !datos_csv)
         klog_printf(ETIQUETA "no se puede crear un archivo: %s; el informe queda en este registro\n", strerror(errno));
     const struct ent_piezas p = { ent_lanza_bin, ng_stub_bin, int_nucleo_img, ent_lanza_bin_len, ng_stub_bin_len, int_nucleo_img_len,
                                   sceKernelGetTscFrequency() };
-    const struct int_medios m = { int_escala_bin, int_escala_bin_len, reloj, piden_parar, dato, INT_GENERA };
+    const struct int_medios m = { int_escala_bin, int_escala_bin_len, reloj, piden_parar, dato, INT_GENERA,
+#if INT_GENERA
+                                 senal,
+#endif
+    };
     const struct arr_sistema s = { .leer = leer, .escribir = escribir, .funcion = funcion_fgng, .parar = parar, .seguir = seguir,
                                    .ejecutable = ejecutable_fgng, .abierto = abierto, .esperar = esperar, .linea = linea, .aviso = aviso,
                                    .ctx = c, .base = c->base, .memoria_fin = (uint64_t)sceKernelGetDirectMemorySize() };

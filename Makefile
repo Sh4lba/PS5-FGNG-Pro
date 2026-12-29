@@ -1129,7 +1129,8 @@ $(INT_NAT)/.ok: $(INT)/core/core.img tools/nucleo_nativo.py
 	$(HOSTCC) -c $(INT_NAT)/blobs.S -o $(INT_NAT)/blobs.o $(INT_BLOBS)
 	@touch $@
 
-# el cargador. Dos programas del mismo codigo: integra-espera.elf conecta todo y no genera; integra-GENERA.elf genera cinco minutos
+# el cargador. Dos programas del mismo codigo: integra-espera.elf conecta todo y no genera; integra-GENERA.elf genera 15 segundos
+# cuando quien juega avisa y, si dice que siga, cinco minutos
 INT_C := integra/integra.c integra/conecta.c integra/medida.c integra/juicio.c integra/salida.c entrada/engancha.c entrada/nucleo.c
 INT_H := $(wildcard integra/*.h) $(ENTRADA_H) entrada/entrada.c entrada/comprueba.c common/ng_apply.h common/ng_pace.h common/ng_switch.h switches/switches.def
 INT_GEN := $(BUILD)/entrada/gen/lanza_bin.c $(BUILD)/entrada/gen/stub_bin.c $(INT)/gen/escala_bin.c $(INT)/gen/nucleo_img.c

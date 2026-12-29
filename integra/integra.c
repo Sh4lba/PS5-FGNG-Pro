@@ -12,6 +12,9 @@
 #define PARTIDA_SEGUIDOS 5u
 #define ESCALADOR_MIN 20.0
 #define EN_ESPERA_S  30u  /* el programa que no genera: lo que mide antes de salir */
+#define JUGANDO_S    900u /* lo que se espera a que quien juega diga que ya esta en la partida */
+#define PRIMERO_S    15u  /* el primer tramo: corto, para retirarse pronto si algo se ve mal */
+#define SIGUE_S      300u /* en pausa despues del primero, a que diga que se ha visto bien */
 #define TRAMOS       5u
 #define GENERA_S     50u
 #define PAUSA_S      10u
@@ -32,7 +35,7 @@ struct marcha {
     unsigned ms, segundo, sin_leer;
 };
 
-enum paso { SIGUE_BIEN, RETIRATE, JUEGO_CERRADO };
+enum paso { SIGUE_BIEN, RETIRATE, JUEGO_CERRADO, AVISADO };
 
 static enum paso retirate(struct marcha *d, const char *por_que)
 {
@@ -137,7 +140,9 @@ static enum paso mide_en_espera(struct marcha *d)
     return SIGUE_BIEN;
 }
 
-static enum paso tramo(struct marcha *d, const char *nombre, unsigned segundos, int en_pausa)
+#ifndef INT_SIN_GENERAR
+/* con hasta_que_siga, acaba antes si quien juega dice que siga: AVISADO */
+static enum paso tramo(struct marcha *d, const char *nombre, unsigned segundos, int en_pausa, int hasta_que_siga)
 {
     unsigned quietos = 0; /* segundos seguidos en el estado que toca */
     memset(&d->vigila, 0, sizeof d->vigila);
@@ -156,6 +161,8 @@ static enum paso tramo(struct marcha *d, const char *nombre, unsigned segundos, 
         quietos = d->ahora.n.copy == (en_pausa ? NG_COPY_PAUSED : NG_COPY_SHOWING) ? quietos + 1 : 0;
         if (quietos > CALIENTA_S)
             int_acumula(en_pausa ? &d->r->sin : &d->r->con, &c);
+        if (hasta_que_siga && d->m->senal(d->s->ctx, INT_SIGUE))
+            return AVISADO;
     }
     return SIGUE_BIEN;
 }
@@ -168,29 +175,76 @@ static enum paso pon_generacion(struct marcha *d, int si)
         return SIGUE_BIEN;
     return d->s->abierto(d->s->ctx) ? retirate(d, "no se ha podido cambiar un ajuste del nucleo") : JUEGO_CERRADO;
 }
+#endif
+
+static void cuenta_suma(const struct arr_sistema *s, const char *nombre, const struct int_suma *t);
 
 #ifdef INT_SIN_GENERAR
 /* el programa que no genera no lleva dentro el codigo que quita la espera */
 static enum paso genera(struct marcha *d)
 {
-    (void)pon_generacion, (void)tramo;
     return retirate(d, "este programa no genera");
 }
 #else
+/* que el juego use su escalador no dice que se este jugando: tambien lo usa en el menu. Lo dice quien juega, y despues, otra vez el escalador */
+static enum paso espera_jugando(struct marcha *d)
+{
+    ent_di(d->s, "esperando a que quien juega avise de que ya esta en la partida");
+    d->s->aviso(d->s->ctx, "Prueba FGNG: cuando estes JUGANDO, dilo en el chat y empiezo. Aun no genero nada");
+    for (unsigned i = 0; i < JUGANDO_S; i++) {
+        struct int_cifras c;
+        int hay;
+        const enum paso p = un_segundo(d, "espera", &c, &hay);
+        const char *const mal = p == SIGUE_BIEN ? deja_de_esperar(&d->ahora) : NULL;
+        if (p != SIGUE_BIEN)
+            return p;
+        if (mal)
+            return retirate(d, mal);
+        if (d->m->senal(d->s->ctx, INT_JUGANDO)) {
+            ent_di(d->s, "  segundo %u: ya se esta jugando", d->segundo);
+            return espera_partida(d);
+        }
+    }
+    return retirate(d, "nadie ha avisado de que ya se esta jugando");
+}
+
 /* el unico sitio que quita la espera */
-static enum paso genera(struct marcha *d)
+static enum paso primer_tramo(struct marcha *d)
 {
     const uint32_t ya = 0;
-    enum paso p = SIGUE_BIEN;
-    d->s->aviso(d->s->ctx, "Prueba FGNG: GENERANDO fotogramas 5 minutos, con pausas de 10 segundos. Juega normal");
+    d->s->aviso(d->s->ctx, "Prueba FGNG: GENERANDO fotogramas 15 segundos. Fijate en la imagen");
     if (int_escribe(d->s, ENT_DATOS_EN + offsetof(struct ng_shared, fg_hold), &ya, sizeof ya) != 0)
         return d->s->abierto(d->s->ctx) ? retirate(d, "no se ha podido quitar la espera") : JUEGO_CERRADO;
     ent_di(d->s, "espera quitada en el segundo %u: FGNG empieza a generar", d->segundo);
+    enum paso p = tramo(d, "primero", PRIMERO_S, 0, 0);
+    p = p == SIGUE_BIEN ? pon_generacion(d, 0) : p;
+    if (p != SIGUE_BIEN)
+        return p;
+    cuenta_suma(d->s, "primer tramo", &d->r->con);
+    if (!d->r->generado)
+        return retirate(d, "el primer tramo ha pasado sin ningun fotograma interpolado");
+    (void)d->m->senal(d->s->ctx, INT_SIGUE); /* un aviso de antes de haberlo visto entero no vale */
+    d->s->aviso(d->s->ctx, "Prueba FGNG: primer tramo hecho, en PAUSA. Di en el chat como se ha visto");
+    p = tramo(d, "pausa", SIGUE_S, 1, 1);
+    if (p == SIGUE_BIEN)
+        ent_di(d->s, "nadie ha dicho que siga: lo dejo en el primer tramo");
+    return p;
+}
+
+static enum paso genera(struct marcha *d)
+{
+    enum paso p = espera_jugando(d);
+    p = p == SIGUE_BIEN ? primer_tramo(d) : p;
+    if (p != AVISADO)
+        return p;
+    ent_di(d->s, "  segundo %u: se ha visto bien; siguen %u tramos de %u segundos", d->segundo, TRAMOS, GENERA_S);
+    d->s->aviso(d->s->ctx, "Prueba FGNG: GENERANDO fotogramas 5 minutos, con pausas de 10 segundos. Juega normal");
+    p = SIGUE_BIEN;
     for (unsigned i = 0; p == SIGUE_BIEN && i < TRAMOS; i++) {
-        p = i ? pon_generacion(d, 1) : p;
-        p = p == SIGUE_BIEN ? tramo(d, "genera", GENERA_S, 0) : p;
+        p = pon_generacion(d, 1);
+        p = p == SIGUE_BIEN ? tramo(d, "genera", GENERA_S, 0, 0) : p;
         p = p == SIGUE_BIEN ? pon_generacion(d, 0) : p;
-        p = p == SIGUE_BIEN ? tramo(d, "pausa", PAUSA_S, 1) : p;
+        p = p == SIGUE_BIEN ? tramo(d, "pausa", PAUSA_S, 1, 0) : p;
     }
     return p;
 }

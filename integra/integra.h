@@ -5,8 +5,9 @@
  * comprobaciones. A partir de ahi, lo nuevo, y cada paso solo si el anterior ha salido bien:
  *   1. conecta.c: con el nucleo aun en espera, sus ajustes, las funciones del reparto regular y la pieza del escalador
  *   2. se espera a que el juego llame a su escalador en cada fotograma, con imagenes como las que FGNG sabe leer
- *   3. solo en el programa que genera: se suelta la espera. Tramos con la generacion puesta y tramos en pausa, para comparar en la misma
- *      partida; cada segundo, una fila de medidas (medida.c)
+ *   3. solo en el programa que genera, y cuando quien juega avisa de que ya esta en la partida: se suelta la espera durante un primer tramo
+ *      corto y se queda en pausa. Si avisa de que se ha visto bien, vienen los demas: tramos con la generacion puesta y tramos en pausa, para
+ *      comparar en la misma partida. Cada segundo, una fila de medidas (medida.c)
  *   4. a la primera anomalia, si alguien deja el archivo de parada o al cumplirse el tiempo: el nucleo fuera y los punteros del juego
  *      como estaban
  *
@@ -54,6 +55,10 @@ struct int_resultado {
     int generado;     /* 1 = se llego a ver algun fotograma interpolado */
 };
 
+/* lo que la persona que juega dice por fuera del juego, una vez cada cosa. El menu y las cargas usan el mismo escalador y la misma memoria
+ * que la partida (consola, 29 de diciembre): desde aqui no se distinguen, asi que no se adivina */
+enum int_senal { INT_JUGANDO /* ya esta en la partida */, INT_SIGUE /* el primer tramo se ha visto bien */ };
+
 /* lo que hace falta ademas de struct ent_piezas y struct arr_sistema */
 struct int_medios {
     const uint8_t *escala; /* la pieza del escalador */
@@ -62,6 +67,9 @@ struct int_medios {
     int (*piden_parar)(void *ctx);
     void (*dato)(void *ctx, const char *fila); /* una fila del CSV */
     int genera; /* 0 = todo menos soltar la espera */
+#ifndef INT_SIN_GENERAR
+    int (*senal)(void *ctx, enum int_senal cual); /* 1 = la han dado; al leerla se gasta */
+#endif
 };
 
 enum ent_final int_prueba(const struct arr_sistema *s, const struct ent_piezas *p, const struct int_medios *m, struct int_resultado *r);

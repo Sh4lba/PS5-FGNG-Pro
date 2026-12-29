@@ -53,6 +53,8 @@ static struct {
     unsigned llamadas, otra_medida_ms;
     void (*a_media)(void);
     unsigned a_media_ms;
+    unsigned aviso_ms[2]; /* cuando deja quien juega cada aviso (enum int_senal); 0 = nunca */
+    unsigned interpolados_en_pausa, miradas_sigue;
     int suelta_al_conectar; /* alguien quita la espera del nucleo justo antes de que el cargador conecte lo suyo */
 } mio;
 
@@ -278,6 +280,20 @@ static int piden_parar(void *ctx)
     (void)ctx;
     return mio.para_ms && jg->ms >= mio.para_ms;
 }
+static int senal(void *ctx, enum int_senal cual)
+{
+    (void)ctx;
+    if (cual == INT_JUGANDO)
+        EXPECT(!gp.interpolados && !so.ritmos); /* antes de que avise, nada */
+    else if (!mio.miradas_sigue++)
+        mio.interpolados_en_pausa = gp.interpolados;
+    else
+        EXPECT(gp.interpolados <= mio.interpolados_en_pausa + 4); /* en pausa hasta que diga que siga: lo que ya iba de camino */
+    if (!mio.aviso_ms[cual] || jg->ms < mio.aviso_ms[cual])
+        return 0;
+    mio.aviso_ms[cual] = 0; /* gastado */
+    return 1;
+}
 static void dato(void *ctx, const char *t)
 {
     uint32_t comas = 0;
@@ -290,11 +306,12 @@ static void dato(void *ctx, const char *t)
         puts(t);
 }
 
-/* un juego en la partida desde el segundo 90, a unos 30 por segundo, en la pantalla de 48 a 60 Hz */
+/* un juego que usa su escalador desde el segundo 60; quien juega avisa en el 66, y en el 95 de que el primer tramo se ha visto bien. A unos 30 por segundo, en la pantalla de 48 a 60 Hz */
 static void prepara(double juego_ms)
 {
     memset(&mio, 0, sizeof mio), memset(&gp, 0, sizeof gp), memset(&hilo, 0, sizeof hilo);
-    mio.partida_ms = 90000, mio.mov_w = mio.prof_w = 2560, mio.mov_h = mio.prof_h = 1440;
+    mio.aviso_ms[INT_JUGANDO] = 66000, mio.aviso_ms[INT_SIGUE] = 95000;
+    mio.partida_ms = 60000, mio.mov_w = mio.prof_w = 2560, mio.mov_h = mio.prof_h = 1440;
     gp.juego_ms = juego_ms, gp.vaiven_ms = 0.6, gp.ng_ms = 1.5, gp.cpu_ms = 12;
     gp.p = (struct pantalla){ .vrr = 1, .cada = 2, .ve = ve }, gp.ritmo = 1, gp.del_juego = del_juego;
     jg->lee_la_pieza = 1;
@@ -313,7 +330,7 @@ static enum ent_final integra(int genera)
     const struct arr_sistema s = { .leer = leer, .escribir = escribir, .funcion = funcion, .parar = parar, .seguir = seguir,
                                    .ejecutable = ejecutable, .abierto = abierto, .esperar = esperar, .linea = linea, .aviso = aviso,
                                    .base = jg->base, .memoria_fin = 13654 * ENT_MIB };
-    medios.reloj = reloj, medios.piden_parar = piden_parar, medios.dato = dato, medios.genera = genera;
+    medios.reloj = reloj, medios.piden_parar = piden_parar, medios.dato = dato, medios.genera = genera, medios.senal = senal;
     const enum ent_final f = int_prueba(&s, &piezas, &medios, &res);
     EXPECT(!jg->fuera_de_sitio && !jg->sin_parar && !jg->parado && !so.malos && !gfx.fuera && !gp.ajenas && !mio.malas);
     if (gp.p.estricta) /* aqui el desorden lo pone el sistema: se tiene que ver poco, el nucleo lo nota y el cargador se retira */
@@ -369,12 +386,52 @@ static void genera(unsigned n)
     EXPECT(por_s(res.sin.interpolados, &res.sin) == 0 && por_s(res.sin.mostrados, &res.sin) < 31);
 }
 
+/* cuando empieza a generar, y el primer tramo corto */
+static void aun_nada(void)
+{
+    EXPECT(!gp.interpolados && !so.ritmos);
+}
+static void solo_el_corto(void)
+{
+    EXPECT(integra(1) == ENT_CONSEGUIDO && res.generado && !res.motivo[0]);
+    recogido();
+    EXPECT(gp.interpolados > 300 && gp.interpolados < 16 * 31 && res.con.medidas > 5 && res.con.medidas <= 15);
+}
+static void empieza(unsigned n)
+{
+    prepara(30);
+    if (n == 0) { /* avisa tarde: se le espera, con el juego usando ya su escalador */
+        mio.aviso_ms[INT_JUGANDO] = 400000, mio.aviso_ms[INT_SIGUE] = 440000;
+        EXPECT(integra(1) == ENT_CONSEGUIDO && jg->ms > 740000 && res.con.medidas > 200);
+        recogido();
+    } else if (n == 1) { /* avisa y se mete en un menu: hasta que no sale, nada */
+        mio.menu_desde = 65500, mio.menu_hasta = 120000, mio.a_media = aun_nada, mio.a_media_ms = 124000, mio.aviso_ms[INT_SIGUE] = 0;
+        solo_el_corto();
+    } else if (n == 2) { /* nadie dice que siga */
+        mio.aviso_ms[INT_SIGUE] = 0;
+        solo_el_corto();
+        EXPECT(jg->ms > 380000 && jg->ms < 420000);
+    } else { /* lo dice antes de haberlo visto entero: no vale */
+        mio.aviso_ms[INT_SIGUE] = 75000;
+        solo_el_corto();
+    }
+}
+
 /* --- los fallos: se retira solo, y el juego queda como estaba --- */
 static void se_retira(const char *motivo)
 {
     EXPECT(integra(1) == ENT_NUCLEO_MAL);
     EXPECT(strstr(res.motivo, motivo));
     recogido();
+}
+
+static void nadie_avisa(unsigned n)
+{
+    (void)n;
+    prepara(30);
+    mio.aviso_ms[INT_JUGANDO] = 0;
+    se_retira("ya se esta jugando");
+    EXPECT(!gp.interpolados && !so.ritmos && jg->ms > 900000);
 }
 
 static void vuelve_a_ir_sobrado(unsigned n)
@@ -471,6 +528,7 @@ static void niega(unsigned n)
     if (n == 3)
         gp.juego_ms = 34.5;
     se_retira(motivo[n]);
+    EXPECT(jg->ms < 115000); /* en el primer tramo, y los 20 segundos de despues */
 }
 
 static void gasta(void)
@@ -483,7 +541,7 @@ static void sin_memoria(unsigned n)
     if (n)
         jg->rechaza_desde = 160000;
     else
-        mio.a_media = gasta, mio.a_media_ms = 80000;
+        mio.a_media = gasta, mio.a_media_ms = 64000;
     se_retira(n ? "sin memoria" : "mezcla");
     EXPECT(n || !datos_fgng()->motion_base);
 }
@@ -498,18 +556,24 @@ static void imagen_de_8_bits(unsigned n)
     se_retira("de 8 bits");
 }
 
+static void sin_hueco(void)
+{
+    mio.sin_hueco_hilo = 1;
+}
 static void sin_sitio_en_la_lista(unsigned n)
 {
-    (void)n;
     prepara(30);
-    mio.sin_hueco_hilo = 1;
-    se_retira("ningun fotograma interpolado");
-    EXPECT(datos_fgng()->snap_refused > 100);
+    if (n) /* en una pausa: el primer tramo ha ido bien y el siguiente ya no interpola */
+        mio.a_media = sin_hueco, mio.a_media_ms = 150000;
+    else
+        sin_hueco();
+    se_retira(n ? "quince segundos con movimiento" : "el primer tramo ha pasado sin ningun fotograma interpolado");
+    EXPECT(datos_fgng()->snap_refused > 100 && (n || jg->ms < 115000));
 }
 
 static void piden(unsigned n)
 {
-    static const unsigned a_los[] = { 70000, 140000, 152000 }; /* en espera; generando; en una pausa */
+    static const unsigned a_los[] = { 64000, 80000, 90000, 140000, 152000 }; /* en espera; en el primer tramo; en su pausa; generando; en una pausa */
     prepara(30);
     mio.para_ms = a_los[n];
     se_retira("pedido parar");
@@ -517,7 +581,7 @@ static void piden(unsigned n)
 
 static void se_cierra(unsigned n)
 {
-    static const unsigned a_los[] = { 300, 1000, 20000, 46000, 47000, 51000, 95000, 100000, 120000, 151000, 400000 };
+    static const unsigned a_los[] = { 300, 1000, 20000, 46000, 47000, 51000, 64000, 80000, 90000, 100000, 120000, 151000, 400000 };
     prepara(32.4);
     jg->cierra_ms = a_los[n];
     EXPECT(integra(1) == ENT_CERRADO);
@@ -660,11 +724,11 @@ int main(int argc, char **argv)
     }
     static const struct { const char *nombre; void (*caso)(unsigned); unsigned cuantos; } lista[] = {
         { "en espera", en_espera, 2 }, { "genera", genera, 5 }, { "cuentas", cuentas, 2 }, { "pantalla fija", pantalla_fija, 2 },
-        { "vuelve a ir sobrado", vuelve_a_ir_sobrado, 1 }, { "menu en medio", menu_en_medio, 2 }, { "otra medida", otra_medida, 3 },
+        { "empieza", empieza, 4 }, { "nadie avisa", nadie_avisa, 1 }, { "vuelve a ir sobrado", vuelve_a_ir_sobrado, 1 }, { "menu en medio", menu_en_medio, 2 }, { "otra medida", otra_medida, 3 },
         { "sin partida", sin_partida, 1 }, { "muy lento", muy_lento, 1 }, { "gpu parada", gpu_parada, 1 }, { "juego quieto", juego_quieto, 2 },
         { "niega", niega, 4 }, { "sin memoria", sin_memoria, 2 }, { "imagen de 8 bits", imagen_de_8_bits, 1 },
-        { "sin sitio en la lista", sin_sitio_en_la_lista, 1 }, { "piden parar", piden, 3 }, { "se cierra", se_cierra, 11 },
-        { "no encuentra", no_encuentra, 4 }, { "ya ocupado", ya_ocupado, 4 }, { "falla", falla, 84 }, { "no para", no_para, 18 },
+        { "sin sitio en la lista", sin_sitio_en_la_lista, 2 }, { "piden parar", piden, 5 }, { "se cierra", se_cierra, 13 },
+        { "no encuentra", no_encuentra, 4 }, { "ya ocupado", ya_ocupado, 4 }, { "falla", falla, 88 }, { "no para", no_para, 20 },
     };
     const char *const solo = getenv("CASO");
     for (unsigned k = 0; k < sizeof lista / sizeof lista[0]; k++)
