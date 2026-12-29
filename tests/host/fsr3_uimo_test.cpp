@@ -122,7 +122,7 @@ static bool bit(uint base, int x, int y)
 /* fi_resolve.comp's uim_at: one of the four texels a filtered read at q takes is UI */
 static bool ui_at(uint base, float qx, float qy)
 {
-    const int ix = (int)floor(qx - 0.5f), iy = (int)floor(qy - 0.5f);
+    const int ix = (int)glsl::floor(qx - 0.5f), iy = (int)glsl::floor(qy - 0.5f);
     return bit(base, ix, iy) || bit(base, ix + 1, iy) || bit(base, ix, iy + 1) || bit(base, ix + 1, iy + 1);
 }
 /* an element drawn into B at its box and into A where it was (its box moved back by `moved`): the frame's pixels with
@@ -251,7 +251,7 @@ static Tiles tiles(const Box &b, uint state, Vec d)
             r.in_state += tile_state(tx, ty) == state;
             if (tile_state(tx, ty) == TS_MOVING) {
                 const vec2 m = tile_d(tx, ty);
-                r.off = max(r.off, max(abs(m.x - (float)d.x), abs(m.y - (float)d.y)));
+                r.off = max(r.off, max(glsl::abs(m.x - (float)d.x), glsl::abs(m.y - (float)d.y)));
             }
         }
     return r;
@@ -275,8 +275,8 @@ static uint lists_wrong(uint gens)
                 continue;
             const float back = l == 2 ? 1.0f : 1.0f - (l == 1 ? 2.0f / 3.0f : gens == 2 ? 1.0f / 3.0f : 0.5f);
             const vec2 p = o - back * d;
-            const int ax = (int)floor((p.x - 0.5f) / 32.0f), bx = (int)floor((p.x + 31.5f) / 32.0f);
-            const int ay = (int)floor((p.y - 0.5f) / 32.0f), by = (int)floor((p.y + 31.5f) / 32.0f);
+            const int ax = (int)glsl::floor((p.x - 0.5f) / 32.0f), bx = (int)glsl::floor((p.x + 31.5f) / 32.0f);
+            const int ay = (int)glsl::floor((p.y - 0.5f) / 32.0f), by = (int)glsl::floor((p.y + 31.5f) / 32.0f);
             for (int y = ay; y <= by; y++)
                 for (int x = ax; x <= bx; x++) {
                     if (x < 0 || y < 0 || x >= (int)TX || y >= (int)TY)

@@ -13,10 +13,23 @@ struct ng_range {
     uint32_t at, bytes;
 };
 
+#define NG_DATA_WORDS 4
+
 struct ng_game {
     const char *name;      /* for people */
     const char *title_id;  /* how the system names the game, for example "PPSA38500" */
     const char *version;   /* the game version these addresses belong to */
+
+    /* A version known by its data only (loader/dataonly.h): the loader tells it by these words of the game's relocated
+     * data, says so and stops; nothing of the game's code is read and nothing is written. text_end: the end of the
+     * game's code, below which no read goes. word[]: `at` holds the address `names`, both from where the game is
+     * loaded; at = 0 ends the list. text_end = 0: a full profile, everything below is used */
+    struct ng_data_only {
+        uint32_t text_end;
+        struct ng_data_word {
+            uint32_t at, names;
+        } word[NG_DATA_WORDS];
+    } data_only;
 
     /* the game's import of its flip function: a 6-byte "jmp through slot" stub, and the slot */
     uint32_t flip_stub, flip_slot;

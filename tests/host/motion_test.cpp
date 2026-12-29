@@ -1490,7 +1490,7 @@ static void test_still_ui(void)
 static const int UW = 3840, UH = 2160, UMW = UW / 32, URW = 960, URH = 540;
 static const uint UTX = 120u, UTY = 68u, UTN = UTX * UTY, UTL_K = 8u;
 static const uint UMN = (uint)(UMW * UH), UTM_OFF = 6u * UMN + 3u * 4096u, UTL_OFF = UTM_OFF + 2u * UTN;
-static const uint UST_MO = 8u, UST_MO_HAD = 9u, UST_MO_COUNT = 10u;
+[[maybe_unused]] static const uint UST_MO = 8u, UST_MO_HAD = 9u, UST_MO_COUNT = 10u;
 enum : uint { US_NONE = 0u, US_STILL = 1u, US_MOVING = 2u, US_UNSURE = 3u };
 
 static void umask_set(std::vector<uint32_t> &buf, uint base, int x, int y)
@@ -1523,7 +1523,7 @@ static void umask_frame(std::vector<uint32_t> &buf, uint base, int n, const UiSc
     umask_text(buf, base, 1700 + w.x, 900 + w.y, 160, 60, 6); /* a prompt on the world */
     for (int y = -24; y <= 24; y++)                           /* a marker on the far background: a diamond */
         for (int x = -24; x <= 24; x++)
-            if (abs(x) + abs(y) <= 24 && abs(x) + abs(y) >= 18)
+            if (glsl::abs(x) + glsl::abs(y) <= 24 && glsl::abs(x) + glsl::abs(y) >= 18)
                 umask_set(buf, base, 2850 + w.x + x, 1300 + w.y + y);
     const ivec2 e = w + ivec2(13, -9) * n;                    /* an element alone, its own motion */
     umask_text(buf, base, 1100 + e.x, 1500 + e.y, 64, 40, 7);
@@ -1617,7 +1617,7 @@ static void test_ui_motion(void)
 static const int FENCE_Y0 = 30, FENCE_Y1 = 120, FENCE_GAP = 8;
 static bool fence_bar(float xr, int yr) /* xr: the render column in the fence's own frame */
 {
-    const int k = (int)floor(xr);
+    const int k = (int)glsl::floor(xr);
     return yr >= FENCE_Y0 && yr < FENCE_Y1 && ((k % FENCE_GAP) + FENCE_GAP) % FENCE_GAP == 0;
 }
 static void scene_fence(Frame &F, float n, float vf, float vb)
@@ -1648,7 +1648,7 @@ static int fence_class(int x, int y, float vf)
     if (x < 100 || x >= W - 100 || yr < FENCE_Y0 + 2 || yr >= FENCE_Y1 - 2)
         return -1;
     const float xr = ((float)x + 0.5f - vf) / 2.0f; /* the pixel's centre in the fence's frame at t = 1/2 */
-    const float k = xr - FENCE_GAP * floor(xr / FENCE_GAP); /* 0..8: the bar is 0..1 */
+    const float k = xr - FENCE_GAP * glsl::floor(xr / FENCE_GAP); /* 0..8: the bar is 0..1 */
     return k < 1.0f ? FC_BAR : (k < 2.0f || k >= FENCE_GAP - 1.0f) ? FC_RING : FC_GAP;
 }
 static int px_error(const Run &r, const Frame &T, int x, int y)
@@ -1658,7 +1658,7 @@ static int px_error(const Run &r, const Frame &T, int x, int y)
     const float tc[3] = { t.x, t.y, t.z };
     int e = 0;
     for (int ch = 0; ch < 3; ch++)
-        e = max(e, abs((int)o[ch] - (int)(tc[ch] * 255.0f + 0.5f)));
+        e = max(e, glsl::abs((int)o[ch] - (int)(tc[ch] * 255.0f + 0.5f)));
     return e;
 }
 struct ClassStats {
@@ -1747,7 +1747,7 @@ static void scene_twin(Frame &F, float n)
     const float vb = 6.0f;
     auto near = [&](int xr, int yr, bool *twin) {
         const float b = (float)xr - (float)TWIN_VT * n; /* the bar's own frame */
-        const int k = (int)floor(b), m = ((k % TWIN_G) + TWIN_G) % TWIN_G;
+        const int k = (int)glsl::floor(b), m = ((k % TWIN_G) + TWIN_G) % TWIN_G;
         *twin = m == TWIN_G - (TWIN_VT / 2 + 1);
         return yr >= FENCE_Y0 && yr < FENCE_Y1 && (m == 0 || *twin);
     };
@@ -1839,7 +1839,7 @@ static void test_ring(void)
             const float x0 = 300.0f + vc, x1 = x0 + 240.0f, fx = (float)x + 0.5f;
             if (y < 210 || y >= 320)
                 return -1;
-            return abs(fx - x0) < 4.0f ? 0 : abs(fx - x1) < 4.0f ? 1 : (fx > x0 + 4.0f && fx < x1 - 4.0f) ? 2 : -1;
+            return glsl::abs(fx - x0) < 4.0f ? 0 : glsl::abs(fx - x1) < 4.0f ? 1 : (fx > x0 + 4.0f && fx < x1 - 4.0f) ? 2 : -1;
         };
         const Frame &XA = k ? DA : CA, &XB = k ? DB : CB;
         const ClassStats c0 = class_run(XA, XB, CT, off, foot, outline), c1 = class_run(XA, XB, CT, off | 64, foot, outline);
@@ -2087,7 +2087,7 @@ static CmpCount cmp_count(const Run &r, const Frame &B, const Frame &T)
                 const float bc[3] = { b.x, b.y, b.z };
                 int e = 0;
                 for (int c = 0; c < 3; c++)
-                    e = max(e, abs((int)o[c] - (int)(bc[c] * 255.0f + 0.5f)));
+                    e = max(e, glsl::abs((int)o[c] - (int)(bc[c] * 255.0f + 0.5f)));
                 n.bar_off += e > 8;
                 n.letter_off += e > 8 && kind != CMP_LINE && kind != CMP_OPAQUE;
                 n.line_off += e > 8 && kind == CMP_LINE;
@@ -2170,7 +2170,7 @@ static int off8(const uint8_t *o, const float c[3])
 {
     int e = 0;
     for (int i = 0; i < 3; i++)
-        e = max(e, abs((int)o[i] - (int)(clamp(c[i], 0.0f, 255.0f) + 0.5f)));
+        e = max(e, glsl::abs((int)o[i] - (int)(clamp(c[i], 0.0f, 255.0f) + 0.5f)));
     return e;
 }
 static Cmp4Count cmp4_count(const Run &r, const Frame &B)

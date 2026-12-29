@@ -13,8 +13,14 @@
 # nothing else differs in the build.
 
 BUILD   ?= build
+ifeq ($(shell uname),Darwin)
+# macOS names a file's time st_mtimespec, and its clang also reports unused static functions of the test files
+HOSTCC  := cc -Dst_mtim=st_mtimespec -Wno-error=unused-function
+endif
 HOSTCC  ?= cc
 HOSTCXX ?= c++
+# the shaders' C++ versions are compared bit by bit with what is expected: no fused multiply-add (clang's default on arm64)
+HOSTFP  := -ffp-contract=off
 PY      ?= python3 -I
 WARN    := -Wall -Wextra -Werror
 FLAVOURS := release debug
@@ -44,7 +50,8 @@ CARD_GLYPHS  := assets/card_glyphs.bin
 CARD_LICENCE := assets/card_glyphs.LICENCE.txt
 WEB_SRC    := web/index.html tools/gen_webui.py switches/switches.def
 LIFE_C     := loader/life.c loader/blackbox.c
-LOADER_C   := loader/main.c loader/inject.c $(LIFE_C) loader/place.c loader/sensors.c loader/uiscan.c loader/text.c games/games.c games/gta6/game.c $(COMMON_C) $(PATCH_C) \
+GAMES_C    := games/games.c games/gta6/game.c games/gta6/01.003.000/game.c
+LOADER_C   := loader/main.c loader/inject.c $(LIFE_C) loader/place.c loader/sensors.c loader/uiscan.c loader/text.c $(GAMES_C) $(COMMON_C) $(PATCH_C) \
               $(GAMETAB_C) loader/extras.c $(EXTRAS_C) loader/live.c loader/budget.c $(WEB_C)
 
 .PHONY: all test test-inject gen ngsc shaders core loader check-release clean gen-patches gen-gametab gen-vipatch gen-card
@@ -67,12 +74,14 @@ $(BUILD)/debug/gen/ng_switches.glsl: switches/switches.def tools/gen_switches.py
 # --- host tests ---
 test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/gpu_test.ok $(BUILD)/host/place_test.ok \
       $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/patch_test.ok) $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/gametab_test.ok) \
-      $(BUILD)/host/gametab_gen_test.ok $(BUILD)/host/text_test.ok $(BUILD)/host/fence_test.ok $(BUILD)/host/undo_test.ok $(BUILD)/host/hold_test.ok $(BUILD)/host/blackbox_test.ok $(BUILD)/host/uiscan_test.ok $(BUILD)/host/budget_test.ok $(BUILD)/host/hud_test.ok $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/extras_test.ok) \
+      $(BUILD)/host/gametab_gen_test.ok $(BUILD)/host/text_test.ok $(BUILD)/host/fence_test.ok $(BUILD)/host/dataonly_test.ok $(BUILD)/host/undo_test.ok $(BUILD)/host/hold_test.ok $(BUILD)/host/blackbox_test.ok $(BUILD)/host/uiscan_test.ok $(BUILD)/host/budget_test.ok $(BUILD)/host/hud_test.ok $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/extras_test.ok) \
       $(BUILD)/host/qr_test.ok $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/web_test.ok) \
       $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/life_test.ok) $(BUILD)/host/layout_test.ok $(BUILD)/host/spare_test.ok $(BUILD)/host/antilag_test.ok \
       $(BUILD)/host/fx_test.ok $(BUILD)/host/pause_image_test.ok $(BUILD)/host/motion_test.ok $(BUILD)/host/fsr3_hud_test.ok \
       $(BUILD)/host/fsr3_uimo_test.ok $(BUILD)/host/fsr3_shadow_test.ok $(BUILD)/host/sensors_test.ok \
-      $(BUILD)/host/post_test.ok
+      $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
+      $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
+      $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -137,6 +146,13 @@ $(BUILD)/host/layout_test.ok: tests/host/layout_test.c $(wildcard core/*.h commo
 $(BUILD)/host/fence_test.ok: tests/host/fence_test.c loader/fence.h loader/access.h
 	@mkdir -p $(@D)
 	$(HOSTCC) -O1 -g $(WARN) -o $(@:.ok=) tests/host/fence_test.c
+	$(@:.ok=)
+	@touch $@
+
+# a version known by its data only (loader/dataonly.h): told from two words, no other read, no write by any way
+$(BUILD)/host/dataonly_test.ok: tests/host/dataonly_test.c loader/dataonly.h loader/access.h loader/fence.h common/ng_game.h $(GAMES_C)
+	@mkdir -p $(@D)
+	$(HOSTCC) -O1 -g $(WARN) -o $(@:.ok=) tests/host/dataonly_test.c $(GAMES_C)
 	$(@:.ok=)
 	@touch $@
 
@@ -288,11 +304,32 @@ $(BUILD)/host/motion_test.ok: tests/host/motion_test.cpp tests/host/glsl.hpp tes
 	@set -e; for p in $(MOTION_HOST); do \
 	    n=$${p%%:*}; r=$${p#*:}; f=$${r%%:*}; d=$${r#$$f}; d=$$(echo "$$d" | tr ':' ' '); \
 	    $(PY) tools/glsl2cpp.py shaders/motion/$$f pass_$$n $(BUILD)/host/motion/$$n.cpp $$d; \
-	    $(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/motion/$$n.o $(BUILD)/host/motion/$$n.cpp; \
+	    $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/motion/$$n.o $(BUILD)/host/motion/$$n.cpp; \
 	done
-	$(HOSTCXX) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/motion_test.cpp \
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/motion_test.cpp \
 	    $(foreach p,$(MOTION_HOST),$(BUILD)/host/motion/$(firstword $(subst :, ,$(p))).o)
 	$(@:.ok=)
+	@touch $@
+
+# The prototype (prototipo/): its scene and FGNG's MOTION passes, in the order of prototipo/plan.c, on the PC. The frame
+# they make half way between two game frames against the scene drawn at that time; $(BUILD)/host/prototipo/medir also
+# measures more pairs and writes pictures and video (the top of prototipo/mac/medir.cpp)
+PROTO_HOST := color:prototipo/escena.comp vectores:prototipo/escena.comp:-DVECTORES=1 snap:motion/snap.comp \
+              prep:motion/clear.comp:-DPREP=1 clear:motion/clear.comp keys:motion/scatter.comp write:motion/scatter.comp:-DWRITE=1 \
+              down:motion/down.comp up:motion/up.comp holes:motion/holes.comp resolve:motion/resolve.comp
+$(BUILD)/host/prototipo_test.ok: prototipo/mac/medir.cpp prototipo/plan.c prototipo/plan.h prototipo/escena.h tests/host/glsl.hpp \
+                                 tools/glsl2cpp.py core/motion_flags.h $(SWITCH_SRC) \
+                                 $(wildcard shaders/prototipo/*.comp shaders/motion/*.comp shaders/motion/*.glsl shaders/common/*.glsl)
+	@mkdir -p $(BUILD)/host/prototipo
+	@set -e; for p in $(PROTO_HOST); do \
+	    n=$${p%%:*}; r=$${p#*:}; f=$${r%%:*}; d=$${r#$$f}; d=$$(echo "$$d" | tr ':' ' '); \
+	    $(PY) tools/glsl2cpp.py shaders/$$f pass_$$n $(BUILD)/host/prototipo/$$n.cpp $$d; \
+	    $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/prototipo/$$n.o $(BUILD)/host/prototipo/$$n.cpp; \
+	done
+	$(HOSTCC) -O2 $(WARN) -c -o $(BUILD)/host/prototipo/plan.o prototipo/plan.c
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 $(WARN) -Itests/host -o $(BUILD)/host/prototipo/medir prototipo/mac/medir.cpp \
+	    $(BUILD)/host/prototipo/plan.o $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+	$(BUILD)/host/prototipo/medir prueba
 	@touch $@
 
 # POST's pass (shaders/post/sharpen.comp) on the PC, the 8-bit shader and its 10-bit variant by tools/glsl2cpp.py as
@@ -303,9 +340,9 @@ $(BUILD)/host/post_test.ok: tests/host/post_test.cpp tests/host/glsl.hpp tools/g
 	@set -e; for n in 0 1; do \
 	    $(PY) tools/glsl2cpp.py shaders/post/sharpen.comp pass_sharpen$$n $(BUILD)/host/post/sharpen$$n.cpp -DNG_HDR=$$n \
 	        -I$(BUILD)/release/gen; \
-	    $(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/post/sharpen$$n.o $(BUILD)/host/post/sharpen$$n.cpp; \
+	    $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/post/sharpen$$n.o $(BUILD)/host/post/sharpen$$n.cpp; \
 	done
-	$(HOSTCXX) -std=gnu++20 -O2 -g $(WARN) -Itests/host -I$(BUILD)/release/gen -o $(@:.ok=) tests/host/post_test.cpp \
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -g $(WARN) -Itests/host -I$(BUILD)/release/gen -o $(@:.ok=) tests/host/post_test.cpp \
 	    $(BUILD)/host/post/sharpen0.o $(BUILD)/host/post/sharpen1.o
 	$(@:.ok=)
 	@touch $@
@@ -318,9 +355,9 @@ $(BUILD)/host/fsr3_hud_test.ok: tests/host/fsr3_hud_test.cpp tests/host/glsl.hpp
 	@mkdir -p $(BUILD)/host/fsr3
 	@set -e; for n in 0 1; do \
 	    $(PY) tools/glsl2cpp.py shaders/fsr3/hud.comp pass_hud$$n $(BUILD)/host/fsr3/hud$$n.cpp -DHALF=$$n; \
-	    $(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/hud$$n.o $(BUILD)/host/fsr3/hud$$n.cpp; \
+	    $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/hud$$n.o $(BUILD)/host/fsr3/hud$$n.cpp; \
 	done
-	$(HOSTCXX) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_hud_test.cpp \
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_hud_test.cpp \
 	    $(BUILD)/host/fsr3/hud0.o $(BUILD)/host/fsr3/hud1.o
 	$(@:.ok=) shaders/fsr3/fi_resolve.comp core/fsr3.c shaders/fsr3/fi_mv_prep.comp
 	@touch $@
@@ -425,9 +462,19 @@ $(NGSC): tools/ngsc.c common/ng_shader_file.h
 
 SHADER_SRC := $(wildcard shaders/*/* shaders/common/*) tools/build_shaders.sh
 shaders: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/shaders/.ok)
+# without PSBC_DIR: the same three compilers as FGNG ships them in WebAssembly (docs/builder/compilers), run by node, one
+# rule for each flavour (GNU Make 3.81, macOS's, has no grouped targets)
+ifeq ($(PSBC_DIR),)
+define WASM_SHADERS
+$(BUILD)/$(1)/shaders/.ok: $(SHADER_SRC) tools/mac/build_shaders.js $(BUILD)/$(1)/gen/ng_switches.glsl
+	node tools/mac/build_shaders.js $(BUILD) $(1)
+endef
+$(foreach f,$(FLAVOURS),$(eval $(call WASM_SHADERS,$(f))))
+else
 $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/shaders/.ok) &: $(SHADER_SRC) $(NGSC) $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/gen/ng_switches.glsl)
 	NGSC=$(NGSC) tools/build_shaders.sh $(BUILD)
 	@touch $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/shaders/.ok)
+endif
 
 # FSR3's UI motion (shaders/fsr3/uimotion.comp, both halves) and its resolve (shaders/fsr3/fi_resolve.comp) on the PC,
 # by tools/glsl2cpp.py as above: the tiles of a scene with a still HUD and moving prompts, and the added frames the
@@ -438,11 +485,11 @@ $(BUILD)/host/fsr3_uimo_test.ok: tests/host/fsr3_uimo_test.cpp tests/host/glsl.h
 	@mkdir -p $(BUILD)/host/fsr3
 	@set -e; for n in 0 1; do \
 	    $(PY) tools/glsl2cpp.py shaders/fsr3/uimotion.comp pass_uimo$$n $(BUILD)/host/fsr3/uimo$$n.cpp -DHALF=$$n; \
-	    $(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/uimo$$n.o $(BUILD)/host/fsr3/uimo$$n.cpp; \
+	    $(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/uimo$$n.o $(BUILD)/host/fsr3/uimo$$n.cpp; \
 	done
 	$(PY) tools/glsl2cpp.py shaders/fsr3/fi_resolve.comp pass_resolve $(BUILD)/host/fsr3/resolve.cpp -DHW_HDR=1
-	$(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/resolve.o $(BUILD)/host/fsr3/resolve.cpp
-	$(HOSTCXX) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_uimo_test.cpp \
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/resolve.o $(BUILD)/host/fsr3/resolve.cpp
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_uimo_test.cpp \
 	    $(BUILD)/host/fsr3/uimo0.o $(BUILD)/host/fsr3/uimo1.o $(BUILD)/host/fsr3/resolve.o
 	$(@:.ok=) shaders/fsr3/uimotion.comp shaders/fsr3/fi_resolve.comp shaders/common/ng_ui.glsl core/ui.c core/fsr3.c
 	@touch $@
@@ -455,9 +502,9 @@ $(BUILD)/host/fsr3_shadow_test.ok: tests/host/fsr3_shadow_test.cpp tests/host/gl
 	@mkdir -p $(BUILD)/host/fsr3
 	$(PY) tools/glsl2cpp.py shaders/fsr3/fi_resolve.comp pass_resolve $(BUILD)/host/fsr3/shadow_resolve.cpp -DHW_HDR=1
 	$(PY) tools/glsl2cpp.py shaders/fsr3/fi_resolve.comp pass_resolve_dbg $(BUILD)/host/fsr3/shadow_resolve_dbg.cpp -DHW_HDR=1 -DNG_DEBUG_BUILD=1
-	$(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/shadow_resolve.o $(BUILD)/host/fsr3/shadow_resolve.cpp
-	$(HOSTCXX) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/shadow_resolve_dbg.o $(BUILD)/host/fsr3/shadow_resolve_dbg.cpp
-	$(HOSTCXX) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_shadow_test.cpp \
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/shadow_resolve.o $(BUILD)/host/fsr3/shadow_resolve.cpp
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -w -Itests/host -c -o $(BUILD)/host/fsr3/shadow_resolve_dbg.o $(BUILD)/host/fsr3/shadow_resolve_dbg.cpp
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O2 -g $(WARN) -Itests/host -o $(@:.ok=) tests/host/fsr3_shadow_test.cpp \
 	    $(BUILD)/host/fsr3/shadow_resolve.o $(BUILD)/host/fsr3/shadow_resolve_dbg.o
 	$(@:.ok=) shaders/fsr3/fi_resolve.comp core/fsr3.c
 	@touch $@
@@ -579,9 +626,9 @@ $(BUILD)/$(1)/core/core.img: $(CORE_C) core/blobs.S core/blobs_fsr3.S core/core.
 	    $(foreach p,$(FSR3_BLOBS),$(BUILD)/$(1)/shaders/fsr3/$(p).ngs)
 
 $(BUILD)/$(1)/host/inject_test.ok: tests/host/inject_test.c $(wildcard tests/host/*.h) $(BUILD)/$(1)/core/stub.bin $(BUILD)/$(1)/core/core.img loader/uiscan.c \
-                                   gpu/ng_gpu_words.c games/games.c games/gta6/game.c $(wildcard loader/*.h common/*.h gpu/*.h games/*.h)
+                                   gpu/ng_gpu_words.c $(GAMES_C) $(wildcard loader/*.h common/*.h gpu/*.h games/*.h)
 	@mkdir -p $$(@D)
-	$(HOSTCC) -O1 -g $(WARN) -o $$(@:.ok=) tests/host/inject_test.c gpu/ng_gpu_words.c loader/uiscan.c games/games.c games/gta6/game.c
+	$(HOSTCC) -O1 -g $(WARN) -o $$(@:.ok=) tests/host/inject_test.c gpu/ng_gpu_words.c loader/uiscan.c $(GAMES_C)
 	$$(@:.ok=) $(BUILD)/$(1)/core/stub.bin $(BUILD)/$(1)/core/core.img
 	@touch $$@
 endef
@@ -613,9 +660,138 @@ $(BUILD)/$(1)/ps5-fg-ng.elf: $(LOADER_C) $(wildcard loader/*.h common/*.h) switc
 	    $$(@D)/gen/core_img.c $$(@D)/gen/card_licence.c $(PAUSE_IMAGE_C) $$(@D)/gen/webui_bin.c 2> $$@.log; rc=$$$$?; \
 	    grep -v 'no version information' $$@.log; rm -f $$@.log; exit $$$$rc
 	@test -s $$@ || { echo "BUILD FAILED: $$@"; exit 1; }
-	@echo "$$@ $$$$(stat -c %s $$@) bytes"
+	@echo "$$@ $$$$(wc -c < $$@ | tr -d " ") bytes"
 endef
 $(foreach f,$(FLAVOURS),$(eval $(call LOADER,$(f))))
+
+# --- the read-only probe of the game's data (sonda): no write, no stop, no read of the game's code ---
+sonda: $(BUILD)/sonda/sonda.elf
+
+$(BUILD)/sonda/sonda.elf: sonda/ps5.c sonda/comun_ps5.h sonda/informe.c sonda/informe.h sonda/posiciones.h $(BUILD)/host/sonda_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	@mkdir -p $(@D)
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -o $@ sonda/ps5.c sonda/informe.c
+
+$(BUILD)/host/sonda_test.ok: tests/host/sonda_test.c sonda/informe.c sonda/informe.h sonda/posiciones.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(WARN) -o $(@:.ok=) \
+	    tests/host/sonda_test.c sonda/informe.c
+	$(@:.ok=)
+	@touch $@
+
+# --- the launch test (arranque): GTA VI started with 256 MiB less in its video pool; no frames are made. The piece is
+# built by the rules of the core's blobs ---
+arranque: $(BUILD)/arranque/arranque.elf
+
+$(BUILD)/arranque/pieza.bin: arranque/pieza.c arranque/bloque.h core/stub.ld tools/check_blob.py
+	@mkdir -p $(@D)
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIC -mno-red-zone -mgeneral-regs-only -Os -c arranque/pieza.c -o $(@D)/pieza.o
+	ld.lld -T core/stub.ld -e arr_pieza -o $(@D)/pieza.elf $(@D)/pieza.o
+	llvm-objcopy -O binary $(@D)/pieza.elf $@
+	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x400 0x5a5a41525247415a
+
+$(BUILD)/arranque/pieza_bin.c: $(BUILD)/arranque/pieza.bin tools/bin2c.py
+	$(PY) tools/bin2c.py arr_pieza_bin $< $@
+
+$(BUILD)/arranque/arranque.elf: arranque/ps5.c arranque/arranque.c arranque/arranque.h arranque/bloque.h arranque/sistema.h arranque/consola.h sonda/posiciones.h \
+                                sonda/comun_ps5.h loader/access.h loader/hold.h $(BUILD)/arranque/pieza_bin.c \
+                                $(BUILD)/host/arranque_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -o $@ arranque/ps5.c arranque/arranque.c \
+	    $(BUILD)/arranque/pieza_bin.c
+
+$(BUILD)/host/arranque_test.ok: tests/host/arranque_test.c arranque/arranque.c arranque/arranque.h arranque/bloque.h \
+                                arranque/sistema.h arranque/pieza.c sonda/posiciones.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DARR_EN_EL_MAC \
+	    -o $(@:.ok=) tests/host/arranque_test.c arranque/arranque.c arranque/pieza.c
+	$(@:.ok=)
+	@touch $@
+
+# --- la lectura de imagenes (lectura/): anota como describe el juego su color, profundidad y movimiento. No genera nada
+LECTURA_H := $(wildcard lectura/*.h) arranque/sistema.h sonda/posiciones.h
+
+lectura: $(BUILD)/lectura/lectura.elf
+
+$(BUILD)/lectura/pieza.bin: lectura/pieza.c lectura/bloque.h core/stub.ld tools/check_blob.py
+	@mkdir -p $(@D)
+	$(BLOB_CC) $(BLOB_FLAGS) -fPIC -mno-red-zone -mgeneral-regs-only -Os -c lectura/pieza.c -o $(@D)/pieza.o
+	ld.lld -T core/stub.ld -e lec_pieza -o $(@D)/pieza.elf $(@D)/pieza.o
+	llvm-objcopy -O binary $(@D)/pieza.elf $@
+	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x200 0x5a5a4543544c415a
+
+$(BUILD)/lectura/pieza_bin.c: $(BUILD)/lectura/pieza.bin tools/bin2c.py
+	$(PY) tools/bin2c.py lec_pieza_bin $< $@
+
+$(BUILD)/lectura/lectura.elf: lectura/ps5.c lectura/lectura.c lectura/engancha.c $(LECTURA_H) arranque/consola.h sonda/comun_ps5.h \
+                              loader/access.h loader/hold.h $(BUILD)/lectura/pieza_bin.c $(BUILD)/host/lectura_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -o $@ lectura/ps5.c lectura/lectura.c lectura/engancha.c \
+	    $(BUILD)/lectura/pieza_bin.c
+
+$(BUILD)/host/lectura_test.ok: tests/host/lectura_test.c lectura/lectura.c lectura/engancha.c lectura/pieza.c $(LECTURA_H)
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DLEC_EN_EL_MAC \
+	    -o $(@:.ok=) tests/host/lectura_test.c lectura/lectura.c lectura/engancha.c lectura/pieza.c
+	$(@:.ok=)
+	@touch $@
+
+# --- the prototype for the console (prototipo/ps5): its own process and scene, no game. Made with the payload SDK ---
+PROTO_PS5_C := $(wildcard prototipo/ps5/*.c) prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c
+PROTO_PS5_S := prototipo/color prototipo/vectores motion/snap motion/prep motion/clear motion/keys motion/write motion/down \
+               motion/up motion/holes motion/resolve
+PROTO_VERSION ?= 1
+
+prototipo-ps5: $(BUILD)/prototipo-ps5/eboot.elf
+
+$(BUILD)/prototipo-ps5/eboot.elf: $(PROTO_PS5_C) $(wildcard prototipo/*.h prototipo/ps5/*.h) gpu/ng_gpu.h common/ng_shader_file.h \
+                                  $(BUILD)/release/shaders/.ok tools/bin2c.py
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	@mkdir -p $(@D)/gen
+	@set -e; for s in $(PROTO_PS5_S); do \
+	    $(PY) tools/bin2c.py proto_$$(basename $$s) $(BUILD)/release/shaders/$$s.ngs $(@D)/gen/$$(basename $$s).c; done
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffp-contract=off -ffunction-sections -fdata-sections \
+	    -Wl,--gc-sections -DPROTOTIPO_VERSION='"$(PROTO_VERSION)"' -o $@ $(PROTO_PS5_C) \
+	    $(foreach s,$(PROTO_PS5_S),$(@D)/gen/$(notdir $(s)).c)
+	@test -s $@ || { echo "BUILD FAILED: $@"; exit 1; }
+	@echo "$@ $$(wc -c < $@ | tr -d " ") bytes"
+
+# its pure parts on the PC, with the shader files the console's ELF carries
+$(BUILD)/host/prototipo_ps5_test.ok: tests/host/prototipo_ps5_test.c prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c \
+                                     $(wildcard prototipo/*.h) gpu/ng_gpu_words.c gpu/ng_gpu.h $(BUILD)/release/shaders/.ok
+	@mkdir -p $(@D)
+	$(HOSTCC) $(HOSTFP) -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(WARN) -o $(BUILD)/host/prototipo_ps5_test \
+	    tests/host/prototipo_ps5_test.c prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c -lm
+	$(BUILD)/host/prototipo_ps5_test $(BUILD)/release/shaders
+	@touch $@
+
+# the console prototype's own code on a stand-in console (prototipo/mac/consola_falsa.cpp): its command words run with the
+# shaders as C++, its loop on a made-up 60 Hz screen
+PROTO_FAKE := -Iprototipo/mac/x86 -Dmain=prototipo_main -Dusleep=falsa_usleep -Dpthread_create=falsa_thread -Dpthread_join=falsa_join
+PROTO_FAKE_C := prototipo/ps5/gpu.c prototipo/ps5/pantalla.c prototipo/ps5/taller.c prototipo/ps5/principal.c prototipo/enlaces.c \
+                prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c
+
+$(BUILD)/host/prototipo_consola_test.ok: tests/host/prototipo_consola_test.cpp $(wildcard prototipo/mac/consola_falsa.*) $(PROTO_FAKE_C) \
+                                         $(wildcard prototipo/*.h prototipo/ps5/*.h prototipo/mac/x86/*.h) $(BUILD)/host/prototipo_test.ok \
+                                         $(BUILD)/release/shaders/.ok
+	@mkdir -p $(BUILD)/host/consola
+	@set -e; for f in $(PROTO_FAKE_C); do \
+	    $(HOSTCC) $(HOSTFP) -std=gnu11 -O1 -g $(WARN) $(PROTO_FAKE) -c -o $(BUILD)/host/consola/$$(basename $$f .c).o $$f; done
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -Itests/host -o $(BUILD)/host/prototipo_consola_test tests/host/prototipo_consola_test.cpp \
+	    prototipo/mac/consola_falsa.cpp $(foreach f,$(PROTO_FAKE_C),$(BUILD)/host/consola/$(notdir $(f:.c=.o))) \
+	    $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+	$(BUILD)/host/prototipo_consola_test $(BUILD)/release/shaders
+	@touch $@
+
+# the same program built as an application of its own: only its end differs (consola.h PROTOTIPO_APP)
+$(BUILD)/host/prototipo_app_test.ok: tests/host/prototipo_app_test.cpp $(BUILD)/host/prototipo_consola_test.ok
+	$(HOSTCC) $(HOSTFP) -std=gnu11 -O1 -g $(WARN) $(PROTO_FAKE) -DPROTOTIPO_APP -c -o $(BUILD)/host/consola/principal_app.o prototipo/ps5/principal.c
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -Itests/host -o $(BUILD)/host/prototipo_app_test tests/host/prototipo_app_test.cpp \
+	    prototipo/mac/consola_falsa.cpp $(BUILD)/host/consola/principal_app.o \
+	    $(foreach f,$(filter-out %/principal.c,$(PROTO_FAKE_C)),$(BUILD)/host/consola/$(notdir $(f:.c=.o))) \
+	    $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+	$(BUILD)/host/prototipo_app_test $(BUILD)/release/shaders
+	@touch $@
 
 # --- release must not carry debug text ---
 # every debug format string starts with NGDBG (common/ng_debug.h); debug switch names must be absent too

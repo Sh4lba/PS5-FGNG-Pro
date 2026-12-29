@@ -39,6 +39,7 @@
 #include "access.h"
 #include "blackbox.h"
 #include "budget.h"
+#include "dataonly.h"
 #include "life.h"
 #include "live.h"
 #include "web.h"
@@ -116,7 +117,37 @@ static void idle_ms(unsigned ms)
 static int held_stopped(pid_t pid);
 static int gone(pid_t pid);
 static int proc_ok(pid_t pid);
-static const struct ng_access_os access_os = { mdbg_copyout, mdbg_copyin, kernel_proc_copyout, kernel_proc_copyin,
+/* a game known by its data only (loader/dataonly.h), set by find_game: the calls below are the only ones in the
+ * loader that touch a game's memory, so nothing goes into that game and nothing but its two words is read */
+static struct ng_dataonly_guard only;
+
+static int os_copyout(pid_t pid, intptr_t at, void *buf, size_t n)
+{
+    if (ng_dataonly_may_read(&only, pid, (uint64_t)at, n))
+        return mdbg_copyout(pid, at, buf, n);
+    errno = EPERM;
+    return -1;
+}
+
+static int os_copyin(pid_t pid, const void *buf, intptr_t at, size_t n)
+{
+    if (ng_dataonly_may_write(&only, pid))
+        return mdbg_copyin(pid, buf, at, n);
+    errno = EPERM;
+    return -1;
+}
+
+static int os_raw_copyout(pid_t pid, intptr_t at, void *buf, size_t n)
+{
+    return ng_dataonly_held(&only, pid) ? -1 : kernel_proc_copyout(pid, at, buf, n);
+}
+
+static int os_raw_copyin(pid_t pid, const void *buf, intptr_t at, size_t n)
+{
+    return ng_dataonly_may_write(&only, pid) ? kernel_proc_copyin(pid, buf, at, n) : -1;
+}
+
+static const struct ng_access_os access_os = { os_copyout, os_copyin, os_raw_copyout, os_raw_copyin,
                                                held_stopped, gone, proc_ok };
 static struct ng_access acc = { .os = &access_os, .raw_running = 1 }; /* its fence (loader/fence.h): no write into a game on its way out */
 /* the UI layer's reads (loader/uiscan.c), counted apart: many of them probe pointers that may lead nowhere, and fail
@@ -204,7 +235,7 @@ static int never_held(pid_t pid)
     (void)pid;
     return 0;
 }
-static const struct ng_access_os sys_only_os = { mdbg_copyout, mdbg_copyin, kernel_proc_copyout, kernel_proc_copyin,
+static const struct ng_access_os sys_only_os = { os_copyout, os_copyin, os_raw_copyout, os_raw_copyin,
                                                  never_held, gone, proc_ok };
 static struct ng_access sys_acc = { .os = &sys_only_os };
 
@@ -537,6 +568,8 @@ static pid_t find_game(const struct ng_game **game)
         p += ki->ki_structsize;
     }
     free(buf);
+    if (found > 0 && (found != only.pid || *game != only.game)) /* before anything of this process is read */
+        only = (struct ng_dataonly_guard){ found, 0, *game };
     return found;
 }
 
@@ -1017,6 +1050,61 @@ int ng_inject_limit_off(struct ng_launch_result *r, int off)
     return 2;
 }
 
+/* the protection the system lists for the game's code (KVME_PROT_*), from its list of mappings: the code itself is not
+ * read. -1 = not known */
+static int code_prot(pid_t pid, uint64_t base)
+{
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, (int)pid };
+    const uint64_t at = base + 0x1000;
+    size_t len = 0;
+    if (sysctl(mib, 4, NULL, &len, NULL, 0) != 0 || !len)
+        return -1;
+    len += len / 4 + 4096;
+    uint8_t *buf = malloc(len);
+    if (!buf || sysctl(mib, 4, buf, &len, NULL, 0) != 0) {
+        free(buf);
+        return -1;
+    }
+    int prot = -1;
+    for (uint8_t *p = buf; prot < 0 && p + offsetof(struct kinfo_vmentry, kve_path) <= buf + len;) {
+        const struct kinfo_vmentry *kv = (const struct kinfo_vmentry *)p;
+        if (kv->kve_structsize <= 0)
+            break;
+        if (at >= kv->kve_start && at < kv->kve_end)
+            prot = kv->kve_protection;
+        p += kv->kve_structsize;
+    }
+    free(buf);
+    return prot;
+}
+
+/* a start (or a running game) of a version known by its data only: tell it by its words, say so, leave it alone. The
+ * game is not stopped and gets no signal; its words are asked for up to 15 s, the system relocates them while the
+ * game starts */
+static int launch_dataonly(struct ng_launch_result *r, const struct ng_game *game, pid_t pid)
+{
+    enum ng_dataonly_answer answer = NG_DATA_UNREAD;
+    only = (struct ng_dataonly_guard){ pid, 0, game }; /* a process number used again: its base is asked anew */
+    r->game = game, r->pid = pid, r->pid_start = ng_inject_proc_start(pid);
+    ng_bb("launch: pid %d is %s, known to NG by its data only (%s): about to read its version's words, nothing else",
+          (int)pid, game->title_id, game->version);
+    for (unsigned t = 0; t < 15000 && answer != NG_DATA_SAME; t += 100) {
+        if (t)
+            sleep_ms(100);
+        if (gone(pid))
+            STOP(NG_INJ_GAME_GONE, "the game ended while it started");
+        if (!only.base && proc_ok(pid))
+            only.base = (uint64_t)kernel_dynlib_mapbase_addr(pid, 0);
+        else if (!only.base && proc_refused(pid))
+            STOP(NG_INJ_INTERNAL, NG_STALE_WHY);
+        if (only.base)
+            answer = ng_dataonly_check(game, pid, only.base, rd);
+    }
+    ng_dataonly_why(r->why, sizeof r->why, game, answer, only.base ? code_prot(pid, only.base) : -1);
+    ng_bb("launch: %s", r->why);
+    return NG_INJ_OTHER_VERSION;
+}
+
 int ng_inject_launch(struct ng_launch_result *r, unsigned wait_seconds, int (*waiting)(void), int (*starting)(void),
                      int (*decide)(int model, int told_base), int screen, int step_back_on)
 {
@@ -1037,6 +1125,8 @@ int ng_inject_launch(struct ng_launch_result *r, unsigned wait_seconds, int (*wa
 
     const struct ng_game *game = NULL;
     pid_t pid = find_game(&game);
+    if (pid > 0 && ng_dataonly(game)) /* running or just started: the same answer, nothing depends on the moment */
+        return launch_dataonly(r, game, pid);
     if (pid > 0) { /* already running: only what an earlier run left there can be used */
         r->game = game, r->pid = pid, r->pid_start = ng_inject_proc_start(pid);
         ng_bb("launch: a game runs already, pid %d: about to read NG's launch block in it", (int)pid);
@@ -1058,6 +1148,8 @@ int ng_inject_launch(struct ng_launch_result *r, unsigned wait_seconds, int (*wa
     }
     if (pid <= 0)
         STOP(NG_INJ_NO_GAME, "no supported game was started in %u s", wait_seconds);
+    if (ng_dataonly(game))
+        return launch_dataonly(r, game, pid);
     r->game = game, r->pid = pid, r->pid_start = ng_inject_proc_start(pid);
     ng_bb("launch: game process seen, pid %d (%s)", (int)pid, game->name);
     if (starting && !starting()) /* the loader leaves this start alone (loader/life.c): nothing is written */

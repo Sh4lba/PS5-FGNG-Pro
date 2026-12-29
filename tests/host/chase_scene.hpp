@@ -21,7 +21,7 @@ static inline float hash(int x, int y)
 }
 static inline float noise(float x, float y)
 {
-    const int ix = (int)floor(x / 16.0f), iy = (int)floor(y / 16.0f);
+    const int ix = (int)glsl::floor(x / 16.0f), iy = (int)glsl::floor(y / 16.0f);
     const float fx = x / 16.0f - (float)ix, fy = y / 16.0f - (float)iy;
     const float a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
     const float sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);

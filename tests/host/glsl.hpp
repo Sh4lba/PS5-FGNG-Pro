@@ -329,6 +329,10 @@ struct Env {
     const void *NgFrame, *NgPost;
     size_t NgFrame_size, NgPost_size;
     image2D src;
+    /* the prototype's scene (prototipo/mac/medir.cpp): its block, motion and depth as it writes them */
+    const void *Escena;
+    size_t Escena_size;
+    uint32_t *EscMotion, *EscDepth;
     /* a pass on a part of its image: run() starts at (x0, y0), not at 0 (and ends at the w, h it is given) */
     int x0, y0;
 };

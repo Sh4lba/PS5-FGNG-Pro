@@ -1,0 +1,3 @@
+# The prototype's own passes (prototipo/): the test scene. FGNG's core does not use them.
+color escena.comp
+vectores escena.comp -DVECTORES=1

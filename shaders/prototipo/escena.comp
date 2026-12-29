@@ -1,0 +1,302 @@
+#version 450
+// prototipo/escena.comp - the prototype's own test scene, drawn by the GPU: what a game gives a frame generator.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Nothing of a game is in it. A camera drives along a street and turns: textured road with lane marks, houses with
+// windows, thin posts, a car ahead with its shadow, oncoming cars, a sky, and a HUD that stands still. Two passes from
+// this one file, so that picture and vectors cannot disagree:
+//   (no define)   the picture at the shown size, four samples a pixel. Alpha 1 marks the HUD, 0 the world: the mark
+//                 FGNG's resolve reads in the game's 8-bit frames
+//   VECTORES      motion and depth at the render size, by the conventions of ng_motion.glsl: motion in render pixels
+//                 from this frame back to the game frame before, depth reversed (NEAR / metres), the sky (-10000,
+//                 -10000) and depth 0. They go into plain buffers laid out as linear RG16F and R32F images, which
+//                 FGNG's snap pass then samples as images
+// The places of camera and cars come from the CPU (prototipo/escena.h), so every pass of a frame has the same ones.
+// Written in what tools/glsl2cpp.py takes: the Mac runs this very source.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, std140) uniform Escena {
+    ivec2 shown;      // the picture's size
+    ivec2 render;     // the size motion and depth have
+    vec4 cam_now;     // metres
+    vec4 cam_before;  // ... at the game frame before
+    vec4 turn;        // the camera's sine and cosine to the right now, and before
+    vec4 ahead;       // the car ahead: x, z now, and before
+    vec4 traffic;     // the oncoming cars' z now and before; the focal length as a share of the height; 0
+    uint pitch;       // texels from one row of motion and depth to the next
+    uint from_fps;    // the numbers the HUD shows
+    uint to_fps;
+    uint flags;
+} esc;
+#ifdef VECTORES
+layout(set = 0, binding = 2, std430) writeonly buffer EscMotion { uint data[]; } motion_out;
+layout(set = 0, binding = 3, std430) writeonly buffer EscDepth { uint data[]; } depth_out;
+#else
+layout(set = 0, binding = 1, rgba8) uniform writeonly image2D dst;
+#endif
+
+const float NEAR_METRES = 0.05;
+const float FAR = 1e9;
+const int SKY = 0, ROAD = 1, HOUSE = 2, POST = 3, AHEAD = 4, ONCOMING = 5;
+const float BLOCK = 16.0;      // metres from one house to the next
+const float TRAFFIC_GAP = 45.0;
+const float POST_X = 5.2;
+
+// what the ray met: the distance along the camera's axis, the thing and its number, the side of the box
+float hit_s;
+int hit_kind, hit_id, hit_side;
+
+float hash1(int x, int y)
+{
+    uint h = uint(x) * 374761393u + uint(y) * 668265263u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return float((h ^ (h >> 16)) & 0xffffu) / 65535.0;
+}
+
+// value noise, 0..1, one cell = 1
+float noise1(vec2 p, int seed)
+{
+    vec2 b = floor(p), f = p - b;
+    int x = int(b.x) + seed * 7919, y = int(b.y) - seed * 1571;
+    f = f * f * (vec2(3.0) - 2.0 * f);
+    return mix(mix(hash1(x, y), hash1(x + 1, y), f.x), mix(hash1(x, y + 1), hash1(x + 1, y + 1), f.x), f.y);
+}
+
+void box(vec3 o, vec3 inv, vec3 lo, vec3 hi, int kind, int id)
+{
+    vec3 a = (lo - o) * inv, b = (hi - o) * inv;
+    vec3 n = min(a, b), f = max(a, b);
+    float s0 = max(max(n.x, n.y), n.z), s1 = min(min(f.x, f.y), f.z);
+    if (s0 > 0.05 && s0 <= s1 && s0 < hit_s) {
+        hit_s = s0;
+        hit_kind = kind;
+        hit_id = id;
+        hit_side = s0 == n.x ? 0 : s0 == n.y ? 1 : 2;
+    }
+}
+
+float focal() { return esc.traffic.z * float(esc.shown.y); }
+
+// the ray through a point of the shown picture: one metre along the camera's axis
+vec3 ray(vec2 at)
+{
+    float x = (at.x - 0.5 * float(esc.shown.x)) / focal(), y = (0.46 * float(esc.shown.y) - at.y) / focal();
+    return vec3(x * esc.turn.y + esc.turn.x, y, esc.turn.y - x * esc.turn.x);
+}
+
+void trace(vec3 o, vec3 d)
+{
+    vec3 inv = vec3(1.0 / (abs(d.x) < 1e-6 ? 1e-6 : d.x), 1.0 / (abs(d.y) < 1e-6 ? 1e-6 : d.y),
+                    1.0 / (abs(d.z) < 1e-6 ? 1e-6 : d.z));
+    hit_s = FAR;
+    hit_kind = SKY;
+    hit_id = 0;
+    hit_side = 1;
+    if (d.y < -1e-5) {
+        hit_s = -o.y / d.y;
+        hit_kind = ROAD;
+    }
+    int first = int(floor(o.z / BLOCK));
+    for (int k = first; k < first + 8; k++) {
+        float z = float(k) * BLOCK;
+        for (int side = 0; side < 2; side++) {
+            float r = hash1(k, side + 11), wall = 6.6 + 2.2 * r, tall = 4.5 + 9.0 * hash1(k, side + 23);
+            if (side == 0)
+                box(o, inv, vec3(-wall - 9.0, 0.0, z + 1.2), vec3(-wall, tall, z + 14.6), HOUSE, k * 2);
+            else
+                box(o, inv, vec3(wall, 0.0, z + 1.2), vec3(wall + 9.0, tall, z + 14.6), HOUSE, k * 2 + 1);
+            float x = side == 0 ? -POST_X : POST_X;
+            box(o, inv, vec3(x - 0.07, 0.0, z - 0.07), vec3(x + 0.07, 6.0, z + 0.07), POST, k);
+        }
+    }
+    vec3 car = vec3(esc.ahead.x, 0.0, esc.ahead.y);
+    box(o, inv, car + vec3(-0.95, 0.28, -2.1), car + vec3(0.95, 0.95, 2.1), AHEAD, 0);
+    box(o, inv, car + vec3(-0.75, 0.95, -1.4), car + vec3(0.75, 1.45, 0.8), AHEAD, 1);
+    int near = int(floor((o.z - esc.traffic.x) / TRAFFIC_GAP));
+    for (int k = near; k < near + 3; k++) {
+        vec3 other = vec3(-2.6, 0.0, float(k) * TRAFFIC_GAP + esc.traffic.x);
+        box(o, inv, other + vec3(-0.95, 0.28, -2.1), other + vec3(0.95, 0.95, 2.1), ONCOMING, k * 2);
+        box(o, inv, other + vec3(-0.75, 0.95, -0.9), other + vec3(0.75, 1.45, 1.3), ONCOMING, k * 2 + 1);
+    }
+}
+
+#ifndef VECTORES
+// how much of a detail `cell` metres wide is left where a pixel covers `foot` metres of it
+float seen(float cell, float foot) { return clamp(1.4 * cell / max(foot, 1e-6) - 0.6, 0.0, 1.0); }
+
+vec3 sky_colour(vec3 d)
+{
+    float up = clamp(d.y * 1.6, 0.0, 1.0);
+    vec3 c = mix(vec3(0.86, 0.78, 0.72), vec3(0.32, 0.50, 0.78), up);
+    float high = max(d.y, 0.0) + 0.35;
+    float cloud = noise1(vec2(d.x / high * 2.2, 2.4 / high), 5);
+    return mix(c, vec3(0.95, 0.93, 0.92), 0.55 * smoothstep(0.52, 0.80, cloud) * smoothstep(0.02, 0.20, d.y));
+}
+
+vec3 road_colour(vec3 p, float s)
+{
+    float across = s / focal(), along = s * s / (focal() * esc.cam_now.y), x = abs(p.x);
+    float l = 0.0;
+    l += 0.16 * (noise1(vec2(p.x, p.z) / 0.05, 1) - 0.5) * seen(0.05, along);
+    l += 0.12 * (noise1(vec2(p.x, p.z) / 0.35, 2) - 0.5) * seen(0.35, along);
+    l += 0.10 * (noise1(vec2(p.x, p.z) / 2.60, 3) - 0.5);
+    vec3 c = vec3(0.33, 0.33, 0.35);
+    if (x > 4.5) { // the pavement: slabs
+        float seam = min(fract(p.z / 1.5), fract(p.x / 1.5)) * 1.5;
+        c = vec3(0.56, 0.53, 0.49) * (seam < 0.05 ? mix(1.0, 0.72, seen(0.05, along)) : 1.0);
+    }
+    c += vec3(l);
+    float paint = 0.0;
+    if (abs(p.x) < 0.09)
+        paint = mix(0.5, fract(p.z / 6.0) < 0.5 ? 1.0 : 0.0, seen(3.0, along));
+    if (abs(x - 4.15) < 0.07)
+        paint = 1.0;
+    c = mix(c, vec3(0.88, 0.87, 0.80), paint * clamp(0.14 / max(across, 1e-6), 0.0, 1.0));
+    // the shadow under the car ahead: it moves with the car, the road's vectors do not describe it
+    vec2 q = vec2((p.x - esc.ahead.x) / 1.35, (p.z - esc.ahead.y) / 2.7);
+    float r = q.x * q.x * q.x * q.x + q.y * q.y * q.y * q.y;
+    return c * mix(0.30, 1.0, smoothstep(0.35, 1.0, r));
+}
+
+vec3 house_colour(vec3 p, float s)
+{
+    float h = hash1(hit_id, 77);
+    vec3 c = mix(mix(vec3(0.72, 0.45, 0.36), vec3(0.80, 0.74, 0.62), h), vec3(0.45, 0.56, 0.62), hash1(hit_id, 78) * 0.6);
+    if (hit_side == 1)
+        return c * 0.8;
+    vec2 at = hit_side == 0 ? vec2(p.z, p.y) : vec2(p.x, p.y);
+    float foot = s / focal() * (hit_side == 0 ? max(1.0, s / 9.0) : 1.0);
+    vec2 cell = at / vec2(1.7, 2.1), f = fract(cell);
+    float window = f.x > 0.24 && f.x < 0.76 && f.y > 0.28 && f.y < 0.78 ? 1.0 : 0.0;
+    float lit = hash1(int(floor(cell.x)) + hit_id * 31, int(floor(cell.y)));
+    vec3 glass = lit > 0.72 ? vec3(0.98, 0.86, 0.55) : vec3(0.13, 0.17, 0.23);
+    float keep = seen(0.9, foot);
+    c = mix(mix(c, vec3(0.25, 0.28, 0.32), 0.26 * (1.0 - keep)), glass, window * keep);
+    c += vec3(0.05 * (noise1(at / 0.12, 9) - 0.5) * seen(0.12, foot));
+    return c * (hit_side == 0 ? 1.0 : 0.74);
+}
+
+vec3 car_colour(vec3 p, vec3 body)
+{
+    vec3 c = hit_side == 1 ? body * 1.15 : hit_side == 0 ? body * 0.85 : body;
+    if (p.y > 0.95 && p.y < 1.38 && hit_side != 1)
+        c = vec3(0.07, 0.09, 0.12);
+    return c;
+}
+
+vec3 look(vec2 at)
+{
+    vec3 o = esc.cam_now.xyz, d = ray(at);
+    trace(o, d);
+    if (hit_kind == SKY)
+        return sky_colour(d);
+    vec3 p = o + d * hit_s, c = vec3(0.0);
+    if (hit_kind == ROAD)
+        c = road_colour(p, hit_s);
+    if (hit_kind == HOUSE)
+        c = house_colour(p, hit_s);
+    if (hit_kind == POST)
+        c = vec3(0.16, 0.17, 0.18) * (hit_side == 0 ? 1.3 : 0.9);
+    if (hit_kind == AHEAD) {
+        c = car_colour(p, vec3(0.70, 0.10, 0.12));
+        float x = abs(p.x - esc.ahead.x);
+        if (hit_side == 2 && p.y > 0.62 && p.y < 0.80 && x > 0.55 && x < 0.88)
+            c = vec3(1.0, 0.30, 0.18);
+        if (hit_side == 2 && p.y > 0.42 && p.y < 0.56 && x < 0.27)
+            c = vec3(0.90, 0.90, 0.86);
+        if (hit_side == 2 && p.y < 0.40)
+            c = vec3(0.05);
+    }
+    if (hit_kind == ONCOMING) {
+        int n = hit_id >> 1;
+        c = car_colour(p, vec3(0.2 + 0.6 * hash1(n, 5), 0.2 + 0.6 * hash1(n, 6), 0.3 + 0.5 * hash1(n, 7)));
+        float x = abs(p.x + 2.6);
+        if (hit_side == 2 && p.y > 0.60 && p.y < 0.78 && x > 0.55 && x < 0.88)
+            c = vec3(1.0, 0.97, 0.85);
+    }
+    return mix(c, vec3(0.80, 0.76, 0.74), 0.9 * smoothstep(45.0, 112.0, hit_s));
+}
+
+// a digit of seven bars in a box 60 x 100
+bool digit(vec2 p, uint n)
+{
+    const uint bars[10] = uint[10](0x3fu, 0x06u, 0x5bu, 0x4fu, 0x66u, 0x6du, 0x7du, 0x07u, 0x7fu, 0x6fu);
+    if (p.x < 0.0 || p.x > 60.0 || p.y < 0.0 || p.y > 100.0)
+        return false;
+    uint b = bars[n % 10u];
+    bool left = p.x < 13.0, right = p.x > 47.0, upper = p.y < 50.0;
+    return ((b & 1u) != 0u && p.y < 13.0) || ((b & 2u) != 0u && right && upper) || ((b & 4u) != 0u && right && !upper) ||
+           ((b & 8u) != 0u && p.y > 87.0) || ((b & 16u) != 0u && left && !upper) || ((b & 32u) != 0u && left && upper) ||
+           ((b & 64u) != 0u && abs(p.y - 50.0) < 6.5);
+}
+
+bool number(vec2 p, uint n)
+{
+    return (n >= 100u && digit(p, n / 100u)) || digit(p - vec2(76.0, 0.0), n / 10u) || digit(p - vec2(152.0, 0.0), n);
+}
+
+// the HUD, in rows of 2160; alpha 1 where it covers the world
+vec4 hud(vec2 at)
+{
+    vec2 p = at * (2160.0 / float(esc.shown.y));
+    vec2 m = p - vec2(150.0, 1650.0);
+    if (m.x >= 0.0 && m.x < 560.0 && m.y >= 0.0 && m.y < 360.0) { // a map that stands still
+        if (m.x < 6.0 || m.y < 6.0 || m.x >= 554.0 || m.y >= 354.0)
+            return vec4(0.92, 0.92, 0.92, 1.0);
+        vec2 street = abs(vec2(fract((m.x + 0.3 * m.y) / 140.0), fract(m.y / 110.0)) - vec2(0.5));
+        bool here = length(m - vec2(280.0, 200.0)) < 16.0;
+        return here ? vec4(0.98, 0.35, 0.62, 1.0) : street.x < 0.08 || street.y < 0.09 ? vec4(0.62, 0.64, 0.68, 1.0)
+                                                                                       : vec4(0.15, 0.17, 0.20, 1.0);
+    }
+    vec2 q = p - vec2(0.5 * 2160.0 * float(esc.shown.x) / float(esc.shown.y) + 1120.0, 1880.0);
+    if (q.x >= 0.0 && q.x < 660.0 && q.y >= 0.0 && q.y < 160.0) {
+        bool on = number(q - vec2(20.0, 30.0), esc.from_fps) || number(q - vec2(410.0, 30.0), esc.to_fps);
+        float arrow = q.x - 290.0;
+        on = on || (arrow > 0.0 && arrow < 60.0 && abs(q.y - 80.0) < 0.6 * (60.0 - arrow));
+        return on ? vec4(0.98, 0.98, 0.94, 1.0) : vec4(0.10, 0.11, 0.14, 1.0);
+    }
+    return vec4(0.0);
+}
+
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(p, esc.shown)))
+        return;
+    vec4 over = hud(vec2(p) + 0.5);
+    if (over.a > 0.0) {
+        imageStore(dst, p, over);
+        return;
+    }
+    vec3 c = look(vec2(p) + vec2(0.375, 0.125)) + look(vec2(p) + vec2(0.875, 0.375)) + look(vec2(p) + vec2(0.125, 0.625)) +
+             look(vec2(p) + vec2(0.625, 0.875));
+    imageStore(dst, p, vec4(clamp(c * 0.25, 0.0, 1.0), 0.0));
+}
+#else
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(p, esc.render)))
+        return;
+    vec2 scale = vec2(esc.shown) / vec2(esc.render), at = (vec2(p) + 0.5) * scale, m = vec2(-10000.0);
+    vec3 o = esc.cam_now.xyz, d = ray(at);
+    trace(o, d);
+    float depth = 0.0;
+    if (hit_kind != SKY) {
+        vec3 q = o + d * hit_s - esc.cam_before.xyz; // where the point was, seen from where the camera was
+        if (hit_kind == AHEAD)
+            q = q - vec3(esc.ahead.x - esc.ahead.z, 0.0, esc.ahead.y - esc.ahead.w);
+        if (hit_kind == ONCOMING)
+            q = q - vec3(0.0, 0.0, esc.traffic.x - esc.traffic.y);
+        float z = q.x * esc.turn.z + q.z * esc.turn.w, x = q.x * esc.turn.w - q.z * esc.turn.z;
+        depth = NEAR_METRES / hit_s;
+        if (z > NEAR_METRES) {
+            vec2 was = vec2(0.5 * float(esc.shown.x) + focal() * x / z, 0.46 * float(esc.shown.y) - focal() * q.y / z);
+            m = (was - at) / scale;
+        }
+    }
+    uint i = uint(p.y) * esc.pitch + uint(p.x);
+    motion_out.data[i] = packHalf2x16(m);
+    depth_out.data[i] = floatBitsToUint(depth);
+}
+#endif
