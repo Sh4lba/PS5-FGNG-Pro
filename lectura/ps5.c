@@ -40,6 +40,7 @@ static const char *texto_final(enum lec_final f)
     switch (f) {
     case LEC_CONFIRMADO:   return "Lectura FGNG: terminada. Todo esta donde FGNG lo busca";
     case LEC_SIN_CONTEXTO: return "Lectura FGNG: terminada. Imagenes bien; la lista de ordenes, no";
+    case LEC_PARCIAL:      return "Lectura FGNG: terminada. La lista vale, pero se ha mirado poco";
     case LEC_DISTINTO:     return "Lectura FGNG: terminada. Las imagenes no estan donde esperaba";
     case LEC_SIN_LLAMADAS: return "Lectura FGNG: terminada. El juego no ha usado el escalador";
     case LEC_CERRADO:      return "Lectura FGNG: el juego se ha cerrado. El detalle esta en lista.txt";

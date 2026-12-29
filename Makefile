@@ -719,7 +719,7 @@ $(BUILD)/lectura/pieza.bin: lectura/pieza.c lectura/bloque.h core/stub.ld tools/
 	$(BLOB_CC) $(BLOB_FLAGS) -fPIC -mno-red-zone -mgeneral-regs-only -Os -c lectura/pieza.c -o $(@D)/pieza.o
 	ld.lld -T core/stub.ld -e lec_pieza -o $(@D)/pieza.elf $(@D)/pieza.o
 	llvm-objcopy -O binary $(@D)/pieza.elf $@
-	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x300 0x5a5a4543544c415a
+	$(PY) tools/check_blob.py stub $(@D)/pieza.elf $@ 0x340 0x5a5a4543544c415a
 
 $(BUILD)/lectura/pieza_bin.c: $(BUILD)/lectura/pieza.bin tools/bin2c.py
 	$(PY) tools/bin2c.py lec_pieza_bin $< $@

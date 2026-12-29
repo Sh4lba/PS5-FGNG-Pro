@@ -22,6 +22,7 @@ enum lec_final {
     LEC_SIN_LLAMADAS,  /* el juego no ha usado ninguno de los dos escaladores */
     LEC_DISTINTO,      /* los usa, pero las imagenes no estan donde FGNG las busca */
     LEC_SIN_CONTEXTO,  /* las imagenes si estan; la lista de ordenes no vale dentro de la llamada */
+    LEC_PARCIAL,       /* la lista vale, pero no se ha mirado en bastantes llamadas para asegurarlo */
     LEC_CONFIRMADO     /* todo esta donde FGNG lo busca */
 };
 

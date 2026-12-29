@@ -18,6 +18,7 @@
 #define COLA_BYTES (FIN_PAGINA - FIN_DATOS)
 #define VECINAS_MAX 8u
 
+_Static_assert(LEC_PIEZAS_EN >= FIN_DATOS && LEC_BLOQUE_EN + LEC_BLOQUE_MAX <= FIN_PAGINA, "fuera de la cola de datos");
 static const uint32_t video_funciones[] = VIDEO_FUNCIONES, cambio_funciones[] = CAMBIO_FUNCIONES;
 #define CUANTAS(t) (sizeof t / sizeof t[0])
 _Static_assert(CUANTAS(video_funciones) <= VECINAS_MAX && CUANTAS(cambio_funciones) <= VECINAS_MAX, "vecinas");

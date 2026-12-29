@@ -37,6 +37,13 @@ static const char *const nombre_estado[LISTA_ESTADOS] = { "bien", "sin leer", "c
 
 #define PUNTERO_MIN 0x10000ull
 #define PUNTERO_MAX 0x800000000000ull
+/* los registros de la GPU, en el mapa del juego: leerlos desde fuera puede tener efectos, asi que no se siguen nunca */
+#define REGISTROS_DESDE 0xfe0000000ull
+#define REGISTROS_HASTA 0xff0000000ull
+
+#define PALABRAS_FGNG 64u /* de sobra para la orden que FGNG anade; con menos sitio, pide mas a la funcion del juego */
+
+#define LEC_CONTEXTO_BYTES (LEC_LISTA_EN + sizeof(struct lec_lista)) /* lo mas lejos que se lee desde un puntero */
 
 #define FICHAS 12u /* fichas distintas que se cuentan enteras */
 
@@ -47,6 +54,8 @@ static const char *const nombre_estado[LISTA_ESTADOS] = { "bien", "sin leer", "c
 struct cuenta {
     uint32_t muestras, buenas, sin_leer, cortes;
     uint32_t miradas;                             /* muestras cuyo contexto ya estaba comprobado */
+    uint32_t justas;                              /* de las validas al salir, las que no tienen sitio para la orden de FGNG */
+    uint64_t hueco_min, hueco_max;                /* palabras libres al salir, en las validas */
     uint32_t dentro[LEC_VECES][LISTA_ESTADOS];    /* la lista, vista por la pieza */
     uint32_t fuera[LISTA_ESTADOS];                /* la misma, vista desde fuera un rato despues */
     uint32_t tramo[TRAMOS][2];                    /* desde fuera, segun lo que haya pasado: bien, muestras */
@@ -64,7 +73,7 @@ struct cuenta {
 
 static int puntero(uint64_t v)
 {
-    return v >= PUNTERO_MIN && v < PUNTERO_MAX && !(v & 7);
+    return v >= PUNTERO_MIN && v < PUNTERO_MAX && !(v & 7) && !(v >= REGISTROS_DESDE - LEC_CONTEXTO_BYTES && v < REGISTROS_HASTA);
 }
 
 /* una lectura del bloque; 0 = leido */
@@ -150,7 +159,7 @@ static void comprueba_contexto(const struct arr_sistema *s, struct cuenta *c, un
     if (!escrito)
         return;
     c->contexto[c->contextos++] = contexto;
-    lec_di(s, "contexto del hilo de dibujo %u: %#" PRIx64 ", se puede leer; la pieza ya mira su lista", c->contextos, contexto);
+    lec_di(s, "contexto de dibujo %u: %#" PRIx64 ", se puede leer; la pieza ya mira su lista", c->contextos, contexto);
 }
 
 static uint64_t de_entrada(const struct lec_nota *n, unsigned byte)
@@ -217,22 +226,40 @@ static void di_lista(const struct arr_sistema *s, const char *cuando, const stru
            l->fondo, l->baja, l->sube, l->techo, l->crece ? l->crece - s->base : 0, (uint32_t)l->reserva);
 }
 
+/* las palabras libres, contadas como FGNG (core/motion.c, after_apply) */
+static uint64_t hueco(const struct lec_lista *l)
+{
+    const uint64_t libres = l->sube <= l->baja ? (l->baja - l->sube) / 4 : 0, reserva = (uint32_t)l->reserva;
+    return libres > reserva ? libres - reserva : 0;
+}
+
+static void apunta_hueco(struct cuenta *c, const struct lec_lista *l)
+{
+    const uint64_t h = hueco(l);
+    const int primera = !c->dentro[LEC_DESPUES][LISTA_BIEN];
+    c->hueco_min = primera || h < c->hueco_min ? h : c->hueco_min;
+    c->hueco_max = primera || h > c->hueco_max ? h : c->hueco_max;
+    c->justas += h < PALABRAS_FGNG;
+}
+
 /* la lista de ordenes de esta llamada: dentro, antes y despues de la funcion del juego, y desde fuera ahora mismo */
 static void muestra_lista(const struct arr_sistema *s, const struct lec_nota *n, double edad_us, struct cuenta *c,
                           enum estado_lista *e)
 {
     struct lec_lista l[LEC_VECES + 1];
-    e[LEC_VECES] = lista_fuera(s, n->contexto, &l[LEC_VECES]);
+    e[LEC_VECES] = lista_fuera(s, n->contexto[LEC_DESPUES], &l[LEC_VECES]);
     for (unsigned vez = 0; vez < LEC_VECES; vez++) {
         memcpy(&l[vez], (const void *)n->lista[vez], sizeof l[vez]);
-        e[vez] = n->mirada ? estado_de(s, &l[vez]) : LISTA_SIN_LEER;
+        e[vez] = n->mirada[vez] ? estado_de(s, &l[vez]) : LISTA_SIN_LEER;
     }
-    if (!n->mirada)
+    if (!n->mirada[LEC_DESPUES])
         return;
     if (!c->miradas++) {
         di_lista(s, "al entrar", &l[LEC_ANTES]);
         di_lista(s, "al salir", &l[LEC_DESPUES]);
     }
+    if (e[LEC_DESPUES] == LISTA_BIEN)
+        apunta_hueco(c, &l[LEC_DESPUES]);
     c->dentro[LEC_ANTES][e[LEC_ANTES]]++;
     c->dentro[LEC_DESPUES][e[LEC_DESPUES]]++;
     if (!c->fuera[e[LEC_VECES]]++ && e[LEC_VECES] != LISTA_BIEN)
@@ -246,7 +273,7 @@ static void muestra_lista(const struct arr_sistema *s, const struct lec_nota *n,
     c->tramo[t][1]++;
 }
 
-#define COLUMNAS "muestra,ms,llamada,edad_ms,dentro_ms,contexto,lista_al_entrar,lista_al_salir,lista_desde_fuera," \
+#define COLUMNAS "muestra,ms,llamada,edad_ms,dentro_ms,contexto,palabras_libres,lista_al_entrar,lista_al_salir,lista_desde_fuera," \
                  "color,profundidad,movimiento,ancho,alto,formato_color,formato_profundidad,formato_movimiento," \
                  "imagenes_validas,corte,vista"
 
@@ -254,9 +281,11 @@ static void fila(const struct arr_sistema *s, const struct lec_medida *m, uint64
                  const struct cuenta *c, const enum estado_lista *e, const struct lec_imagen *im, int valen)
 {
     char f[400];
-    snprintf(f, sizeof f, "%u,%" PRIu64 ",%" PRIu64 ",%.3f,%.3f,%#" PRIx64 ",%s,%s,%s,%#" PRIx64 ",%#" PRIx64 ",%#" PRIx64
+    struct lec_lista l;
+    memcpy(&l, (const void *)n->lista[LEC_DESPUES], sizeof l);
+    snprintf(f, sizeof f, "%u,%" PRIu64 ",%" PRIu64 ",%.3f,%.3f,%#" PRIx64 ",%" PRIu64 ",%s,%s,%s,%#" PRIx64 ",%#" PRIx64 ",%#" PRIx64
              ",%u,%u,%u,%u,%u,%d,%u,%.4f", c->muestras, ms, n->numero, edad_us / 1000,
-             (double)(n->reloj[LEC_DESPUES] - n->reloj[LEC_ANTES]) / c->por_us / 1000, n->contexto, nombre_estado[e[LEC_ANTES]],
+             (double)(n->reloj[LEC_DESPUES] - n->reloj[LEC_ANTES]) / c->por_us / 1000, n->contexto[LEC_DESPUES], hueco(&l), nombre_estado[e[LEC_ANTES]],
              nombre_estado[e[LEC_DESPUES]], nombre_estado[e[LEC_VECES]], lec_direccion(im[0].w), lec_direccion(im[1].w),
              lec_direccion(im[2].w), lec_ancho(im[0].w), lec_alto(im[0].w), lec_formato(im[0].w), lec_formato(im[1].w),
              lec_formato(im[2].w), valen, (unsigned)(de_entrada(n, ENTRADA_CORTE) & 0xff), (double)vista_de(n));
@@ -274,7 +303,8 @@ static void muestra(const struct arr_sistema *s, const struct lec_medida *m, uin
     c->muestras++;
     const double edad_us = (double)(int64_t)(m->reloj() - n->reloj[LEC_DESPUES]) / c->por_us;
     muestra_lista(s, n, edad_us, c, e);
-    comprueba_contexto(s, c, gancho, n->contexto);
+    comprueba_contexto(s, c, gancho, n->contexto[LEC_DESPUES]);
+    comprueba_contexto(s, c, gancho, n->contexto[LEC_ANTES]);
     memset(im, 0, sizeof im);
     for (unsigned i = 0; leidas && i < LEC_IMAGENES; i++)
         leidas = lee_imagen(s, n->copia[0][en_entrada[i] / 8], &im[i]) == 0;
@@ -345,7 +375,7 @@ static int novedades(const struct arr_sistema *s, const struct lec_medida *m, ui
 /* lo necesario para buscarlas en el Mac cuando no estan donde FGNG las busca: la entrada entera y sus objetos */
 static void vuelca(const struct arr_sistema *s, const struct lec_nota *n)
 {
-    lec_di(s, "llamada %" PRIu64 ", para estudiarla en el Mac: contexto %#" PRIx64, n->numero, n->contexto);
+    lec_di(s, "llamada %" PRIu64 ", para estudiarla en el Mac: contexto %#" PRIx64, n->numero, n->contexto[LEC_DESPUES]);
     for (unsigned i = 0; i < 10; i += 2)
         lec_di(s, "  entrada +%02x: %016" PRIx64 " %016" PRIx64, i * 8, n->copia[0][i], n->copia[0][i + 1]);
     for (unsigned i = 0; i < 10; i++) {
@@ -382,16 +412,18 @@ static enum lec_final concluye(const struct arr_sistema *s, const struct cuenta 
                                const struct lec_bloque *visto)
 {
     const struct lec_gancho *p = &visto->gancho[LEC_PSSR], *t = &visto->gancho[LEC_TAA2U];
-    const uint32_t miradas = p->miradas + t->miradas, entra = p->bien[LEC_ANTES] + t->bien[LEC_ANTES],
-                   sale = p->bien[LEC_DESPUES] + t->bien[LEC_DESPUES];
+    const uint32_t llamadas = p->llamadas + t->llamadas, miradas = p->miradas[LEC_DESPUES] + t->miradas[LEC_DESPUES],
+                   entra = p->bien[LEC_ANTES] + t->bien[LEC_ANTES], sale = p->bien[LEC_DESPUES] + t->bien[LEC_DESPUES];
     lec_di(s, "muestras %u: imagenes validas %u, sin poder leerlas %u", c->muestras, c->buenas, c->sin_leer);
     lec_di(s, "formas distintas %u%s, cortes de camara %u, vista de %.3f a %.3f", c->fichas, c->fichas == FICHAS ? " o mas" : "",
            c->cortes, (double)c->vista_min, (double)c->vista_max);
     lec_di(s, "sitios distintos en memoria: color %u, profundidad %u, movimiento %u", c->sitios[LEC_COLOR],
            c->sitios[LEC_PROFUNDIDAD], c->sitios[LEC_MOVIMIENTO]);
     di_listas(s, c);
-    lec_di(s, "contextos %u%s; TODAS las llamadas con la lista mirada dentro: %u, valida para FGNG al entrar %u, al salir %u",
-           c->contextos, c->contextos_de_mas ? " y alguno mas" : "", miradas, entra, sale);
+    lec_di(s, "contextos %u%s; llamadas %u, con la lista mirada dentro: %u, valida para FGNG al entrar %u, al salir %u; %u cambian de "
+           "contexto", c->contextos, c->contextos_de_mas ? " y alguno mas" : "", llamadas, miradas, entra, sale, p->cambios + t->cambios);
+    lec_di(s, "palabras libres al salir: de %" PRIu64 " a %" PRIu64 "; con menos de %u, %u muestras", c->hueco_min, c->hueco_max,
+           PALABRAS_FGNG, c->justas);
     if (!BASTA(c->buenas, c->muestras)) {
         if (mala->numero)
             vuelca(s, mala);
@@ -400,8 +432,13 @@ static enum lec_final concluye(const struct arr_sistema *s, const struct cuenta 
         return LEC_DISTINTO;
     }
     if (!BASTA(c->dentro[LEC_DESPUES][LISTA_BIEN], c->miradas) || !BASTA(sale, miradas)) {
-        lec_di(s, "RESULTADO: las imagenes estan donde FGNG las busca; la lista de ordenes no vale dentro de la llamada");
+        lec_di(s, "RESULTADO: las imagenes estan donde FGNG las busca; la lista de ordenes %s",
+               miradas < MUESTRAS_MIN ? "no se ha podido mirar: no se sabe nada de ella" : "no vale dentro de la llamada");
         return LEC_SIN_CONTEXTO;
+    }
+    if (!BASTA(miradas, llamadas)) {
+        lec_di(s, "RESULTADO: la lista vale donde se ha mirado, pero solo se ha mirado en %u de %u llamadas", miradas, llamadas);
+        return LEC_PARCIAL;
     }
     lec_di(s, "RESULTADO: color, profundidad, movimiento y lista de ordenes estan donde FGNG los busca");
     return LEC_CONFIRMADO;

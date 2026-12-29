@@ -65,14 +65,20 @@ EN_LINEA int comprobado(const struct lec_gancho *g, uint64_t c)
     return si;
 }
 
-/* la lista como esta en este momento, en el hilo que la usa. La condicion es la de FGNG */
-EN_LINEA void mira_lista(struct lec_gancho *g, struct lec_nota *n, uint32_t vez, int si)
+/* la lista como esta en este momento, en el hilo que la usa y en el contexto que tiene ahora. La condicion es la de FGNG */
+EN_LINEA void mira_lista(struct lec_gancho *g, struct lec_nota *n, uint32_t vez)
 {
     n->reloj[vez] = reloj();
-    const volatile uint64_t *l = (const volatile uint64_t *)(uintptr_t)(n->contexto + LEC_LISTA_EN);
+    const uint64_t c = contexto();
+    const int si = comprobado(g, c);
+    n->contexto[vez] = c;
+    n->mirada[vez] = (uint64_t)si;
+    const volatile uint64_t *l = (const volatile uint64_t *)(uintptr_t)(c + LEC_LISTA_EN);
     for (uint32_t i = 0; i < LEC_LISTA_PALABRAS; i++)
         n->lista[vez][i] = si ? l[i] : 0;
     const uint64_t fondo = n->lista[vez][0], sube = n->lista[vez][2], baja = n->lista[vez][3];
+    if (si)
+        __atomic_fetch_add(&g->miradas[vez], 1, __ATOMIC_RELAXED);
     if (si && fondo && fondo <= sube && sube <= baja)
         __atomic_fetch_add(&g->bien[vez], 1, __ATOMIC_RELAXED);
 }
@@ -93,14 +99,11 @@ uint64_t lec_pieza(uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t 
         __atomic_store_n(&n->numero, (uint64_t)llamada + 1, __ATOMIC_RELEASE);
         return original(a0, a1, a2, a3, a4, a5, a6, a7);
     }
-    n->contexto = contexto();
-    const int si = comprobado(g, n->contexto);
-    n->mirada = (uint64_t)si;
-    mira_lista(g, n, LEC_ANTES, si);
+    mira_lista(g, n, LEC_ANTES);
     const uint64_t respuesta = original(a0, a1, a2, a3, a4, a5, a6, a7);
-    mira_lista(g, n, LEC_DESPUES, si);
-    if (si)
-        __atomic_fetch_add(&g->miradas, 1, __ATOMIC_RELAXED);
+    mira_lista(g, n, LEC_DESPUES);
+    if (n->contexto[LEC_ANTES] != n->contexto[LEC_DESPUES])
+        __atomic_fetch_add(&g->cambios, 1, __ATOMIC_RELAXED);
     __atomic_store_n(&n->numero, (uint64_t)llamada + 1, __ATOMIC_RELEASE);
     return respuesta;
 }

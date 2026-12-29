@@ -35,13 +35,14 @@ static const uint32_t video[] = VIDEO_FUNCIONES, cambio[] = CAMBIO_FUNCIONES;
 static uint8_t pieza[64]; /* lo que se escribe en el juego: solo importa donde lleva la marca */
 
 /* --- lo que el juego tiene en su memoria propia: entrada del escalador, objetos, fichas y contexto --- */
+#define HILOS   24u /* mas de los que admite la pieza */
 #define OBJETOS 4u /* color, profundidad, movimiento, y otro que no es una imagen */
 struct mundo {
     uint64_t entrada[12];
     uint64_t objeto[OBJETOS][8], medio[OBJETOS][8], final[OBJETOS][8];
     uint32_t ficha[OBJETOS][8];
     uint64_t lista[12], atributo[8];
-    uint8_t contexto[2][0x12700];
+    uint8_t contexto[HILOS][0x12700];
     uint64_t lista_abierta[7]; /* lo que hay en el contexto mientras el hilo de dibujo trabaja */
 };
 
@@ -52,9 +53,10 @@ struct juego {
     int parado, muerto, ejecutable, no_para, sin_escalador, usa, rompe, mezcla;
     unsigned ms, fotogramas, escrituras, falla_escritura, sigue_fallando, falla_permiso, fuera_de_sitio, sin_parar;
     unsigned enlaza_ms, dibuja_ms, cierra_ms, cambia_ms, avisos;
+    uint64_t contexto_raro;
     uint64_t entrada_en; /* lo que el juego pasa como entrada; 0 = la suya */
     /* la lista de ordenes: el juego la tiene abierta desde que empieza a dibujar hasta abierta_us despues de escalar */
-    unsigned abierta_us, hilos, cierra_dentro, no_para_luego, falla_contexto, sin_contexto, solo_ultima;
+    unsigned abierta_us, hilos, cierra_dentro, no_para_luego, falla_contexto, sin_contexto, solo_ultima, muda, registros;
     uint64_t us, siguiente_us; /* el tiempo simulado, y cuando toca el siguiente fotograma */
     uint64_t escalo_us;        /* cuando acabo la ultima llamada del escalador */
     unsigned hilo;     /* el que dibujo el ultimo fotograma */
@@ -94,16 +96,25 @@ static struct {
     unsigned veces[LEC_GANCHOS];
     uint64_t arg[LEC_GANCHOS][8];
 } vio;
+static const struct lec_nota *en_curso; /* la nota de la llamada que esta pasando, si la prueba la mira */
+static uint64_t numero_en_curso;
 static uint64_t recibe(unsigned i, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f, uint64_t g, uint64_t h)
 {
     const uint64_t v[8] = { a, b, c, d, e, f, g, h };
     memcpy(vio.arg[i], v, sizeof v);
+    numero_en_curso = en_curso ? en_curso->numero : 0;
     if (i <= LEC_TAA2U && actual) { /* el escalador del juego: tarda, escribe sus ordenes y a veces cierra la lista */
         actual->us += 200, actual->escalo_us = actual->us;
         uint64_t *sube = (uint64_t *)(void *)(actual->m.contexto[actual->hilo] + LEC_LISTA_EN + 16);
         *sube += *sube ? 0x40 : 0;
         if (actual->cierra_dentro)
             pon_lista(actual, 0);
+        if (actual->muda) { /* el hilo pasa a otro contexto dentro de la funcion: el de antes queda cerrado */
+            pon_lista(actual, 0);
+            actual->hilo = 1;
+            pon_lista(actual, actual->muda == 1);
+            lec_contexto_de_prueba = DIR(actual->m.contexto[1]);
+        }
     }
     return 1000 + i + ++vio.veces[i] * 16;
 }
@@ -137,7 +148,7 @@ static void llama(struct juego *j, unsigned i, const uint64_t a[8])
             ((struct lec_gancho *)(uintptr_t)g)->original = DIR(original[i]);
         }
         lec_gancho_de_prueba = (struct lec_gancho *)(uintptr_t)g;
-        lec_contexto_de_prueba = j->sin_contexto ? 0x7000000000 : DIR(j->m.contexto[j->hilo]);
+        lec_contexto_de_prueba = j->sin_contexto ? (j->contexto_raro ? j->contexto_raro : 0x7000000000) : DIR(j->m.contexto[j->hilo]);
         r = lec_pieza(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
         ((struct lec_gancho *)(uintptr_t)g)->original = copia.original;
     } else {
@@ -187,6 +198,7 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
 {
     struct juego *j = ctx;
     const uint64_t p = dir - j->base;
+    j->registros += dir + n > 0xfe0000000ull && dir < 0xff0000000ull;
     if (j->muerto)
         return -1;
     if (mio(j, dir, n)) {
@@ -309,7 +321,7 @@ static void dato(void *ctx, const char *fila)
     unsigned comas = 0;
     for (const char *p = fila; *p; p++)
         comas += *p == ',';
-    EXPECT(comas == 19 && strlen(fila) < sizeof j->fila); /* todas las filas, las mismas columnas que la cabecera */
+    EXPECT(comas == 20 && strlen(fila) < sizeof j->fila); /* todas las filas, las mismas columnas que la cabecera */
     double edad, dentro;
     if (j->filas && !j->rompe && !j->mezcla && reloj_del_programa == lec_reloj_de_prueba) /* desde que ACABO el escalador */
         EXPECT(sscanf(fila, "%*u,%*u,%*u,%lf,%lf,", &edad, &dentro) == 2 && dentro > 0.199 && dentro < 0.201 &&
@@ -368,7 +380,7 @@ static enum lec_final prueba(struct juego *j)
                                    .abierto = abierto, .esperar = esperar, .linea = linea, .aviso = aviso, .ctx = j,
                                    .base = j->base, .pieza = pieza, .pieza_bytes = sizeof pieza };
     const enum lec_final f = lec_lectura(&s, &(struct lec_medida){ ahora_us, reloj_del_programa, dato });
-    EXPECT(!j->parado && !j->sin_parar && !j->fuera_de_sitio && strstr(j->texto, "RESULTADO"));
+    EXPECT(!j->parado && !j->sin_parar && !j->fuera_de_sitio && !j->registros && strstr(j->texto, "RESULTADO"));
     return f;
 }
 static int intacto(struct juego *j)
@@ -543,7 +555,7 @@ static void prueba_lista(void)
     cuentas(j, "dentro, al entrar", d);
     EXPECT(d[0] > 600);
     cuentas(j, "dentro, al salir", d);
-    EXPECT(!d[0] && d[1] > 600);
+    EXPECT(!d[0] && d[1] > 600 && DICE(", al salir 0;") && !DICE("al entrar 0,"));
 
     j = juego_nuevo(); /* valida solo en una de cada siete llamadas, justo la que se mira: las cuentas de la pieza lo ven */
     j->solo_ultima = 1;
@@ -559,6 +571,7 @@ static void prueba_lista(void)
         EXPECT(prueba(j) == LEC_SIN_CONTEXTO);
         cuentas(j, "dentro, al salir", d);
         EXPECT(!d[0] && d[raras[i].cuenta] > 600);
+        EXPECT((strstr(j->texto, ", al salir 0;") != NULL) == (raras[i].cuenta <= 2)); /* las dos ultimas, FGNG las admite */
     }
 
     j = juego_nuevo(); /* dos hilos de dibujo que se turnan: cada uno con su contexto */
@@ -567,7 +580,7 @@ static void prueba_lista(void)
 
     j = juego_nuevo(); /* un contexto que no se puede leer: la pieza no lo sigue, y el juego no se cierra */
     j->sin_contexto = 1;
-    EXPECT(prueba(j) == LEC_SIN_CONTEXTO && DICE("contextos 0;") && DICE("mirada dentro: 0,") && j->escrituras == 1 + 2 * LEC_GANCHOS);
+    EXPECT(prueba(j) == LEC_SIN_CONTEXTO && DICE("contextos 0;") && DICE("mirada dentro: 0,") && DICE("no se sabe nada de ella") && j->escrituras == 1 + 2 * LEC_GANCHOS);
     EXPECT(strstr(j->fila, ",sin leer,sin leer,sin leer,"));
     j = juego_nuevo(); /* el juego no se deja parar para apuntarlo: se intenta cinco veces y se deja */
     j->no_para_luego = 1;
@@ -575,6 +588,41 @@ static void prueba_lista(void)
     j = juego_nuevo();
     j->falla_contexto = 1;
     EXPECT(prueba(j) == LEC_SIN_CONTEXTO && DICE("contextos 0;"));
+
+    j = juego_nuevo(); /* el dibujo repartido entre doce hilos: con cuatro contextos no bastaba */
+    j->hilos = 12;
+    EXPECT(prueba(j) == LEC_CONFIRMADO && DICE("contextos 12;") && j->escrituras == 1 + 2 * LEC_GANCHOS + 12);
+    j = juego_nuevo(); /* entre mas de los que caben: donde se ha mirado vale, pero no se puede asegurar */
+    j->hilos = HILOS;
+    EXPECT(prueba(j) == LEC_PARCIAL && DICE("contextos 16 y alguno mas;") && j->escrituras == 1 + 2 * LEC_GANCHOS + 16);
+
+    j = juego_nuevo(); /* cambia de contexto dentro de la llamada: vale el de despues, que es el que mira FGNG */
+    j->muda = 1;
+    EXPECT(prueba(j) == LEC_CONFIRMADO && DICE("contextos 2;") && !DICE("; 0 cambian de contexto"));
+    j = juego_nuevo(); /* lo mismo, con la lista del nuevo cerrada: la del viejo no la salva */
+    j->muda = 2;
+    EXPECT(prueba(j) == LEC_SIN_CONTEXTO);
+    j = juego_nuevo();
+    EXPECT(prueba(j) == LEC_CONFIRMADO && DICE("; 0 cambian de contexto"));
+
+    j = juego_nuevo(); /* el sitio libre se cuenta en palabras y sin la reserva: (0x20ff00 - 0x200140) / 4 */
+    EXPECT(prueba(j) == LEC_CONFIRMADO && DICE("palabras libres al salir: de 16240 a 16240; con menos de 64, 0 muestras"));
+    j = juego_nuevo();
+    j->m.lista_abierta[6] = 16200;
+    EXPECT(prueba(j) == LEC_CONFIRMADO && DICE("de 40 a 40;") && !DICE("con menos de 64, 0 muestras"));
+
+    static const uint64_t en_registros[] = { 0xfe0000000ull, 0xfe0000000ull - LEC_LISTA_EN, 0xfe0300000ull, 0xfefffff8ull << 4 };
+    for (unsigned i = 0; i < sizeof en_registros / sizeof en_registros[0]; i++) { /* los registros de la GPU no se leen nunca */
+        j = juego_nuevo();
+        j->m.objeto[2][1] = en_registros[i];
+        EXPECT(prueba(j) == LEC_DISTINTO);
+        j = juego_nuevo();
+        j->m.entrada[5] = en_registros[i];
+        EXPECT(prueba(j) == LEC_DISTINTO);
+        j = juego_nuevo();
+        j->sin_contexto = 1, j->contexto_raro = en_registros[i];
+        EXPECT(prueba(j) == LEC_SIN_CONTEXTO && DICE("contextos 0;"));
+    }
 
     j = juego_nuevo(); /* los dos contadores no son el mismo: se dice, y lo de dentro vale igual */
     reloj_del_programa = otro_reloj;
@@ -609,13 +657,16 @@ static void prueba_pieza(void)
     for (unsigned i = 1; i <= 6; i++)
         EXPECT(lec_pieza(i, 2, 3, DIR(datos), 5, 6, 7, DIR(datos + 2)) == 1000 + LEC_REGISTRO + i * 16);
     EXPECT(g.llamadas == 6 && nota[0].numero == 5 && nota[1].numero == 6 && nota[2].numero == 3 && nota[3].numero == 4 && !nota[4].numero);
-    EXPECT(nota[1].arg[0] == 6 && nota[1].arg[7] == DIR(datos + 2) && !nota[1].contexto && !nota[1].reloj[0]);
+    EXPECT(nota[1].arg[0] == 6 && nota[1].arg[7] == DIR(datos + 2) && !nota[1].contexto[0] && !nota[1].contexto[1] && !nota[1].reloj[0]);
     EXPECT(nota[1].copia[0][0] == 100 && nota[1].copia[0][11] == 111 && nota[1].copia[1][2] == 104 && !nota[1].copia[1][3]);
     g.contexto = 1;
     lec_pieza(0, 0, 0, 0, 0, 0, 0, 0);
-    EXPECT(nota[2].contexto == 77 && !nota[2].copia[0][0] && nota[2].numero == 7 && !nota[2].mirada && !g.miradas);
+    EXPECT(nota[2].contexto[0] == 77 && nota[2].contexto[1] == 77 && !nota[2].copia[0][0] && nota[2].numero == 7);
+    EXPECT(!nota[2].mirada[0] && !nota[2].mirada[1] && !g.miradas[0] && !g.miradas[1] && !g.cambios);
+    nota[3].numero = 99, en_curso = &nota[3]; /* una vieja que se reescribe: mientras tanto no vale */
     lec_pieza(0, 0, 0, DIR(datos) + 4, 0, 0, 0, 0xffff800000000008ull); /* sin alinear, y del nucleo: no se siguen */
-    EXPECT(nota[3].numero == 8 && !nota[3].copia[0][0] && !nota[3].copia[1][0]);
+    en_curso = NULL;
+    EXPECT(!numero_en_curso && nota[3].numero == 8 && !nota[3].copia[0][0] && !nota[3].copia[1][0]);
 }
 
 int main(void)

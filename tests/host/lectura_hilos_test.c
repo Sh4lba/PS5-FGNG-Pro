@@ -94,7 +94,7 @@ static const struct lec_nota *lee(void)
 static int entera(const struct lec_nota *n)
 {
     const uint64_t i = n->numero;
-    int bien = n->contexto == DIR(contexto) && n->mirada == 1 && n->reloj[0] <= n->reloj[1] && n->arg[2] == DIR(entrada[i & 1]);
+    int bien = n->contexto[0] == DIR(contexto) && n->contexto[1] == DIR(contexto) && n->mirada[0] == 1 && n->mirada[1] == 1 && n->reloj[0] <= n->reloj[1] && n->arg[2] == DIR(entrada[i & 1]);
     for (unsigned k = 0; k < LEC_ARGUMENTOS; k++)
         bien = bien && (k == 2 || n->arg[k] == i + k);
     for (unsigned k = 0; k < 10; k++)
@@ -129,7 +129,7 @@ int main(void)
         const uint64_t edad = (ns() - n->reloj[LEC_DESPUES]) / 1000;
         const int si = l[0] && l[0] <= l[2] && l[2] <= l[3];
         ultima = n->numero;
-        muestras++, fuera += (unsigned)si, dentro += n->lista[LEC_DESPUES][0] && n->lista[LEC_DESPUES][2] <= n->lista[LEC_DESPUES][3];
+        muestras++, fuera += (unsigned)si, dentro += n->mirada[LEC_DESPUES] && n->lista[LEC_DESPUES][0] && n->lista[LEC_DESPUES][2] <= n->lista[LEC_DESPUES][3];
         const unsigned t = edad / 3333 > 9 ? 9 : (unsigned)(edad / 3333);
         tramo[t][0] += (unsigned)si, tramo[t][1]++;
     }
