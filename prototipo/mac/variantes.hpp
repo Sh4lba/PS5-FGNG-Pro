@@ -1,0 +1,55 @@
+/* variantes.hpp - FGNG tal cual y las versiones mas baratas que se comparan (metal.mm). SPDX-License-Identifier: GPL-3.0-or-later */
+#ifndef VARIANTES_HPP
+#define VARIANTES_HPP
+#include <map>
+#include "../../common/ng_switch.h"
+#include <string>
+
+struct Variante {
+    const char *nombre;
+    int divide; /* el campo de movimiento, a 1/divide del tamano al que dibuja el juego */
+    int hold; /* hold_fix */
+    std::map<std::string, std::string> otros; /* pasadas con otro programa */
+
+    template <typename S> S campo(S s) const { return S{ s.w, s.h, s.rw / divide, s.rh / divide }; }
+    std::string archivo(const std::string &pasada) const
+    {
+        const auto o = otros.find(pasada);
+        return o == otros.end() ? pasada : o->second;
+    }
+};
+
+inline const Variante *busca_variante(const std::string &n)
+{
+    static const Variante todas[] = {
+        /* FGNG tal cual, y con sus propios ajustes de la regla de la sombra (docs/SWITCHES.md, hold_fix) */
+        { "fgng", 1, NG_DEF_hold_fix, {} },
+        { "fgng11", 1, 11, {} },
+        { "fgng41", 1, 41, {} },
+        { "fgng43", 1, 43, {} },
+        { "apie", 1, NG_DEF_hold_fix, { { "resolve", "resolve_apie" } } },
+        /* que regla cuesta y que regla estropea: solo para entenderlo, sin corregir huecos o sombras no vale para el juego */
+        { "sinreglas", 1, NG_DEF_hold_fix, { { "resolve", "resolve_sinreglas" } } },
+        { "sinrelleno", 1, NG_DEF_hold_fix, { { "resolve", "resolve_sinrelleno" } } },
+        { "sinretener", 1, NG_DEF_hold_fix, { { "resolve", "resolve_sinretener" } } },
+        { "suelo", 1, NG_DEF_hold_fix, { { "resolve", "resolve_suelo" } } }, /* cota: todo por el atajo, valga o no */
+        { "mapa8", 1, NG_DEF_hold_fix, { { "resolve", "resolve_mapa8" } } }, /* blanco donde vale el atajo */
+        { "mapa16", 1, NG_DEF_hold_fix, { { "resolve", "resolve_mapa16" } } },
+        /* mas baratas */
+        { "atajo4", 1, NG_DEF_hold_fix, { { "resolve", "resolve_atajo4" } } },
+        { "atajo8", 1, NG_DEF_hold_fix, { { "resolve", "resolve_atajo8" } } },
+        { "atajo16", 1, NG_DEF_hold_fix, { { "resolve", "resolve_atajo16" } } },
+        { "atajo24", 1, NG_DEF_hold_fix, { { "resolve", "resolve_atajo24" } } },
+        { "atajo250", 1, NG_DEF_hold_fix, { { "resolve", "resolve_atajo250" } } }, /* el atajo sin mirar si las dos muestras coinciden */
+        { "campo2", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" } } },
+        { "campo2atajo8", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve_atajo8" } } },
+        { "campo2atajo16", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve_atajo16" } } },
+        { "campo2atajo8h43", 2, 43, { { "snap", "snap_medio" }, { "resolve", "resolve_atajo8" } } },
+        { "campo2atajo8pie", 2, NG_DEF_hold_fix, { { "snap", "snap_medio" }, { "resolve", "resolve_apieatajo" } } },
+    };
+    for (const Variante &v : todas)
+        if (n == v.nombre)
+            return &v;
+    return nullptr;
+}
+#endif

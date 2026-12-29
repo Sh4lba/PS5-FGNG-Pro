@@ -1,0 +1,34 @@
+#version 450
+// snap_medio.comp - la copia de los vectores a la mitad de tamano: de cada 2 x 2, el mas cercano. SPDX-License-Identifier: GPL-3.0-or-later
+//
+// No es de FGNG: es la otra prueba para abaratarlo (prototipo/mac/variantes.hpp). El resto de las pasadas no sabe que el campo es menor:
+// su render_size es la mitad y los vectores van en pixeles de ese tamano.
+#extension GL_GOOGLE_include_directive : require
+#include "ng_motion.glsl"
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 1) uniform sampler2D motion;
+layout(set = 0, binding = 2) uniform sampler2D depth;
+layout(set = 0, binding = 3, std430) writeonly buffer NgSnap { uint data[]; } snap;
+
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(p, ng.render_size)))
+        return;
+    float cerca = -1.0;
+    vec2 m = vec2(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q = p * 2 + ivec2(k & 1, k >> 1);
+        float d = texelFetch(depth, q, 0).x;
+        if (d > cerca) {
+            cerca = d;
+            m = texelFetch(motion, q, 0).xy;
+        }
+    }
+    if (any(isnan(m)) || any(isinf(m)) || m.x < -9000.0)
+        m = vec2(-20000.0);
+    uint i = ng.cur + uint(p.y * ng.render_size.x + p.x) * 2u;
+    snap.data[i] = packHalf2x16(m * 0.5);
+    snap.data[i + 1u] = floatBitsToUint(max(cerca, 0.0));
+}

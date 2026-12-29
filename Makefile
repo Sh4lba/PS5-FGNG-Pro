@@ -72,6 +72,10 @@ $(BUILD)/debug/gen/ng_switches.glsl: switches/switches.def tools/gen_switches.py
 	$(PY) tools/gen_switches.py glsl $< $@ --debug
 
 # --- host tests ---
+# en un Mac, tambien las pasadas de FGNG en su GPU (prototipo/mac/metal.sh)
+ifeq ($(shell uname),Darwin)
+METAL_TEST := $(BUILD)/host/metal_test.ok
+endif
 test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/gpu_test.ok $(BUILD)/host/place_test.ok \
       $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/patch_test.ok) $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/gametab_test.ok) \
       $(BUILD)/host/gametab_gen_test.ok $(BUILD)/host/text_test.ok $(BUILD)/host/fence_test.ok $(BUILD)/host/dataonly_test.ok $(BUILD)/host/undo_test.ok $(BUILD)/host/hold_test.ok $(BUILD)/host/blackbox_test.ok $(BUILD)/host/uiscan_test.ok $(BUILD)/host/budget_test.ok $(BUILD)/host/hud_test.ok $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/extras_test.ok) \
@@ -82,7 +86,7 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
       $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
       $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok $(BUILD)/host/lectura_hilos_test.ok \
-      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/seguimiento_test.ok $(BUILD)/host/presupuesto_test.ok
+      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/seguimiento_test.ok $(BUILD)/host/presupuesto_test.ok $(BUILD)/host/ritmo_vrr_test.ok $(METAL_TEST)
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -960,6 +964,26 @@ $(BUILD)/host/entrada_test.ok: tests/host/entrada_test.c tests/host/entrada_jueg
 	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC -Icore \
 	    -o $(@:.ok=) tests/host/entrada_test.c $(ENTRADA_C) compacto/lanza.c $(ENTRADA_NAT)/*.o
 	$(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(BUILD)/release/core/core.img
+	@touch $@
+
+# --- 28 -> 56 en una pantalla con VRR: el reparto de FGNG (core/pace.c) con los tiempos medidos en la consola. 110: como es FGNG; 102:
+# el mismo codigo con dos numeros cambiados, para una pantalla de 60: que reparta desde ahi, y que su comprobacion del orden de las
+# imagenes no pida 2 ms de mas (a 56 por segundo no los hay, y no saltaba nunca)
+$(BUILD)/host/ritmo_vrr_test.ok: tests/host/ritmo_vrr_test.c tests/host/pantalla_vrr.h tests/host/ritmo_traza.csv common/ng_pace.h $(ENTRADA_NAT)/.ok
+	for u in 110 102; do d=$(BUILD)/ritmo/$$u; mkdir -p $$d/core $$d/common && m=$$([ $$u = 110 ] && echo 500 || echo 4000) && \
+	    grep -q 'j->slot + g->tsc_hz / 500u)' $(ENTRADA_NAT)/pace.c && \
+	    sed "s/j->slot + g->tsc_hz \/ 500u)/j->slot + g->tsc_hz \/ $${m}u)/" $(ENTRADA_NAT)/pace.c > $$d/core/pace.c && \
+	    grep -q 'gap \* 10 >= slot \* 11' common/ng_pace.h && \
+	    sed "s/gap \* 10 >= slot \* 11/gap * 100 >= slot * $$u/" common/ng_pace.h > $$d/common/ng_pace.h && \
+	    $(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DUMBRAL=$$u -Icore \
+	        -o $$d/prueba tests/host/ritmo_vrr_test.c $$d/core/pace.c -lm && $$d/prueba tests/host/ritmo_traza.csv $$d/ritmo.csv || exit 1; done
+	@touch $@
+
+# --- las pasadas de FGNG en la GPU de un Mac (prototipo/mac/metal.sh): la misma imagen que en la CPU, y las versiones mas baratas
+$(BUILD)/host/metal_test.ok: $(BUILD)/host/prototipo_test.ok prototipo/mac/metal.sh prototipo/mac/metal.mm prototipo/mac/variantes.hpp \
+                             tools/mac/glsl2msl.py $(wildcard shaders/prototipo/*)
+	prototipo/mac/metal.sh
+	$(BUILD)/metal/metal $(BUILD)/metal fgng prueba
 	@touch $@
 
 # --- el tiempo de GPU libre (carga/): entra como la prueba de entrada, con una pieza que solo mide en lugar del nucleo de FGNG.

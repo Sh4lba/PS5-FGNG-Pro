@@ -1,0 +1,412 @@
+/* metal.mm - las pasadas de FGNG en la GPU de este Mac: cuanto cuesta cada una y como sale la imagen, a 4K. SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ *   metal <carpeta .metal> <variante> paridad           la imagen contra la de los mismos shaders en CPU (medir.cpp)
+ *   metal <carpeta .metal> fgng prueba                 lo anterior, y que la version barata no salga peor que FGNG
+ *   metal <carpeta .metal> <variante> <modo> <w> <h> <rw> <rh> <fps> <n> { <par> <paso> <velocidad %> <giro> } ...
+ *     coste     lo que tarda cada pasada, n veces           calidad   n pares por movimiento, cada <paso> fotogramas
+ *     mapa      cuantos pixeles van por el atajo            foto      el generado, el real y la diferencia, en la carpeta <n>
+ *
+ * Los shaders son los de FGNG traducidos por tools/mac/glsl2msl.py; la lista de pasadas, la de prototipo/plan.c. Esta GPU no es la de la
+ * consola: lo que vale de aqui es que parte del total se lleva cada pasada y cuanto baja al cambiarla, no los milisegundos. */
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#include <map>
+#define Size MedirSize /* macOS ya tiene un Size */
+#define main medir_main
+#include "medir.cpp"
+#undef main
+#include "variantes.hpp"
+#include "../../core/motion_flags.h"
+
+namespace {
+
+const char *const kNombres[PLAN_SHADERS] = { "color", "vectores", "snap", "prep", "clear", "keys", "write", "down", "up", "holes", "resolve" };
+constexpr NSUInteger kMuestras = 2 * (PLAN_MAX + 4);
+
+[[noreturn]] void muere(const std::string &que) { std::fprintf(stderr, "metal: %s\n", que.c_str()); std::exit(2); }
+
+struct Programa { id<MTLComputePipelineState> p; std::vector<std::string> buferes, imagenes; };
+
+class Tarjeta {
+public:
+    Tarjeta(const std::string &carpeta, Size size, const Variante &v) : v_(v), size_(size), campo_(v.campo(size)), carpeta_(carpeta)
+    {
+        d_ = MTLCreateSystemDefaultDevice(), cola_ = [d_ newCommandQueue];
+        if (plan_layout(&s_, size.w, size.h, campo_.rw, campo_.rh) != 0)
+            muere("tamano no admitido");
+        const size_t dibujo = static_cast<size_t>(size.rw) * static_cast<size_t>(size.rh);
+        bufer("NgSnap", s_.snap), bufer("NgDil", s_.dilated), bufer("NgKeys", s_.keys), bufer("NgField", s_.field);
+        bufer("NgUiBuf", s_.ui_buffer), bufer("NgUiState", s_.ui_state), bufer("EscMotion", dibujo), bufer("EscDepth", dibujo);
+        for (const char *n : { "older", "newer", "real", "dst" })
+            imagenes_[n] = imagen(MTLPixelFormatRGBA8Unorm, size.w, size.h);
+        imagenes_["motion"] = imagen(MTLPixelFormatRG16Float, size.rw, size.rh);
+        imagenes_["depth"] = imagen(MTLPixelFormatR32Float, size.rw, size.rh);
+        MTLCounterSampleBufferDescriptor *c = [MTLCounterSampleBufferDescriptor new];
+        for (id<MTLCounterSet> set in d_.counterSets)
+            if ([set.name isEqualToString:MTLCommonCounterSetTimestamp])
+                c.counterSet = set;
+        c.sampleCount = kMuestras, c.storageMode = MTLStorageModeShared;
+        horas_ = [d_ newCounterSampleBufferWithDescriptor:c error:nil];
+    }
+
+    void prepara(int nuevo) /* los dos fotogramas del juego, el de en medio y sus vectores */
+    {
+        dibuja(nuevo - 1, "older"), dibuja(nuevo, "newer"), dibuja(nuevo - 0.5, "real");
+        ensucia("older", 1u), ensucia("newer", 2u);
+        for (int f : { nuevo - 1, nuevo }) {
+            const id<MTLCommandBuffer> b = [cola_ commandBuffer];
+            pasada(b, "vectores", size_.rw, size_.rh, nullptr, escena(f), "dst", -1);
+            corre(b);
+            sube("motion", "EscMotion"), sube("depth", "EscDepth");
+            plan_pass p;
+            plan_snap(&p, &s_, static_cast<uint32_t>(f % PLAN_SLOTS));
+            const id<MTLCommandBuffer> c = [cola_ commandBuffer];
+            pasada(c, "snap", p.width, p.height, &p.block, {}, "dst", -1);
+            corre(c);
+        }
+    }
+
+    /* el fotograma de en medio; los ms de cada pasada, sumados por nombre */
+    std::map<std::string, double> genera(int nuevo)
+    {
+        plan_pass lista[PLAN_MAX];
+        const int n = plan_frame(lista, &s_, static_cast<uint32_t>((nuevo - 1) % PLAN_SLOTS), static_cast<uint32_t>(nuevo % PLAN_SLOTS), kMiddle, 1);
+        for (plan_pass &p : lista)
+            p.block.flags = (p.block.flags & ~motion_rule_flags(0, 63, 0)) | motion_rule_flags(0, v_.hold, 0);
+        const id<MTLCommandBuffer> b = [cola_ commandBuffer];
+        for (int i = 0; i < n; i++)
+            pasada(b, kNombres[lista[i].shader], lista[i].width, lista[i].height, &lista[i].block, {}, "dst", i);
+        corre(b);
+        std::map<std::string, double> ms;
+        NSData *const datos = [horas_ resolveCounterRange:NSMakeRange(0, static_cast<NSUInteger>(2 * n))];
+        const auto *const t = static_cast<const MTLCounterResultTimestamp *>(datos.bytes);
+        for (int i = 0; i < n; i++)
+            ms[kNombres[lista[i].shader]] += static_cast<double>(t[2 * i + 1].timestamp - t[2 * i].timestamp) / 1e6;
+        ms["todo"] = static_cast<double>(t[2 * n - 1].timestamp - t[0].timestamp) / 1e6;
+        return ms;
+    }
+
+    Picture lee(const std::string &nombre)
+    {
+        Picture p(static_cast<size_t>(size_.w) * static_cast<size_t>(size_.h) * 4);
+        [imagenes_[nombre] getBytes:p.data() bytesPerRow:static_cast<NSUInteger>(size_.w) * 4
+                         fromRegion:MTLRegionMake2D(0, 0, static_cast<NSUInteger>(size_.w), static_cast<NSUInteger>(size_.h)) mipmapLevel:0];
+        return p;
+    }
+
+    /* con el campo a la mitad: la copia tiene, de cada 2 x 2, el vector del mas cercano, a la mitad */
+    int copia_mal(int nuevo)
+    {
+        const auto *const d = static_cast<const float *>(buferes_["EscDepth"].contents);
+        const auto *const m = static_cast<const __fp16 *>(buferes_["EscMotion"].contents);
+        const auto *const c = static_cast<const uint32_t *>(buferes_["NgSnap"].contents) + static_cast<uint32_t>(nuevo % PLAN_SLOTS) * s_.snap_slot;
+        int mal = 0;
+        for (int y = 0; y < s_.rh; y++)
+            for (int x = 0; x < s_.rw; x++) {
+                const int primero = 2 * y * size_.rw + 2 * x, cuatro[4] = { primero, primero + 1, primero + size_.rw, primero + size_.rw + 1 };
+                const int cerca = *std::max_element(cuatro, cuatro + 4, [&](int a, int b) { return d[a] < d[b]; });
+                float z;
+                __fp16 v[2];
+                std::memcpy(&z, &c[2 * (y * s_.rw + x) + 1], 4), std::memcpy(v, &c[2 * (y * s_.rw + x)], 4);
+                const bool cielo = m[2 * cerca] < -9000.0;
+                mal += z != d[cerca] || (!cielo && (std::abs(v[0] - m[2 * cerca] / 2) > 0.02 || std::abs(v[1] - m[2 * cerca + 1] / 2) > 0.02));
+            }
+        return mal;
+    }
+
+private:
+    void bufer(const std::string &n, size_t palabras) { buferes_[n] = [d_ newBufferWithLength:palabras * 4 options:MTLResourceStorageModeShared]; }
+    id<MTLTexture> imagen(MTLPixelFormat f, int w, int h)
+    {
+        MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:f width:static_cast<NSUInteger>(w) height:static_cast<NSUInteger>(h) mipmapped:NO];
+        t.usage = MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite, t.storageMode = MTLStorageModeShared;
+        return [d_ newTextureWithDescriptor:t];
+    }
+    void sube(const std::string &a, const std::string &de)
+    {
+        [imagenes_[a] replaceRegion:MTLRegionMake2D(0, 0, static_cast<NSUInteger>(size_.rw), static_cast<NSUInteger>(size_.rh)) mipmapLevel:0
+                          withBytes:buferes_[de].contents bytesPerRow:static_cast<NSUInteger>(size_.rw) * 4];
+    }
+    std::vector<uint8_t> escena(double cuando)
+    {
+        const escena_bloque b = scene_at(cuando, size_);
+        std::vector<uint8_t> v(sizeof b);
+        std::memcpy(v.data(), &b, sizeof b);
+        return v;
+    }
+    void dibuja(double cuando, const std::string &donde)
+    {
+        const id<MTLCommandBuffer> b = [cola_ commandBuffer];
+        pasada(b, "color", size_.w, size_.h, nullptr, escena(cuando), donde, -1);
+        corre(b);
+    }
+    /* RUIDO=n: cada color de cada pixel, hasta n de 255 arriba o abajo, distinto en cada fotograma. La escena es mas limpia que un juego */
+    void ensucia(const std::string &cual, uint32_t semilla)
+    {
+        const char *const n = std::getenv("RUIDO");
+        const int r = n && std::string(n) != "0" ? number(n) : 0;
+        if (r <= 0)
+            return;
+        Picture p = lee(cual);
+        uint32_t x = semilla * 2654435761u;
+        for (size_t i = 0; i < p.size(); i++) {
+            x ^= x << 13, x ^= x >> 17, x ^= x << 5;
+            if (i % 4 != 3) /* el alfa es la marca de la interfaz */
+                p[i] = static_cast<uint8_t>(std::clamp(p[i] + static_cast<int>(x % static_cast<uint32_t>(2 * r + 1)) - r, 0, 255));
+        }
+        [imagenes_[cual] replaceRegion:MTLRegionMake2D(0, 0, static_cast<NSUInteger>(size_.w), static_cast<NSUInteger>(size_.h)) mipmapLevel:0
+                             withBytes:p.data() bytesPerRow:static_cast<NSUInteger>(size_.w) * 4];
+    }
+    static void corre(id<MTLCommandBuffer> b)
+    {
+        [b commit], [b waitUntilCompleted];
+        if (b.status != MTLCommandBufferStatusCompleted)
+            muere(b.error.localizedDescription.UTF8String);
+    }
+    Programa &programa(const std::string &n)
+    {
+        const auto ya = programas_.find(n);
+        if (ya != programas_.end())
+            return ya->second;
+        const std::string archivo = carpeta_ + "/" + v_.archivo(n) + ".metal";
+        NSError *e = nil;
+        NSString *t = [NSString stringWithContentsOfFile:@(archivo.c_str()) encoding:NSUTF8StringEncoding error:&e];
+        const id<MTLLibrary> l = t ? [d_ newLibraryWithSource:t options:nil error:&e] : nil;
+        if (!l)
+            muere(archivo + ": " + e.localizedDescription.UTF8String);
+        NSArray<NSString *> *const partes = [[t componentsSeparatedByString:@"\n"][0] componentsSeparatedByString:@"|"];
+        Programa p;
+        p.p = [d_ newComputePipelineStateWithFunction:[l newFunctionWithName:l.functionNames[0]] error:&e];
+        for (int k = 1; k <= 2; k++)
+            for (NSString *x in [partes[static_cast<NSUInteger>(k)] componentsSeparatedByString:@" "])
+                if (x.length)
+                    (k == 1 ? p.buferes : p.imagenes).push_back(x.UTF8String);
+        return programas_[n] = p;
+    }
+    void pasada(id<MTLCommandBuffer> b, const std::string &nombre, int w, int h, const plan_motion *bloque, const std::vector<uint8_t> &esc,
+                const std::string &dst, int muestra)
+    {
+        const Programa &p = programa(nombre);
+        MTLComputePassDescriptor *q = [MTLComputePassDescriptor computePassDescriptor];
+        if (muestra >= 0) {
+            q.sampleBufferAttachments[0].sampleBuffer = horas_;
+            q.sampleBufferAttachments[0].startOfEncoderSampleIndex = static_cast<NSUInteger>(2 * muestra);
+            q.sampleBufferAttachments[0].endOfEncoderSampleIndex = static_cast<NSUInteger>(2 * muestra + 1);
+        }
+        const id<MTLComputeCommandEncoder> c = [b computeCommandEncoderWithDescriptor:q];
+        [c setComputePipelineState:p.p];
+        NSUInteger i = 0;
+        for (const std::string &n : p.buferes) {
+            const plan_ui ui = plan_ui_block(&s_);
+            if (n == "NgMotion")
+                [c setBytes:bloque length:sizeof *bloque atIndex:i];
+            else if (n == "NgUi")
+                [c setBytes:&ui length:sizeof ui atIndex:i];
+            else if (n == "Escena")
+                [c setBytes:esc.data() length:esc.size() atIndex:i];
+            else if (buferes_[n])
+                [c setBuffer:buferes_[n] offset:0 atIndex:i];
+            else
+                muere(nombre + ": bufer " + n);
+            i++;
+        }
+        i = 0;
+        for (const std::string &n : p.imagenes) {
+            if (!imagenes_[n == "dst" ? dst : n])
+                muere(nombre + ": imagen " + n);
+            [c setTexture:imagenes_[n == "dst" ? dst : n] atIndex:i++];
+        }
+        [c dispatchThreadgroups:MTLSizeMake(static_cast<NSUInteger>(w + 7) / 8, static_cast<NSUInteger>(h + 7) / 8, 1) threadsPerThreadgroup:MTLSizeMake(8, 8, 1)];
+        [c endEncoding];
+    }
+
+    const Variante &v_;
+    Size size_, campo_;
+    std::string carpeta_;
+    plan_sizes s_{};
+    id<MTLDevice> d_;
+    id<MTLCommandQueue> cola_;
+    id<MTLCounterSampleBuffer> horas_;
+    std::map<std::string, id<MTLBuffer>> buferes_;
+    std::map<std::string, id<MTLTexture>> imagenes_;
+    std::map<std::string, Programa> programas_;
+};
+
+int paridad(const std::string &carpeta, const Variante &v)
+{
+    int mal = 0;
+    for (const auto &[par, velocidad, giro] : { std::tuple{ 20, 1.0, 0.0 }, std::tuple{ 40, 2.0, 90.0 } }) {
+        const Size size{ 960, 540, 640, 360 };
+        movement = { velocidad, giro * 3.14159265358979 / 180.0, par - 0.5 };
+        const Pair cpu = make_pair_of(size, par);
+        Tarjeta g(carpeta, size, v);
+        g.prepara(par), g.genera(par);
+        const Picture hecha = g.lee("dst");
+        const double base = psnr(g.lee("older"), cpu.a), igual = psnr(hecha, cpu.made), a = psnr(hecha, g.lee("real")), b = psnr(cpu.made, cpu.truth);
+        std::printf("par %d: escena GPU contra CPU %.1f dB, generado %.1f dB; contra el real: GPU %.2f, CPU %.2f dB\n", par, base, igual, a, b);
+        mal += igual < 38.0 || std::abs(a - b) > 0.1;
+    }
+    std::printf("paridad: %s\n", mal ? "MAL" : "bien");
+    return mal != 0;
+}
+
+struct Prueba { int par, paso; double velocidad, giro; };
+
+void mueve(const Prueba &q, int par)
+{
+    movement.speed = q.velocidad / 100.0, movement.turn = q.giro * 3.14159265358979 / 180.0, movement.centre = par - 0.5;
+}
+
+/* la variante y FGNG tal cual, un fotograma cada una: asi las dos van a la misma frecuencia de la GPU, que cambia con el trabajo que tiene */
+int coste(const std::string &carpeta, const Variante &v, Size size, int veces, const std::vector<Prueba> &pruebas)
+{
+    Tarjeta g(carpeta, size, v), fgng(carpeta, size, *busca_variante("fgng"));
+    for (const Prueba &q : pruebas) {
+        mueve(q, q.par), g.prepara(q.par), fgng.prepara(q.par);
+        std::map<std::string, std::vector<double>> suya, de_fgng;
+        for (int i = 0; i < veces + 5; i++) {
+            const auto a = g.genera(q.par), b = fgng.genera(q.par);
+            if (i < 5) /* las primeras, con la GPU aun despertando */
+                continue;
+            for (const auto &[n, ms] : a)
+                suya[n].push_back(ms);
+            for (const auto &[n, ms] : b)
+                de_fgng[n].push_back(ms);
+        }
+        for (auto &[n, x] : suya) {
+            std::vector<double> &y = de_fgng[n];
+            std::sort(x.begin(), x.end()), std::sort(y.begin(), y.end());
+            std::printf("%s,%g,%g,%s,%.3f,%.3f\n", v.nombre, q.velocidad, q.giro, n.c_str(), x[x.size() / 2], y[y.size() / 2]);
+        }
+    }
+    return 0;
+}
+
+int calidad(const std::string &carpeta, const Variante &v, Size size, int cuantos, const std::vector<Prueba> &pruebas)
+{
+    Tarjeta g(carpeta, size, v);
+    for (const Prueba &q : pruebas)
+        for (int i = 0; i < cuantos; i++) {
+            const int n = q.par + i * q.paso;
+            mueve(q, n), g.prepara(n), g.genera(n);
+            const Picture x = g.lee("dst"), real = g.lee("real"), antes = g.lee("older"), mezcla = mixed(antes, g.lee("newer"));
+            std::printf("%s,%g,%g,%g,%d,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.2f,%.2f,%.2f,%d\n", v.nombre, q.velocidad, q.giro, game_fps, n, psnr(x, real),
+                        psnr(mezcla, real), psnr(antes, real), ssim(x, real, size), ssim(mezcla, real, size), ssim(antes, real, size),
+                        wrong_part(x, real, size), wrong_part(mezcla, real, size), wrong_part(antes, real, size), hud_wrong(x, real));
+            std::fflush(stdout);
+        }
+    return 0;
+}
+
+/* el suelo alrededor de la sombra del coche del jugador, que se mueve con el y no con la calle: lo que protege la regla de la sombra */
+double sombra(const Picture &x, const Picture &real, Size size)
+{
+    double suma = 0;
+    long n = 0;
+    for (int y = size.h * 63 / 100; y < size.h * 70 / 100; y++)
+        for (int a = size.w * 37 / 100; a < size.w * 57 / 100; a++)
+            for (size_t c = 0; c < 3; c++, n++) {
+                const size_t i = (static_cast<size_t>(y) * static_cast<size_t>(size.w) + static_cast<size_t>(a)) * 4 + c;
+                const double d = static_cast<double>(x[i]) - real[i];
+                suma += d * d;
+            }
+    return 10.0 * std::log10(255.0 * 255.0 / std::max(suma / static_cast<double>(n), 1e-6));
+}
+
+int mide_sombra(const std::string &carpeta, const Variante &v, Size size, int cuantos, const std::vector<Prueba> &pruebas)
+{
+    Tarjeta g(carpeta, size, v);
+    for (const Prueba &q : pruebas)
+        for (int i = 0; i < cuantos; i++) {
+            const int n = q.par + i * q.paso;
+            mueve(q, n), g.prepara(n), g.genera(n);
+            const Picture real = g.lee("real");
+            std::printf("%s,%g,%g,%g,%d,%.2f,%.2f\n", v.nombre, q.velocidad, q.giro, game_fps, n, sombra(g.lee("dst"), real, size), sombra(g.lee("older"), real, size));
+        }
+    return 0;
+}
+
+/* con las variantes mapa: que parte de los pixeles va por el atajo, y que parte de los grupos de 8 x 4 va entera */
+double por_el_atajo(const std::string &carpeta, const Variante &v, Size size, int par)
+{
+    Tarjeta g(carpeta, size, v);
+    g.prepara(par), g.genera(par);
+    const Picture x = g.lee("dst");
+    long si = 0, grupos = 0, enteros = 0;
+    for (int y = 0; y + 4 <= size.h; y += 4)
+        for (int a = 0; a + 8 <= size.w; a += 8, grupos++) {
+            int n = 0;
+            for (int k = 0; k < 32; k++)
+                n += x[(static_cast<size_t>(y + k / 8) * static_cast<size_t>(size.w) + static_cast<size_t>(a + k % 8)) * 4] > 127;
+            si += n, enteros += n == 32;
+        }
+    std::printf("pixeles por el atajo %.1f %%, grupos de 32 enteros %.1f %%\n", 100.0 * si / (32.0 * grupos), 100.0 * enteros / grupos);
+    return 100.0 * si / (32.0 * grupos);
+}
+
+/* la prueba: la GPU hace la imagen de la CPU, y la version barata no sale peor que FGNG ni toca mas la interfaz */
+int prueba(const std::string &carpeta)
+{
+    const Size size{ 1920, 1080, 1280, 720 };
+    int mal = paridad(carpeta, *busca_variante("fgng"));
+    for (const Prueba &q : { Prueba{ 30, 0, 100, 0 }, Prueba{ 15, 0, 200, 0 }, Prueba{ 30, 0, 100, 90 } }) {
+        double db[2], suelo[2];
+        int hud[2], copia = 0;
+        for (int k = 0; k < 2; k++) {
+            Tarjeta g(carpeta, size, *busca_variante(k ? "campo2atajo16" : "fgng"));
+            mueve(q, q.par), g.prepara(q.par), g.genera(q.par);
+            const Picture x = g.lee("dst"), real = g.lee("real");
+            db[k] = psnr(x, real), hud[k] = hud_wrong(x, real), suelo[k] = sombra(x, real, size), copia += k ? g.copia_mal(q.par) : 0;
+        }
+        const double atajo = por_el_atajo(carpeta, *busca_variante("mapa16"), size, q.par);
+        std::printf("%g %% y %g grados/s: FGNG %.2f dB, HUD %d, sombra %.2f dB; barata %.2f dB, HUD %d, sombra %.2f dB, copia mal %d\n", q.velocidad, q.giro,
+                    db[0], hud[0], suelo[0], db[1], hud[1], suelo[1], copia);
+        mal += db[1] < db[0] - 0.5 || hud[1] > hud[0] + 20 || suelo[1] < suelo[0] - 0.5 || atajo < 50 || copia;
+    }
+    std::printf("metal: %s\n", mal ? "MAL" : "bien");
+    return mal != 0;
+}
+
+int foto(const std::string &carpeta, const Variante &v, Size size, int par, const std::string &donde)
+{
+    Tarjeta g(carpeta, size, v);
+    g.prepara(par), g.genera(par);
+    const Picture x = g.lee("dst"), real = g.lee("real");
+    return write_ppm(donde + "/generado.ppm", x, size) && write_ppm(donde + "/real.ppm", real, size) &&
+                   write_ppm(donde + "/error-x4.ppm", difference(x, real), size) ? 0 : 1;
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    @autoreleasepool {
+        const std::string carpeta = argc > 3 ? argv[1] : "", modo = argc > 3 ? argv[3] : "";
+        const Variante *const v = argc > 3 ? busca_variante(argv[2]) : nullptr;
+        if (!v)
+            muere("uso: al principio de metal.mm");
+        if (modo == "paridad")
+            return paridad(carpeta, *v);
+        if (modo == "prueba")
+            return prueba(carpeta);
+        if (argc < 14)
+            muere("faltan datos");
+        const Size size{ number(argv[4]), number(argv[5]), number(argv[6]), number(argv[7]) };
+        game_fps = std::strtod(argv[8], nullptr);
+        std::vector<Prueba> pruebas;
+        for (int i = 10; i + 3 < argc; i += 4)
+            pruebas.push_back({ number(argv[i]), number(argv[i + 1]), std::strtod(argv[i + 2], nullptr), std::strtod(argv[i + 3], nullptr) });
+        mueve(pruebas[0], pruebas[0].par);
+        if (modo == "coste")
+            return coste(carpeta, *v, size, number(argv[9]), pruebas);
+        if (modo == "calidad")
+            return calidad(carpeta, *v, size, number(argv[9]), pruebas);
+        if (modo == "sombra")
+            return mide_sombra(carpeta, *v, size, number(argv[9]), pruebas);
+        if (modo == "mapa")
+            return por_el_atajo(carpeta, *v, size, pruebas[0].par) < 0;
+        if (modo == "foto")
+            return foto(carpeta, *v, size, pruebas[0].par, argv[9]);
+        muere("uso: al principio de metal.mm");
+    }
+}

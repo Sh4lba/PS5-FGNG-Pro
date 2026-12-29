@@ -8,8 +8,9 @@
  * Not measured here: the console's compiler, its precision, its speed.
  *
  *   medir medir <w> <h> <rw> <rh> <first> <count> [step]   one CSV line a pair
- *   medir movimiento <w> <h> <rw> <rh> <first> <count> <step> <speed %> <turn deg/s>   the same, moving faster: the
+ *   medir movimiento <w> <h> <rw> <rh> <first> <count> <step> <speed %> <turn deg/s> [fps]   the same, moving faster: the
  *                                                          street at so many times 61 km/h, the camera turning as well
+ *   medir calidad     the arguments of movimiento, fps too: also the share of the picture that is plainly wrong
  *   medir video <w> <h> <rw> <rh> <first> <count> <out>    raw RGB, 60 frames a second: left 30 shown twice, right 30 to 60
  *   medir foto  <w> <h> <rw> <rh> <pair> <folder>          the pictures of one pair as PPM
  *   medir prueba                                           the checks (make test-prototipo)
@@ -50,7 +51,7 @@ constexpr Pass kPasses[PLAN_SHADERS] = {
     glsl::pass_keys::run, glsl::pass_write::run, glsl::pass_down::run, glsl::pass_up::run, glsl::pass_holes::run,
     glsl::pass_resolve::run,
 };
-constexpr double kGameFps = 30.0;
+double game_fps = 30.0; /* of the real frames: 28 where the game does not keep 30 */
 /* how much faster than the console's scene it all moves. The turn passes through the scene's own direction half way
  * between the two frames, so that at any speed the picture in the middle looks at the same place */
 struct Movement { double speed = 1.0, turn = 0.0; /* radians a second */ double centre = 0.0; /* in frames */ } movement;
@@ -58,6 +59,28 @@ constexpr float kMiddle = 0.5f;
 constexpr double kSame = 99.0; /* dB written for two pictures without a difference */
 
 struct Size { int w, h, rw, rh; };
+
+void turn(float *direction, double frame)
+{
+    if (movement.turn == 0.0)
+        return;
+    const double by = movement.turn * (frame - movement.centre) / game_fps, s = direction[0], c = direction[1];
+    direction[0] = static_cast<float>(s * std::cos(by) + c * std::sin(by));
+    direction[1] = static_cast<float>(c * std::cos(by) - s * std::sin(by));
+}
+
+/* the scene at a game frame's time, or between two (20.5) */
+escena_bloque scene_at(double frame, Size size)
+{
+    const double fps = game_fps / movement.speed;
+    /* at another rate the frame half way still shows the moment it shows at 30, so both look at the same place */
+    const double same = game_fps == 30.0 ? 0.0 : movement.centre * (movement.speed / 30.0 - 1.0 / fps);
+    escena_bloque b = escena_en(frame / fps + same, (frame - 1.0) / fps + same, size.w, size.h, size.rw, size.rh,
+                                static_cast<uint32_t>(size.rw), 30, 60);
+    turn(&b.turn[0], frame), turn(&b.turn[2], frame - 1.0);
+    return b;
+}
+
 
 /* what is wrong with the vectors on purpose, for the checks: a generator that uses them must do worse */
 enum class Vectors { Right, Zero, Reversed };
@@ -141,20 +164,8 @@ private:
 
     void place(double frame)
     {
-        const double fps = kGameFps / movement.speed;
-        scene_ = escena_en(frame / fps, (frame - 1.0) / fps, size_.w, size_.h, size_.rw, size_.rh,
-                           static_cast<uint32_t>(size_.rw), 30, 60);
-        turn(&scene_.turn[0], frame), turn(&scene_.turn[2], frame - 1.0);
+        scene_ = scene_at(frame, size_);
         env_.Escena = &scene_, env_.Escena_size = sizeof scene_;
-    }
-
-    static void turn(float *direction, double frame)
-    {
-        if (movement.turn == 0.0)
-            return;
-        const double by = movement.turn * (frame - movement.centre) / kGameFps, s = direction[0], c = direction[1];
-        direction[0] = static_cast<float>(s * std::cos(by) + c * std::sin(by));
-        direction[1] = static_cast<float>(c * std::cos(by) - s * std::sin(by));
     }
 
     void run(plan_shader shader, int w, int h) { kPasses[shader](env_, w, h); }
@@ -234,6 +245,27 @@ int hud_wrong(const Picture &x, const Picture &truth)
     return n;
 }
 
+/* the share of the picture that is plainly wrong, in %: squares of 32 x 32 whose colours are under `bad_db` */
+double wrong_part(const Picture &x, const Picture &truth, Size size)
+{
+    constexpr int side = 32;
+    constexpr double bad_db = 20.0;
+    const double limit = 255.0 * 255.0 / std::pow(10.0, bad_db / 10.0);
+    int bad = 0, all = 0;
+    for (int y = 0; y + side <= size.h; y += side)
+        for (int px = 0; px + side <= size.w; px += side, all++) {
+            double sum = 0.0;
+            for (int j = 0; j < side * side; j++)
+                for (size_t c = 0; c < 3; c++) {
+                    const size_t at = (static_cast<size_t>(y + j / side) * static_cast<size_t>(size.w) + static_cast<size_t>(px + j % side)) * 4 + c;
+                    const double d = static_cast<double>(x[at]) - truth[at];
+                    sum += d * d;
+                }
+            bad += sum / (3.0 * side * side) > limit;
+        }
+    return 100.0 * bad / all;
+}
+
 struct Scores { double fgng, mix, repeat, fgng_ssim, mix_ssim, repeat_ssim; int hud; };
 struct Pair { Picture a, b, truth, made, mix; };
 
@@ -260,6 +292,20 @@ int do_measure(Size size, int first, int count, int step)
         const Scores s = score(make_pair_of(size, n), size);
         std::printf("%dx%d,%dx%d,%d,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%d\n", size.w, size.h, size.rw, size.rh, n, s.fgng, s.mix,
                     s.repeat, s.fgng_ssim, s.mix_ssim, s.repeat_ssim, s.hud);
+        std::fflush(stdout);
+    }
+    return 0;
+}
+
+/* as do_measure, with the share of the picture that is plainly wrong: FGNG's, the mix's, the older frame's */
+int do_quality(Size size, int first, int count, int step)
+{
+    for (int i = 0; i < count; i++) {
+        const int n = first + i * step;
+        const Pair p = make_pair_of(size, n);
+        const Scores s = score(p, size);
+        std::printf("%d,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.2f,%.2f,%.2f,%d\n", n, s.fgng, s.mix, s.repeat, s.fgng_ssim, s.mix_ssim,
+                    s.repeat_ssim, wrong_part(p.made, p.truth, size), wrong_part(p.mix, p.truth, size), wrong_part(p.a, p.truth, size), s.hud);
         std::fflush(stdout);
     }
     return 0;
@@ -418,10 +464,17 @@ int main(int argc, char **argv)
         const Size size{ number(argv[2]), number(argv[3]), number(argv[4]), number(argv[5]) };
         if (mode == "medir" && (argc == 8 || argc == 9))
             return do_measure(size, number(argv[6]), number(argv[7]), argc == 9 ? number(argv[8]) : 1);
-        if (mode == "movimiento" && argc == 11) {
+        if (mode == "movimiento" && (argc == 11 || argc == 12)) {
+            game_fps = argc == 12 ? std::strtod(argv[11], nullptr) : game_fps;
             movement.speed = number(argv[9]) / 100.0;
             movement.turn = std::strtod(argv[10], nullptr) * 3.14159265358979 / 180.0;
             return do_measure(size, number(argv[6]), number(argv[7]), number(argv[8]));
+        }
+        if (mode == "calidad" && argc == 12) {
+            movement.speed = number(argv[9]) / 100.0;
+            movement.turn = std::strtod(argv[10], nullptr) * 3.14159265358979 / 180.0;
+            game_fps = std::strtod(argv[11], nullptr);
+            return do_quality(size, number(argv[6]), number(argv[7]), number(argv[8]));
         }
         if (mode == "foto-movimiento" && argc == 10) {
             movement.speed = number(argv[8]) / 100.0;

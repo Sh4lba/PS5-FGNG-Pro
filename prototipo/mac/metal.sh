@@ -1,0 +1,45 @@
+#!/bin/bash
+# metal.sh : construye en build/metal el banco de la GPU del Mac (metal.mm) y las pasadas de FGNG, tal cual y abaratadas.
+# Desde fuente/, despues de  make build/host/prototipo_test.ok . Los shaders de FGNG no se tocan: las variantes son copias en build/metal.
+set -euo pipefail
+B=build/metal; mkdir -p $B/shaders
+msl() { python3 -I tools/mac/glsl2msl.py "shaders/$1" "$2" "$B/$3.metal" -Ibuild/release/gen "${@:4}"; }
+msl prototipo/escena.comp color color;          msl prototipo/escena.comp vectores vectores -DVECTORES=1
+msl motion/snap.comp snap snap;                 msl prototipo/snap_medio.comp snap snap_medio
+msl motion/clear.comp prep prep -DPREP=1;       msl motion/clear.comp clear clear
+msl motion/scatter.comp keys keys;              msl motion/scatter.comp write write -DWRITE=1
+msl motion/down.comp down down;                 msl motion/up.comp up up
+msl motion/holes.comp holes holes;              msl motion/resolve.comp resolve resolve
+python3 -I - "$B/shaders" <<'P'
+import sys
+r = open("shaders/motion/resolve.comp").read()
+def cambia(s, *pares):
+    for a, b in pares:
+        if s.count(a) != 1:
+            sys.exit("metal.sh: el resolve ya no tiene (una sola vez): " + a)
+        s = s.replace(a, b)
+    return s
+leido = "    // this pixel in A and in B: read once here"
+atajo = cambia(r, ("void main()\n", '#include "atajo.glsl"\n\nvoid main()\n'), (leido, "    if (prev && atajo(p, cell, t, s, size))\n        return;\n" + leido))
+relleno, retiene = "    if (prev)\n        fill_fix(", "!on_minimap(c, 40.0, K, mapLarge) && !passHold)"
+open(sys.argv[1] + "/atajo.comp", "w").write(atajo)
+sin_relleno, sin_retener = (relleno, "    if (false)\n        fill_fix("), (retiene, "false)")
+for nombre, pares in (("sinreglas", (sin_relleno, sin_retener)), ("sinrelleno", (sin_relleno,)), ("sinretener", (sin_retener,))):
+    open(sys.argv[1] + "/" + nombre + ".comp", "w").write(cambia(r, *pares))
+viaje = "    const bool travel = drive_hold((ng.flags & FLAG_HOLD_ALWAYS) != 0u, ui.frame, uist.w[ST_DRIVE]);\n"
+for nombre, de in (("apie", r), ("apieatajo", atajo)): # como FGNG cuando no se conduce: la regla de la sombra del coche, apagada
+    open(sys.argv[1] + "/" + nombre + ".comp", "w").write(cambia(de, (viaje, "    const bool travel = false;\n")))
+# el suelo: siempre por el atajo, valga o no; y el mapa: blanco donde vale el atajo, negro donde no
+suelo = "    if (marca || encima || mx3(ad3(cA, cB)) > ATAJO)\n        return false;\n"
+g = open("shaders/prototipo/atajo.glsl").read()
+open(sys.argv[1] + "/suelo.comp", "w").write(atajo.replace('#include "atajo.glsl"', cambia(g, (suelo, "    if (marca && encima && ng.t > 2.0)\n        return false;\n"), ("== 0u)\n        return false", "== 0u && ng.t > 2.0)\n        return false"))))
+mapa = "    imageStore(dst, p, vec4(prev && atajo(p, cell, t, s, size) ? 1.0 : 0.0));\n    return;\n"
+g2 = cambia(g, ("    imageStore(dst, p, (t < 0.5 ? cA : cB) / 255.0);\n", ""))
+open(sys.argv[1] + "/mapa.comp", "w").write(cambia(r, ("void main()\n", g2 + "\nvoid main()\n"), (leido, mapa + leido)))
+P
+inc="-Ishaders/motion -Ishaders/common -Ishaders/prototipo -Ibuild/release/gen"
+for u in 4 8 16 24 250; do python3 -I tools/mac/glsl2msl.py $B/shaders/atajo.comp resolve $B/resolve_atajo$u.metal $inc -DATAJO=$u.0; python3 -I tools/mac/glsl2msl.py $B/shaders/mapa.comp resolve $B/resolve_mapa$u.metal $inc -DATAJO=$u.0; done
+for v in sinreglas sinrelleno sinretener suelo apie apieatajo; do python3 -I tools/mac/glsl2msl.py $B/shaders/$v.comp resolve $B/resolve_$v.metal $inc; done
+O=(); for n in color vectores snap prep clear keys write down up holes resolve plan; do O+=(build/host/prototipo/$n.o); done
+c++ -std=gnu++20 -O2 -ffp-contract=off -fobjc-arc -Wall -Wextra -Werror -Wno-unused-function -Itests/host -o $B/metal prototipo/mac/metal.mm "${O[@]}" \
+    -framework Metal -framework Foundation
