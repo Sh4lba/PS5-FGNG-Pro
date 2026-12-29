@@ -7,7 +7,9 @@ su texto exacto y un numero fijo de veces; si FGNG cambia, esto falla en vez de 
   tiempos    lo que tarda cada grupo de pasadas en la GPU, que FGNG solo mide en su version de pruebas (NG_TIEMPOS_GPU)
   pantalla   una pantalla de 60 Hz con VRR: el reparto de FGNG solo la reconoce si el sistema le ha dado 120 Hz
   reparto    repartir los fotogramas desde el 2 % de sobra y no desde el 10 %, como en el prototipo (RITMO_REGULAR 102)
-  atajo      el resolve con el atajo de umbral 16: el de 8 bits, el mismo del prototipo; el de 10 bits, shaders/integra/atajo10.glsl"""
+  atajo      el resolve con el atajo de umbral 16: el de 8 bits, el mismo del prototipo; el de 10 bits, shaders/integra/atajo10.glsl
+  latencia   lo que tarda en verse un fotograma del juego, con la generacion y en pausa (integra/latencia.h)
+  logotipo   el de FGNG al empezar, quitado: se pintaria sobre la partida"""
 import pathlib
 import shutil
 import sys
@@ -53,6 +55,83 @@ MITAD = MEDIDA + """        uint32_t dw, dh; /* snap_medio.comp lee la profundid
         w /= 2, h /= 2;
 """
 
+HILO = """static struct ng_pace_report report;
+"""
+LATENCIA = HILO + """
+/* La latencia (integra/latencia.h): de la entrega del juego a que se ve ese fotograma suyo.
+ *   con los cambios repartidos  hasta que el hilo lo manda a la pantalla, que con VRR lo ensena en el acto
+ *   con los dos en la lista     a cada cambio le toca un numero, el de los ya vistos mas los que esperan; cuando la cuenta de los vistos llega
+ *                               a el, se sabe cuando se vio. Si el que se ve es el interpolado, el del juego sale un refresco despues
+ *   en pausa                    igual, con un cambio por fotograma */
+#define PEDIDOS 16u
+static uint64_t pedido, visto;
+static struct { uint64_t numero, cuando, mas; uint32_t pantalla; } pedidos[PEDIDOS];
+
+static uint32_t us(uint64_t t);
+
+void pace_pedido(uint64_t cuando)
+{
+    pedido = cuando;
+}
+
+static void apunta(uint64_t numero, uint32_t pantalla, uint64_t mas)
+{
+    const uint32_t n = (uint32_t)(numero % PEDIDOS);
+    pedidos[n].numero = numero, pedidos[n].cuando = pedido, pedidos[n].pantalla = pantalla, pedidos[n].mas = mas;
+}
+
+static void mira_visto(const volatile uint64_t *estado, volatile uint64_t *suma, volatile uint32_t *cuantos, volatile uint32_t *mayor)
+{
+    const uint64_t cuenta = estado[0];
+    const uint32_t i = (uint32_t)(cuenta % PEDIDOS);
+    if (cuenta != visto && pedidos[i].numero == cuenta && estado[2] > pedidos[i].cuando) {
+        const uint32_t t = us(estado[2] + pedidos[i].mas - pedidos[i].cuando);
+        if (pedidos[i].pantalla != (uint32_t)estado[7]) {
+            report.latencia.dudas++;
+        } else {
+            *suma += t, *cuantos += 1;
+            if (t > *mayor)
+                *mayor = t;
+        }
+    }
+    visto = cuenta;
+}
+
+void pace_en_pausa(const volatile uint64_t *estado, uint32_t pantalla)
+{
+    mira_visto(estado, &report.latencia.sin_us, &report.latencia.sin_n, &report.latencia.sin_max_us);
+    apunta(estado[0] + (estado[6] >> 32) + 1, pantalla, 0);
+}
+
+void pace_visto(const volatile uint64_t *estado)
+{
+    mira_visto(estado, &report.latencia.lista_us, &report.latencia.lista_n, &report.latencia.lista_max_us);
+}
+
+void pace_en_lista(const volatile uint64_t *estado, uint32_t interpolado, uint32_t del_juego, uint64_t refresco)
+{
+    const uint64_t esperan = estado[0] + (estado[6] >> 32);
+    apunta(esperan + 1, interpolado, refresco);
+    apunta(esperan + 2, del_juego, 0);
+}
+"""
+HECHO = "        refusals = 0;\n        cur_made++, cur_at = now;\n"
+HECHO_MIDE = HECHO + """        if (at_flip + 1 == j->n) {
+            const uint32_t t = us(now - j->pedido);
+            p->latencia.con_us += t, p->latencia.con_n++;
+            if (t > p->latencia.con_max_us)
+                p->latencia.con_max_us = t;
+        }
+"""
+ENTREGA = "    show_flip(a, handle, index, d, e, f, now);\n    if (!display)\n"
+RELEASE = "    uint32_t waiting = queue_drain(handle, flip_status(handle), placed, sent == finished);\n"
+RELEASE_MIRA = RELEASE + "    if (g->flip_status_rc == 0)\n        pace_visto(g->flip_status);\n"
+DOS = "    const int twice = !even && !drop && !refused && ("
+DOS_APUNTA = """    if (!even && !drop && !refused && motion && added == 1 && g->flip_status_rc == 0)
+        pace_en_lista(g->flip_status, launch->first_index + buffer[0], (uint32_t)index, (uint64_t)show_hold * g->vblank_ticks);
+""" + DOS
+PAUSA = "    if (g->copy == NG_COPY_PAUSED && ours) {\n        flip_status(handle); /* the loader's rates come from it */\n"
+
 # archivo: (texto, por cual, cuantas veces)
 CAMBIOS = {
     "core/motion.c": [
@@ -67,8 +146,33 @@ CAMBIOS = {
         # las esperas que acabo una imagen no dicen nada: se mide otra vez, hasta las mismas NG_VRR_MEASURES
         (OTRA_VEZ, "    if (NG_SW(&cfg, vrr_pace) && !g->grid_vrr && g->vblank_wait_rc == 0)\n        return 1;\n" + OTRA_VEZ, 1),
     ],
-    "common/ng_pace.h": [("return gap * 10 >= slot * 11 ? gap : 0;", "return gap * 100 >= slot * 102 ? gap : 0;", 1)],
-    "core/pace.c": [("j->slot + g->tsc_hz / 500u)", "j->slot + g->tsc_hz / 4000u)", 1)],
+    "common/ng_pace.h": [
+        ("return gap * 10 >= slot * 11 ? gap : 0;", "return gap * 100 >= slot * 102 ? gap : 0;", 1),
+        ("#include <stdint.h>\n", "#include <stdint.h>\n#include \"latencia.h\"\n", 1),
+        ("                                     *    waiting: not looked at */\n};", "                                     *    waiting: not looked at */\n"
+         "    struct int_latencia latencia;\n};", 1),
+    ],
+    "core/pace.c": [
+        ("j->slot + g->tsc_hz / 500u)", "j->slot + g->tsc_hz / 4000u)", 1),
+        ("    uint64_t handle, mode, arg, slot;\n};", "    uint64_t handle, mode, arg, slot, pedido;\n};", 1),
+        (HILO, LATENCIA, 1),
+        (HECHO, HECHO_MIDE, 2),
+        ("j->arg = arg, j->slot = slot;\n", "j->arg = arg, j->slot = slot, j->pedido = pedido;\n", 1),
+    ],
+    "core/show.c": [
+        # un juego que llega muy pronto al cambio de imagen (menos de medio periodo) no contaba, y el periodo se quedaba en el de su ultimo
+        # tramo lento: cuenta como medio periodo, y vuelve al suyo poco a poco (tests/host/integra_test.c, "vuelve a ir sobrado")
+        ("        const uint64_t d = entry - follow_entry - follow_held;\n",
+         "        const uint64_t tardo = entry - follow_entry - follow_held, d = tardo < base / 2 ? base / 2 : tardo;\n", 1),
+        (ENTREGA, "    if (display)\n        pace_pedido(ticks());\n" + ENTREGA, 1),
+        (RELEASE, RELEASE_MIRA, 1), (DOS, DOS_APUNTA, 1),
+        (PAUSA, PAUSA + "        if (g->flip_status_rc == 0)\n            pace_en_pausa(g->flip_status, (uint32_t)index);\n", 1),
+    ],
+    "core/core.h": [("void pace_reset(void);", "void pace_reset(void);\nvoid pace_pedido(uint64_t cuando);\n"
+                     "void pace_en_pausa(const volatile uint64_t *estado, uint32_t pantalla);\n"
+                     "void pace_visto(const volatile uint64_t *estado);\n"
+                     "void pace_en_lista(const volatile uint64_t *estado, uint32_t interpolado, uint32_t del_juego, uint64_t refresco);", 1)],
+    "switches/switches.def": [("NG_SWITCH(intro,       DEBUG, 1, 0,   1, 0,", "NG_SWITCH(intro,       DEBUG, 0, 0,   1, 0,", 1)],
 }
 LEIDO = "    // this pixel in A and in B: read once here"
 ATAJO_ARCHIVOS = "#if NG_HDR\n#include \"atajo10.glsl\"\n#else\n#include \"atajo.glsl\"\n#endif\n\nvoid main()\n"
@@ -88,6 +192,7 @@ def main():
     salida = pathlib.Path(sys.argv[1])
     for carpeta in CARPETAS:
         shutil.copytree(carpeta, salida / carpeta, dirs_exist_ok=True)
+    shutil.copy("integra/latencia.h", salida / "common")
     for nombre, cambios in CAMBIOS.items():
         if nombre == "core/tests.c": # la regla, delante del comentario de display_take
             texto = pathlib.Path(nombre).read_text()

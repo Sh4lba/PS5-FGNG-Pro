@@ -1104,7 +1104,7 @@ INT_BLOBS = $(call fsr3_blob_defs,release) \
     -DNG_TEXT_FONT='"$(BUILD)/text_font.bin"' -DNG_TEXT_PICTURE='"$(BUILD)/text_sunset.bin"' -DNG_TEXT_CARD='"$(CARD_GLYPHS)"'
 
 $(INT_F)/.ok: tools/nucleo_integrado.py $(CORE_C) $(wildcard core/* common/* gpu/* switches/* shaders/motion/* shaders/integra/*) \
-              shaders/prototipo/atajo.glsl
+              shaders/prototipo/atajo.glsl integra/latencia.h
 	$(PY) tools/nucleo_integrado.py $(@D)
 	@touch $@
 $(INT)/resolve_atajo10.ngs: $(INT_F)/.ok tools/mac/un_shader.js $(wildcard shaders/common/*.glsl) $(BUILD)/release/gen/ng_switches.glsl
@@ -1123,8 +1123,38 @@ $(INT)/core/core.img: $(INT_F)/.ok $(INT_NGS) $(BUILD)/release/core/core.img
 INT_NAT := $(INT)/nativo
 $(INT_NAT)/.ok: $(INT)/core/core.img tools/nucleo_nativo.py
 	@mkdir -p $(@D)
-	d=$$(pwd) && cd $(INT_F) && $(PY) $$d/tools/nucleo_nativo.py $$d/$(@D)
-	for f in $(patsubst core/%,$(INT_NAT)/%,$(filter core/%,$(CORE_C))) $(INT_NAT)/stub.c $(INT_F)/gpu/ng_gpu_words.c $(INT_F)/common/ng_switch.c; do \
+	d=$$(pwd) && cd $(INT_F) && $(PY) $$d/tools/nucleo_nativo.py $$d/$(@D) integra
+	for f in $(patsubst core/%,$(INT_NAT)/%,$(filter core/%,$(CORE_C))) $(INT_NAT)/stub.c $(INT_NAT)/applystub.c $(INT_F)/gpu/ng_gpu_words.c $(INT_F)/common/ng_switch.c; do \
 	    $(HOSTCC) -std=gnu11 -O2 -g -fvisibility=hidden $(WARN) -DNG_TIEMPOS_GPU -I$(INT_F)/core -c $$f -o $(@D)/$$(basename $$f .c).o || exit 1; done
 	$(HOSTCC) -c $(INT_NAT)/blobs.S -o $(INT_NAT)/blobs.o $(INT_BLOBS)
+	@touch $@
+
+# el cargador. Dos programas del mismo codigo: integra-espera.elf conecta todo y no genera; integra-GENERA.elf genera cinco minutos
+INT_C := integra/integra.c integra/conecta.c integra/medida.c integra/juicio.c integra/salida.c entrada/engancha.c entrada/nucleo.c
+INT_H := $(wildcard integra/*.h) $(ENTRADA_H) entrada/entrada.c entrada/comprueba.c common/ng_apply.h common/ng_pace.h common/ng_switch.h switches/switches.def
+INT_GEN := $(BUILD)/entrada/gen/lanza_bin.c $(BUILD)/entrada/gen/stub_bin.c $(INT)/gen/escala_bin.c $(INT)/gen/nucleo_img.c
+integra: $(INT)/integra-espera.elf $(INT)/integra-GENERA.elf
+.PHONY: integra
+$(INT)/gen/escala_bin.c: $(BUILD)/release/core/applystub.bin tools/bin2c.py
+	@mkdir -p $(@D)
+	$(PY) tools/bin2c.py int_escala_bin $< $@
+$(INT)/gen/nucleo_img.c: $(INT)/core/core.img tools/bin2c.py
+	@mkdir -p $(@D)
+	$(PY) tools/bin2c.py int_nucleo_img $< $@
+$(INT)/integra-espera.elf: INT_GENERA := 0
+$(INT)/integra-GENERA.elf: INT_GENERA := 1
+$(INT)/integra-espera.elf $(INT)/integra-GENERA.elf: integra/ps5.c entrada/ps5.c $(INT_C) $(INT_H) $(INT_GEN) arranque/consola.h \
+        sonda/comun_ps5.h loader/access.h loader/hold.h $(BUILD)/host/integra_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -DINT_GENERA=$(INT_GENERA) -o $@ integra/ps5.c \
+	    $(INT_C) common/ng_switch.c $(INT_GEN)
+
+$(BUILD)/host/integra_test.ok: tests/host/integra_test.c tests/host/integra_gpu.h tests/host/entrada_gpu.h tests/host/entrada_juego.h tests/host/pantalla_vrr.h \
+                               $(INT_C) $(INT_H) compacto/lanza.c $(INT_NAT)/.ok $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin \
+                               $(BUILD)/release/core/applystub.bin
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all $(WARN) -DCP_EN_EL_MAC -Icore \
+	    -o $(@:.ok=) tests/host/integra_test.c $(INT_C) compacto/lanza.c $(INT_NAT)/*.o
+	@for i in 0 1 2; do PARTE=$$i $(@:.ok=) $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin $(INT)/core/core.img \
+	    $(BUILD)/release/core/applystub.bin & p="$$p $$!"; done; for i in $$p; do wait $$i || mal=1; done; test -z "$$mal"
 	@touch $@

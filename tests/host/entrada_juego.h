@@ -159,6 +159,7 @@ static uint32_t *f_hueco(void *cb, uint32_t palabras)
         *q = 0xffff1000u;
     return p;
 }
+#ifndef OTRO_CAMBIO /* tests/host/integra_test.c trae los suyos: su pantalla ensena tambien los fotogramas de FGNG */
 static uint64_t f_cambio(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f)
 {
     so.cambios++;
@@ -175,6 +176,7 @@ static uint64_t f_espera(void)
     so.esperas++;
     return 0;
 }
+#endif
 static uint64_t f_registro(uint64_t pantalla, uint64_t conjunto, uint64_t primera, uint64_t lista, uint64_t cuantas, uint64_t atributo,
                            uint64_t a7, uint64_t a8)
 {
@@ -224,6 +226,10 @@ static uint64_t llama(uint32_t enlace, uint64_t a, uint64_t b, uint64_t c, uint6
     }
     EXPECT(jg->ejecutable);
     const uint64_t desde = destino - jg->base;
+#ifdef LLAMA_ESCALA
+    if (desde == INT_ESCALA_EN)
+        return LLAMA_ESCALA(a, b, c, d, e, f);
+#endif
     if (desde == ENT_GIRO_EN) {
         giro_datos_de_prueba = pieza_puesta(ENT_GIRO_EN, piezas.giro, piezas.giro_bytes, NG_STUB_PLACEHOLDER);
         EXPECT(giro_datos_de_prueba == jg->base + ENT_DATOS_EN);
@@ -259,13 +265,18 @@ static const struct ng_shared *datos_fgng(void)
 static void cambia_imagen(void)
 {
     const int espera = datos_fgng()->copy == NG_COPY_HELD;
+#ifdef ANTES_DEL_CAMBIO
+    ANTES_DEL_CAMBIO();
+#endif
     jg->dcb = (struct cb_head){ jg->lista, jg->lista + 4096, jg->lista + 16, jg->lista + 4096 };
     for (unsigned i = 0; i < 16; i++) /* lo que el juego ya habia puesto */
         jg->lista[i] = 0xffff1000u;
     EXPECT(llama(ENLACE_CAMBIO, DIR(&jg->dcb), 77, jg->cambios % 2, 1, 5, 6, 0, 0) == 42);
     jg->cambios++;
+#ifndef OTRO_CAMBIO
     EXPECT(so.cambios == jg->cambios);
-    EXPECT(!espera || jg->dcb.up == jg->lista + 16); /* en espera no pone nada en la lista */
+#endif
+    EXPECT(!espera || datos_fgng()->copy != NG_COPY_HELD || jg->dcb.up == jg->lista + 16); /* en espera no pone nada en la lista */
     const int rc = gpu_ejecuta(jg->lista, jg->dcb.up);
     if (rc != 0)
         printf("la GPU no entiende la lista: %d\n", rc);
@@ -290,7 +301,11 @@ static void vive(void)
 {
     uint64_t fisica = 0;
     jg->ms++;
+#ifdef PASA_UN_MS
+    PASA_UN_MS();
+#else
     reloj_de_prueba += 1000000;
+#endif
     if (jg->ms == jg->reserva_ms && !jg->no_reserva) {
         EXPECT(llama(ENLACE_ALLOC_DIRECT, 0, 0, 27 * ENT_MIB, 0, 0, DIR(&fisica), 0, 0) == 0);
         const uint64_t rc = llama(ENLACE_AMPR_GIVE, 1, 2, RESERVA, 4, 5, DIR(&fisica), 0, 0);
@@ -321,6 +336,10 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
     (void)ctx;
     if (jg->muerto)
         return -1;
+#ifdef LEE_OTRA_COSA
+    if (LEE_OTRA_COSA(dir, a, n))
+        return 0;
+#endif
     if (jg->lee_la_pieza && suya(dir, n)) {
         memcpy(a, (const void *)(uintptr_t)dir, n);
         return 0;
@@ -330,6 +349,9 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
         return -1;
     }
     memcpy(a, en((uint32_t)p), n);
+#ifdef DESPUES_DE_LEER
+    DESPUES_DE_LEER((uint32_t)p, a, n);
+#endif
     return 0;
 }
 static int permitido(uint64_t dir, size_t n)
@@ -337,6 +359,10 @@ static int permitido(uint64_t dir, size_t n)
     const uint64_t p = dir - jg->base;
     if (n == 8 && (p == ENLACE_AMPR_GIVE || p == ENLACE_REGISTRO || p == ENLACE_CAMBIO))
         return 1;
+#ifdef PUNTERO_DE_MAS
+    if (n == 8 && p == PUNTERO_DE_MAS)
+        return 1;
+#endif
     return (p >= FIN_DATOS && p + n <= FIN_PAGINA) || suya(dir, n);
 }
 static int escribir(void *ctx, uint64_t dir, const void *de, size_t n)
@@ -365,6 +391,9 @@ static uint64_t funcion(void *ctx, const char *biblioteca, const char *nombre)
         F("libkernel", "sceKernelAvailableDirectMemorySize", f_avail), F("libSceAgc", "sceAgcCbNop", f_hueco),
         F("libSceVideoOut", "sceVideoOutGetFlipStatus", F_ESTADO), F("libSceVideoOut", "sceVideoOutSetFlipRate", f_ritmo),
         F("libSceVideoOut", "sceVideoOutWaitVblank", f_espera),
+#ifdef FUNCIONES_DE_MAS
+        FUNCIONES_DE_MAS
+#endif
     };
     (void)ctx;
     jg->sin_parar += !jg->parado;
@@ -413,7 +442,8 @@ static void esperar(void *ctx, unsigned ms)
 {
     (void)ctx;
     EXPECT(!jg->parado);
-    for (unsigned i = 0; i < ms && !jg->muerto; i++)
+    /* por el reloj: dentro de un cambio de imagen el nucleo tambien puede esperar */
+    for (const uint64_t hasta = reloj_de_prueba + ms * 1000000ull; reloj_de_prueba < hasta && !jg->muerto;)
         vive();
 }
 static void linea(void *ctx, const char *t)
