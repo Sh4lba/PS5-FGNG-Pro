@@ -82,7 +82,7 @@ test: $(foreach f,$(FLAVOURS),$(BUILD)/$(f)/host/switch_test.ok) $(BUILD)/host/g
       $(BUILD)/host/post_test.ok $(BUILD)/host/prototipo_test.ok \
       $(BUILD)/host/prototipo_ps5_test.ok $(BUILD)/host/prototipo_consola_test.ok $(BUILD)/host/prototipo_app_test.ok \
       $(BUILD)/host/sonda_test.ok $(BUILD)/host/arranque_test.ok $(BUILD)/host/lectura_test.ok $(BUILD)/host/lectura_hilos_test.ok \
-      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/presupuesto_test.ok
+      $(BUILD)/host/compacto_test.ok $(BUILD)/host/compacto_prototipo_test.ok $(BUILD)/host/cronologia_test.ok $(BUILD)/host/seguimiento_test.ok $(BUILD)/host/presupuesto_test.ok
 
 # the pause image's texels (tools/gen_pause_image.py checks its own output), as C arrays for the loader
 $(PAUSE_BINS) &: tools/gen_pause_image.py tools/gen_sunset.py tools/gen_font.py
@@ -875,6 +875,25 @@ $(BUILD)/host/cronologia_test.ok: tests/host/cronologia_test.c $(CRONOLOGIA_C) $
 	@mkdir -p $(@D)
 	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(WARN) -I. \
 	    -o $(@:.ok=) tests/host/cronologia_test.c $(CRONOLOGIA_C)
+	$(@:.ok=)
+	@touch $@
+
+# --- el seguimiento (seguimiento/): lee desde fuera lo que cuentan las piezas de la lectura que ya estan en el juego. Solo lee
+seguimiento: $(BUILD)/seguimiento/seguimiento.elf
+
+$(BUILD)/seguimiento/seguimiento.elf: seguimiento/ps5.c seguimiento/seguimiento.c seguimiento/seguimiento.h lectura/bloque.h \
+                                      sonda/comun_ps5.h tools/check_solo_lee.py $(BUILD)/host/seguimiento_test.ok
+	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
+	@mkdir -p $(@D)
+	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o $@ seguimiento/ps5.c \
+	    seguimiento/seguimiento.c
+	$(PY) tools/check_solo_lee.py $@ seguimiento
+
+$(BUILD)/host/seguimiento_test.ok: tests/host/seguimiento_test.c seguimiento/seguimiento.c seguimiento/seguimiento.h lectura/pieza.c \
+                                   lectura/bloque.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all $(WARN) -DLEC_EN_EL_MAC \
+	    -o $(@:.ok=) tests/host/seguimiento_test.c seguimiento/seguimiento.c lectura/pieza.c
 	$(@:.ok=)
 	@touch $@
 
