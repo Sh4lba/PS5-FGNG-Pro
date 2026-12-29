@@ -19,7 +19,7 @@
 
 /* lo que se saca de las filas de un nivel */
 struct car_cuenta {
-    uint32_t imagenes, tarde;      /* tarde: la consola las mantuvo tres refrescos o mas, en vez de dos */
+    uint32_t imagenes, tarde;      /* tarde: la siguiente no llego a los dos refrescos */
     double suma_ms, carga_ms, carga_max_ms;
     uint32_t medidas;              /* filas con la carga medida */
 };

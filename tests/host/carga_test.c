@@ -93,7 +93,7 @@ static void cuanto_queda(unsigned n)
     EXPECT(gfx.vueltas_max < 14000);
     EXPECT(med.nivel[0].carga_max_ms < 0.01 && !med.nivel[0].tarde);
     /* la que lo retrasa mucho se deja de pedir */
-    if (casos[n].libre < 2)
+    if (casos[n].libre < 1)
         EXPECT(strstr(jg->texto, "ya no se pide") && med.nivel[CAR_NIVELES - 1].imagenes < 800);
     else
         EXPECT(!strstr(jg->texto, "ya no se pide"));
@@ -133,6 +133,15 @@ static void sin_sitio(unsigned n)
     EXPECT(ve64(ENLACE_CAMBIO) == DIR(f_cambio));
 }
 
+/* pantalla con VRR, como la de la consola el 29 de diciembre: los retrasos son de uno a cinco milisegundos, sin saltos */
+static void con_vrr(unsigned n)
+{
+    static const struct { double juego_ms; int libre; } v[] = { { 20, 5 }, { 28, 3 }, { 29.6, 2 }, { 32.4, 0 } };
+    gfx.vrr = 1, gfx.juego_ms = v[n].juego_ms;
+    EXPECT(mide() == ENT_CONSEGUIDO && car_mayor_libre(&med) == v[n].libre && med.nivel[0].tarde < 9);
+    recogido();
+}
+
 /* otras velocidades de GPU y otro paso de reloj: la calibracion llega igual, o dice que no puede */
 static void otra_gpu(unsigned n)
 {
@@ -167,7 +176,7 @@ static void sin_hueco(unsigned n)
 static void cuenta_tarde(unsigned n)
 {
     static const struct { uint32_t cuantas; double refrescos; uint32_t tarde; } v[] = {
-        { 1, 2, 0 }, { 1, 3, 1 }, { 2, 4, 0 }, { 2, 5, 1 }, { 2, 6, 2 }, { 1, 2.4, 0 }, { 1, 4, 1 }, { 1, 30, 0 } };
+        { 1, 2, 0 }, { 1, 3, 1 }, { 2, 4, 0 }, { 2, 5, 1 }, { 2, 6, 2 }, { 1, 2.02, 0 }, { 1, 2.1, 1 }, { 2, 4.1, 1 }, { 1, 4, 1 }, { 1, 30, 0 } };
     static struct car_medida m;
     struct car_fila a = { .numero = 9, .tramo = 1, .nivel = 2, .mostradas = 100, .mostrada_reloj = 1000000 }, b = a;
     b.numero = 10, b.mostradas += v[n].cuantas;
@@ -175,7 +184,7 @@ static void cuenta_tarde(unsigned n)
     car_suma(&m, &a, &b, 3, 1000); /* aun con la carga del tramo anterior: no cuenta */
     EXPECT(!m.nivel[2].imagenes);
     car_suma(&m, &a, &b, 20, 1000);
-    EXPECT(m.nivel[2].tarde == v[n].tarde && m.nivel[2].imagenes == (n == 7 ? 0 : v[n].cuantas));
+    EXPECT(m.nivel[2].tarde == v[n].tarde && m.nivel[2].imagenes == (n == 9 ? 0 : v[n].cuantas));
 }
 
 static void no_lo_hace(unsigned n)
@@ -258,6 +267,7 @@ int main(int argc, char **argv)
     if (getenv("VER")) {
         juego_nuevo();
         gfx.juego_ms = atof(getenv("VER"));
+        gfx.vrr = getenv("VRR") != NULL;
         mide();
         printf("%s", jg->texto);
         return 0;
@@ -271,7 +281,7 @@ int main(int argc, char **argv)
         aparte("gpu callada", gpu_callada, i);
     for (unsigned i = 0; i < 2; i++)
         aparte("sin hueco", sin_hueco, i);
-    for (unsigned i = 0; i < 8; i++)
+    for (unsigned i = 0; i < 10; i++)
         aparte("cuenta tarde", cuenta_tarde, i);
     aparte("no lo hace", no_lo_hace, 0);
     for (unsigned i = 0; i < 9; i++)
@@ -279,6 +289,8 @@ int main(int argc, char **argv)
     for (unsigned i = 0; i < 3; i++)
         aparte("no entra", no_entra, i);
     aparte("paron", paron, 0);
+    for (unsigned i = 0; i < 4; i++)
+        aparte("con vrr", con_vrr, i);
     aparte("se pone pesado", se_pone_pesado, 0);
     aparte("tope", tope, 0);
     aparte("sin sitio", sin_sitio, 0);

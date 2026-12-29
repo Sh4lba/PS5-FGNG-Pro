@@ -25,6 +25,7 @@ static struct {
     double juego_ms, vuelta_ns, paso_ns;        /* el fotograma del juego; una vuelta de la carga; un paso de su reloj */
     unsigned cargas, no_hace, callada_desde, cambios;
     uint32_t vueltas_max;
+    int vrr;                                    /* la pantalla espera a la imagen: no hay refrescos fijos */
 } gfx;
 
 static uint64_t gpu_reloj(void)
@@ -123,7 +124,7 @@ static int gpu_ejecuta(const uint32_t *w, const uint32_t *fin)
     /* a la pantalla: en el primer refresco con la GPU acabada, y dos despues de la anterior */
     const uint64_t pronto = gfx.mostrada_ns + 2 * NS_REFRESCO, en = gfx.libre_ns > pronto ? gfx.libre_ns : pronto;
     gfx.anterior_ns = gfx.mostrada_ns;
-    gfx.mostrada_ns = (en + NS_REFRESCO - 1) / NS_REFRESCO * NS_REFRESCO;
+    gfx.mostrada_ns = gfx.vrr ? en : (en + NS_REFRESCO - 1) / NS_REFRESCO * NS_REFRESCO;
     gfx.mostradas++;
     return 0;
 }

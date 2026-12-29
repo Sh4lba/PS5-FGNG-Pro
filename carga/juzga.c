@@ -4,11 +4,12 @@
 #define ACOMODA     8u     /* las primeras imagenes de cada tramo arrastran la carga del anterior */
 #define REFRESCO_MS 16.683
 #define REFRESCOS   2      /* lo que dura cada imagen a 30 por segundo */
+#define MARGEN_MS   0.4    /* con VRR la pantalla espera a la imagen: un retraso puede ser de 1 ms, no de un refresco entero */
 #define PARON_MS    250.0  /* una carga o una transicion del juego: no dice nada de la GPU */
 #define POCAS       300u   /* imagenes para dar una respuesta */
 #define PRONTO      100u   /* y para dejar de pedir una carga que estropea el juego */
 #define TARDE_MAS   0.01   /* cuantas mas puede retrasar una carga que se da por buena */
-#define TARDE_MUCHO 0.30
+#define LENTO_MUCHO 1.18   /* media entre imagenes, contra la de sin carga: de 30 por segundo a unas 25 */
 
 static double parte(const struct car_cuenta *c)
 {
@@ -33,13 +34,14 @@ void car_suma(struct car_medida *m, const struct car_fila *antes, const struct c
     if (ms > PARON_MS)
         return;
     c->imagenes += (uint32_t)cuantas, c->suma_ms += ms;
-    const int64_t de_mas = (int64_t)(ms / REFRESCO_MS + 0.5) - (int64_t)(REFRESCOS * cuantas);
-    c->tarde += de_mas <= 0 ? 0 : de_mas < (int64_t)cuantas ? (uint32_t)de_mas : (uint32_t)cuantas;
+    const double de_mas = ms - REFRESCO_MS * (double)(REFRESCOS * cuantas) - MARGEN_MS;
+    const uint64_t tarde = de_mas <= 0 ? 0 : 1 + (uint64_t)(de_mas / REFRESCO_MS);
+    c->tarde += (uint32_t)(tarde < cuantas ? tarde : cuantas);
 }
 
 int car_sobra(const struct car_cuenta *sin, const struct car_cuenta *con)
 {
-    return con->imagenes >= PRONTO && parte(con) > parte(sin) + TARDE_MUCHO;
+    return con->imagenes >= PRONTO && sin->imagenes && con->suma_ms / con->imagenes > sin->suma_ms / sin->imagenes * LENTO_MUCHO;
 }
 
 int car_mayor_libre(const struct car_medida *m)
