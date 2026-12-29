@@ -8,6 +8,8 @@
  * Not measured here: the console's compiler, its precision, its speed.
  *
  *   medir medir <w> <h> <rw> <rh> <first> <count> [step]   one CSV line a pair
+ *   medir movimiento <w> <h> <rw> <rh> <first> <count> <step> <speed %> <turn deg/s>   the same, moving faster: the
+ *                                                          street at so many times 61 km/h, the camera turning as well
  *   medir video <w> <h> <rw> <rh> <first> <count> <out>    raw RGB, 60 frames a second: left 30 shown twice, right 30 to 60
  *   medir foto  <w> <h> <rw> <rh> <pair> <folder>          the pictures of one pair as PPM
  *   medir prueba                                           the checks (make test-prototipo)
@@ -49,6 +51,9 @@ constexpr Pass kPasses[PLAN_SHADERS] = {
     glsl::pass_resolve::run,
 };
 constexpr double kGameFps = 30.0;
+/* how much faster than the console's scene it all moves. The turn passes through the scene's own direction half way
+ * between the two frames, so that at any speed the picture in the middle looks at the same place */
+struct Movement { double speed = 1.0, turn = 0.0; /* radians a second */ double centre = 0.0; /* in frames */ } movement;
 constexpr float kMiddle = 0.5f;
 constexpr double kSame = 99.0; /* dB written for two pictures without a difference */
 
@@ -136,9 +141,20 @@ private:
 
     void place(double frame)
     {
-        scene_ = escena_en(frame / kGameFps, (frame - 1.0) / kGameFps, size_.w, size_.h, size_.rw, size_.rh,
+        const double fps = kGameFps / movement.speed;
+        scene_ = escena_en(frame / fps, (frame - 1.0) / fps, size_.w, size_.h, size_.rw, size_.rh,
                            static_cast<uint32_t>(size_.rw), 30, 60);
+        turn(&scene_.turn[0], frame), turn(&scene_.turn[2], frame - 1.0);
         env_.Escena = &scene_, env_.Escena_size = sizeof scene_;
+    }
+
+    static void turn(float *direction, double frame)
+    {
+        if (movement.turn == 0.0)
+            return;
+        const double by = movement.turn * (frame - movement.centre) / kGameFps, s = direction[0], c = direction[1];
+        direction[0] = static_cast<float>(s * std::cos(by) + c * std::sin(by));
+        direction[1] = static_cast<float>(c * std::cos(by) - s * std::sin(by));
     }
 
     void run(plan_shader shader, int w, int h) { kPasses[shader](env_, w, h); }
@@ -223,6 +239,7 @@ struct Pair { Picture a, b, truth, made, mix; };
 
 Pair make_pair_of(Size size, int newer, Vectors how = Vectors::Right)
 {
+    movement.centre = newer - 0.5;
     Generator g(size);
     Pair p{ g.draw(newer - 1), g.draw(newer), g.draw(newer - 0.5), {}, {} };
     g.snapshot(newer - 1, how), g.snapshot(newer, how);
@@ -401,6 +418,16 @@ int main(int argc, char **argv)
         const Size size{ number(argv[2]), number(argv[3]), number(argv[4]), number(argv[5]) };
         if (mode == "medir" && (argc == 8 || argc == 9))
             return do_measure(size, number(argv[6]), number(argv[7]), argc == 9 ? number(argv[8]) : 1);
+        if (mode == "movimiento" && argc == 11) {
+            movement.speed = number(argv[9]) / 100.0;
+            movement.turn = std::strtod(argv[10], nullptr) * 3.14159265358979 / 180.0;
+            return do_measure(size, number(argv[6]), number(argv[7]), number(argv[8]));
+        }
+        if (mode == "foto-movimiento" && argc == 10) {
+            movement.speed = number(argv[8]) / 100.0;
+            movement.turn = std::strtod(argv[9], nullptr) * 3.14159265358979 / 180.0;
+            return do_photo(size, number(argv[6]), argv[7]);
+        }
         if (mode == "video" && argc == 9)
             return do_video(size, number(argv[6]), number(argv[7]), argv[8]);
         if (mode == "foto" && argc == 8)

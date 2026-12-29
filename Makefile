@@ -825,6 +825,12 @@ $(BUILD)/host/prototipo_consola_test.ok: tests/host/prototipo_consola_test.cpp $
 	$(BUILD)/host/prototipo_consola_test $(BUILD)/release/shaders
 	@touch $@
 
+# when 30 to 60 stops being regular, for many made-up GPU times (prints CSV)
+$(BUILD)/host/barrer: prototipo/mac/barrer.cpp $(BUILD)/host/prototipo_consola_test.ok
+	$(HOSTCXX) $(HOSTFP) -std=gnu++20 -O1 -g $(WARN) -Itests/host -o $@ prototipo/mac/barrer.cpp \
+	    prototipo/mac/consola_falsa.cpp $(foreach f,$(PROTO_FAKE_C),$(BUILD)/host/consola/$(notdir $(f:.c=.o))) \
+	    $(foreach p,$(PROTO_HOST),$(BUILD)/host/prototipo/$(firstword $(subst :, ,$(p))).o)
+
 # the same program built as an application of its own: only its end differs (consola.h PROTOTIPO_APP)
 $(BUILD)/host/prototipo_app_test.ok: tests/host/prototipo_app_test.cpp $(BUILD)/host/prototipo_consola_test.ok
 	$(HOSTCC) $(HOSTFP) -std=gnu11 -O1 -g $(WARN) $(PROTO_FAKE) -DPROTOTIPO_APP -c -o $(BUILD)/host/consola/principal_app.o prototipo/ps5/principal.c
