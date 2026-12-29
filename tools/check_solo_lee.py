@@ -15,7 +15,7 @@ PROHIBIDAS = re.compile(
     r"\b(mdbg_(copyin|set\w+)|kernel_(mprotect|set_vmem_protection|proc_copyin|proc_set\w+|copyin|set\w+)|ptrace|"
     r"sceKernel\w*Protect|mprotect|PT_\w+|SIGSTOP|SIGKILL|SIGTERM|system|execve?|posix_spawn|unlink|rename|remove)\s*\(")
 PROPIAS = re.compile(r"^(main|cro_\w+|leer|mapa|abierto|ahora\w*|esperar_us|linea|fotograma|mirada|al_archivo|guarda|sigue|"
-                     r"una_\w+|hilos|numero_de|senala_\w+|comprueba|recorre|todos|zona_desde|vueltas|prueba|baraja|espera_marca|mira\w*|busca\w*|es_el_juego|lista|avisa|ritmo|anomalia|informa|resume|cierra_foto|suma)$")
+                     r"una_\w+|hilos\w*|donde|numero_de|senala_\w+|comprueba|recorre|todos|zona_desde|vueltas|prueba|baraja|espera_marca|mira\w*|busca\w*|es_el_juego|lista|avisa|ritmo|anomalia|informa|resume|cierra_foto|suma)$")
 
 
 def en_el_codigo(carpeta):

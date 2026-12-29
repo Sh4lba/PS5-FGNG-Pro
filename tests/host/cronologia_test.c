@@ -20,10 +20,11 @@ static const char *caso = "";
 #define BASE       0x400000ull
 #define DATOS_EN   (BASE + 0x0b32a000u)
 #define DATOS_N    0x2000u
-#define MONTON_EN  0x1008000000ull
+#define MONTON_EN  0x200000000ull
 #define MONTON_N   0x90000u
 #define CTX_EN     0x1040000000ull
-#define GRANDE_EN  0x1080000000ull
+#define GRANDE_EN  0x700000000ull
+#define DIRECTA_EN 0x1080000000ull
 #define GRANDE_N   0x80000000ull
 #define REGISTROS  0xfe003c000ull /* de la GPU: no se tocan nunca */
 #define DE_LA_GPU  0xf000000000ull
@@ -43,12 +44,12 @@ struct juego {
     int falta_de_cuatro, sin_marca, sin_lista, otra_version, otro_escalador, partidas, cerrado_se_lee;
     uint64_t cierra_us, lento_desde, lento_hasta, menu_desde, menu_hasta, quita_us, atras_us, mapa_falla_us;
     unsigned lento_us, coste_grande;
-    int sin_numero, sin_ficha, sin_aviso, contexto_cambia, todos_a_la_vista, trampa;
+    int sin_numero, sin_ficha, sin_aviso, contexto_cambia, todos_a_la_vista, trampa, sin_contador;
     int otro;      /* otro hilo con la lista siempre abierta: 1 = vacia; 2 = escribe en ella */
     int solo_otro; /* y el del escalador no esta */
     int calla;     /* al empezar a medir, los hilos dejan de escribir en su lista */
     unsigned puestos, ociosos;
-    uint64_t en_grande;
+    uint64_t en_grande, en_directa;
     uint64_t lecturas, prohibidas, filas_foto, filas_mirada;
     int mal_origen;
     char texto[65536];
@@ -57,15 +58,16 @@ static struct juego j;
 static uint64_t datos[DATOS_N / 8], monton[MONTON_N / 8];
 
 static const struct cro_zona zonas[] = {
-    { BASE, BASE + FIN_CODIGO, 0, 0, 1, 0, 0 },                 /* el codigo: ni leer */
-    { DATOS_EN, DATOS_EN + DATOS_N, 1, 1, 0, 1, 0 },
-    { REGISTROS, 0xfe0200000ull, 1, 1, 0, 0, 1 },
-    { MONTON_EN - 0x4000, MONTON_EN, 0, 0, 0, 1, 0 },           /* pagina de guarda */
-    { MONTON_EN, MONTON_EN + MONTON_N, 1, 1, 0, 0, 1 },      /* de aqui reparte el juego la memoria de sus hilos */
-    { MONTON_EN + MONTON_N, MONTON_EN + 2 * MONTON_N, 1, 1, 1, 1, 0 }, /* se lee pero es codigo */
-    { CTX_EN, CTX_EN + CTX_N * CTX_PASO, 1, 1, 0, 0, 1 },
-    { GRANDE_EN, GRANDE_EN + GRANDE_N, 1, 1, 0, 0, 1 },      /* solo con coste_grande: la busqueda dura */
-    { DE_LA_GPU, DE_LA_GPU + 0x10000000u, 1, 1, 0, 0, 1 },
+    { BASE, BASE + FIN_CODIGO, 0, 0, 1, 0 },                 /* el codigo: ni leer */
+    { DATOS_EN, DATOS_EN + DATOS_N, 1, 1, 0, 0 },
+    { MONTON_EN - 0x4000, MONTON_EN, 0, 0, 0, 0 },           /* pagina de guarda */
+    { MONTON_EN, MONTON_EN + MONTON_N, 1, 1, 0, 0 },         /* junto a las bibliotecas: aqui estan los hilos */
+    { MONTON_EN + MONTON_N, MONTON_EN + 2 * MONTON_N, 1, 1, 1, 0 }, /* se lee pero es codigo */
+    { GRANDE_EN, GRANDE_EN + GRANDE_N, 1, 1, 0, 0 },         /* solo con coste_grande: la busqueda dura */
+    { REGISTROS, 0xfe0200000ull, 1, 1, 0, 1 },
+    { CTX_EN, CTX_EN + CTX_N * CTX_PASO, 1, 1, 0, 1 },
+    { DIRECTA_EN, DIRECTA_EN + 0x10000000u, 1, 1, 0, 1 },    /* la directa no se recorre */
+    { DE_LA_GPU, DE_LA_GPU + 0x10000000u, 1, 1, 0, 1 },
 };
 #define ZONAS (int)(sizeof zonas / sizeof zonas[0])
 
@@ -135,20 +137,20 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
         j.prohibidas++;
         return -1;
     }
-    if ((j.cierra_us && j.us >= j.cierra_us && !j.cerrado_se_lee) || (j.quita_us && j.us >= j.quita_us && dir >= MONTON_EN && dir < CTX_EN))
+    if ((j.cierra_us && j.us >= j.cierra_us && !j.cerrado_se_lee) || (j.quita_us && j.us >= j.quita_us && dir >= MONTON_EN && dir < GRANDE_EN))
         return -1;
     if (dir >= DATOS_EN && dir < DATOS_EN + DATOS_N) {
         uint64_t d, f = foto(j.us, &d);
         f += d >= ESCALA_US;
         uint32_t *jitter = (uint32_t *)((uint8_t *)datos + PSSR_OBJETO - 0x0b32a000u + JITTER);
-        jitter[0] = j.sin_marca ? 5 : (uint32_t)(f % 32) + 1;
+        jitter[0] = j.sin_marca ? 5 : (uint32_t)(f % 32) * (j.sin_contador ? 3 : 1) + 1;
         jitter[-1] = j.trampa ? (j.us < TRAMPA_US ? (uint32_t)(f & 1) : 1) : 0; /* cambia igual que la marca, y un dia deja de hacerlo */
         jitter[4] = (uint32_t)(j.us / 3000);     /* cambia, pero demasiado para ser la marca */
         jitter[5] = (uint32_t)(j.us / 2000000);  /* y esta, demasiado poco */
         jitter[6] = (uint32_t)(j.us / 10000);    /* bien separada, pero cien veces por segundo */
         jitter[7] = (uint32_t)(f * 2 + (d >= ESCALA_US + 4000 || d < ESCALA_US)); /* dos veces por fotograma, seguidas */
         memcpy(a, (uint8_t *)datos + (dir - DATOS_EN), n);
-    } else if (dir >= MONTON_EN && dir < CTX_EN) {
+    } else if (dir >= MONTON_EN && dir < GRANDE_EN) {
         if (j.contexto_cambia) { /* el hilo solo tiene contexto mientras dibuja, y cada vez es otro */
             uint64_t d;
             const uint64_t f = foto(j.us, &d);
@@ -156,7 +158,10 @@ static int leer(void *ctx, uint64_t dir, void *a, size_t n)
             monton[(PRIMERO - LEC_CONTEXTO) / 8] = dibuja ? CTX_EN + f % j.hilos * CTX_PASO : 0;
         }
         memcpy(a, (uint8_t *)monton + (dir - MONTON_EN), n);
-    } else if (dir >= GRANDE_EN) {
+    } else if (dir >= DIRECTA_EN) {
+        memset(a, 0, n);
+        j.en_directa++;
+    } else if (dir >= GRANDE_EN && dir < REGISTROS) {
         memset(a, 0, n);
         j.en_grande++;
         j.us += j.coste_grande;
@@ -294,7 +299,7 @@ static enum cro_final corre(const char *nombre, struct juego como, struct cro_re
         pon_hilo(0x71000 + i * 0x100, i % 2 ? 0 : CTX_EN + (CTX_N - 1) * CTX_PASO);
     const struct cro_sistema s = { leer, mapa, hilos, abierto, ahora, esperar, linea, fila_foto, fila_mirada, NULL, BASE, "simulado" };
     const enum cro_final f = cro_mide(&s, r);
-    EXPECT(j.prohibidas == 0);
+    EXPECT(j.prohibidas == 0 && j.en_directa == 0);
     EXPECT(j.mal_origen == 0);
     EXPECT(strstr(j.texto, cro_texto(f)) && strstr(j.texto, "(simulado)"));
     if (getenv("CRO_TEXTO"))
@@ -425,7 +430,9 @@ static void prueba_busqueda_larga(void)
     EXPECT(corre("busqueda sin tiempo", g, &r) == CRO_SIEMPRE && strstr(j.texto, "se acaba el tiempo") && !strstr(j.texto, "buscando:"));
     g.coste_grande = 20000; /* tan lento que hay que mirar la marca tambien durante las esperas: el juego va bien */
     EXPECT(corre("busqueda muy lenta", g, &r) == CRO_SIEMPRE && !strstr(j.texto, "buscando:"));
-    g.coste_grande = 600, g.lento_desde = 12000000, g.lento_hasta = 400000000, g.lento_us = 40000;
+    g.sin_contador = 1; /* y entonces, si la marca no cuenta, cada cambio que no se mira se pierde */
+    EXPECT(corre("busqueda muy lenta sin contador", g, &r) == CRO_SIEMPRE && !strstr(j.texto, "buscando:") && strstr(j.texto, "NO es un contador"));
+    g.sin_contador = 0, g.coste_grande = 600, g.lento_desde = 12000000, g.lento_hasta = 400000000, g.lento_us = 40000;
     EXPECT(corre("va lento al buscar", g, &r) == CRO_ANOMALIA && !r.miradas && strstr(j.texto, "mientras se busca"));
     EXPECT(j.us < 12000000 + 16000000);
     g = nuevo(), g.ociosos = 200, g.lento_desde = 7500000, g.lento_hasta = 400000000, g.lento_us = 40000;
@@ -471,11 +478,11 @@ static void prueba_mapa(void)
     static struct cro_mapa m;
     caso = "mapa";
     m.zonas = 5;
-    m.zona[0] = (struct cro_zona){ 0x1000, 0x2000, 1, 1, 0, 1, 0 };
-    m.zona[1] = (struct cro_zona){ 0x2000, 0x3000, 1, 0, 0, 1, 0 };
-    m.zona[2] = (struct cro_zona){ 0x3000, 0x4000, 1, 0, 1, 1, 0 };
-    m.zona[3] = (struct cro_zona){ 0x8000, 0x9000, 1, 1, 0, 1, 0 };
-    m.zona[4] = (struct cro_zona){ 0xa000, 0xb000, 0, 0, 0, 1, 0 };
+    m.zona[0] = (struct cro_zona){ 0x1000, 0x2000, 1, 1, 0, 0 };
+    m.zona[1] = (struct cro_zona){ 0x2000, 0x3000, 1, 0, 0, 0 };
+    m.zona[2] = (struct cro_zona){ 0x3000, 0x4000, 1, 0, 1, 0 };
+    m.zona[3] = (struct cro_zona){ 0x8000, 0x9000, 1, 1, 0, 0 };
+    m.zona[4] = (struct cro_zona){ 0xa000, 0xb000, 0, 0, 0, 0 };
     EXPECT(!cro_permitido(&m, 0xa000, 8));
     EXPECT(cro_permitido(&m, 0x1000, 0x2000) && cro_permitido(&m, 0x1ff8, 16) && cro_permitido(&m, 0x8ff8, 8));
     EXPECT(!cro_permitido(&m, 0x2ff8, 16) && !cro_permitido(&m, 0x3000, 8) && !cro_permitido(&m, 0xff8, 16));

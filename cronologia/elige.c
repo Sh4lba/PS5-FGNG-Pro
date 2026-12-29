@@ -94,7 +94,9 @@ static int vueltas(const struct cro_sistema *s, struct cro_mapa *m, const struct
     for (uint32_t v = 0; v < cuantas; v++) {
         baraja(orden, n, &azar);
         for (uint32_t i = 0; i < n; i += GRUPO) {
-            const int e = espera_marca(s, m, marca, g, hasta);
+            int e = espera_marca(s, m, marca, g, hasta);
+            if (e > 0 && siguiente(&azar) % 2) /* si no, un hilo que dibuja uno de cada dos podria caer siempre en el otro */
+                e = espera_marca(s, m, marca, g, hasta);
             if (e <= 0)
                 return e;
             for (uint32_t k = i; k < i + GRUPO && k < n; k++)

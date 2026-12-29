@@ -29,7 +29,6 @@
 
 #define ESPERA_JUEGO_S 300
 #define PREPARATE_S    5
-#define TIPO_CORRIENTE 1 /* kve_type de la memoria corriente de un proceso (KVME_TYPE_DEFAULT) */
 #define TIPO_DIRECTA   4 /* KVME_TYPE_DEVICE: con este sale la memoria directa en el mapa del 29-dic */
 #define FILAS_BYTES    (16u << 20)
 
@@ -67,33 +66,43 @@ static int mapa(void *ctx, struct cro_zona *z, int max)
             break;
         z[n] = (struct cro_zona){ v->kve_start, v->kve_end, !!(v->kve_protection & KVME_PROT_READ),
                                   !!(v->kve_protection & KVME_PROT_WRITE), !!(v->kve_protection & KVME_PROT_EXEC),
-                                  v->kve_type == TIPO_CORRIENTE, v->kve_type == TIPO_DIRECTA };
+                                  v->kve_type == TIPO_DIRECTA };
         p += v->kve_structsize;
     }
     free(b);
     return n;
 }
 
-/* los numeros y nombres de los hilos del juego, de la lista de procesos del sistema */
-static int hilos(void *ctx, struct cro_hilo_sistema *h, int max)
+/* los numeros y nombres de los hilos del juego, de la lista de procesos del sistema. Pedir solo los suyos fallo en la
+ * tercera medicion; si vuelve a fallar, se pide la lista entera y se cogen los suyos */
+static int hilos_de(pid_t pid, int que, int cual, struct cro_hilo_sistema *h, int max)
 {
-    const struct consola *c = ctx;
-    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID | KERN_PROC_INC_THREAD, c->pid };
+    int mib[4] = { CTL_KERN, KERN_PROC, que, cual };
     size_t bytes = 0;
     int n = 0;
     uint8_t *b = lista(mib, &bytes);
     if (!b)
         return -1;
-    for (uint8_t *p = b; n < max && p + sizeof(struct kinfo_proc) <= b + bytes; n++) {
+    for (uint8_t *p = b; n < max && p + sizeof(struct kinfo_proc) <= b + bytes;) {
         const struct kinfo_proc *k = (const struct kinfo_proc *)p;
         if (k->ki_structsize <= 0)
             break;
-        h[n].numero = (uint32_t)k->ki_tid;
-        snprintf(h[n].nombre, sizeof h[n].nombre, "%.*s", (int)sizeof k->ki_tdname, k->ki_tdname);
+        if (k->ki_pid == pid) {
+            h[n].numero = (uint32_t)k->ki_tid;
+            snprintf(h[n].nombre, sizeof h[n].nombre, "%.*s", (int)sizeof k->ki_tdname, k->ki_tdname);
+            n++;
+        }
         p += k->ki_structsize;
     }
     free(b);
     return n;
+}
+
+static int hilos(void *ctx, struct cro_hilo_sistema *h, int max)
+{
+    const struct consola *c = ctx;
+    const int n = hilos_de(c->pid, KERN_PROC_PID | KERN_PROC_INC_THREAD, c->pid, h, max);
+    return n > 1 ? n : hilos_de(c->pid, KERN_PROC_ALL, 0, h, max);
 }
 
 static int abierto(void *ctx)

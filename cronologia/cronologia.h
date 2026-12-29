@@ -26,8 +26,7 @@
 struct cro_zona {
     uint64_t desde, hasta;
     int lee, escribe, ejecuta;
-    int propia;  /* memoria corriente del proceso: ni un archivo, ni memoria directa */
-    int directa; /* memoria directa: de ahi reparte el juego la suya, tambien la de sus hilos */
+    int directa; /* memoria directa, la que comparte con la GPU: 6,4 GiB en los que no hay hilos */
 };
 
 struct cro_hilo_sistema {
