@@ -50,6 +50,7 @@ struct juego {
     unsigned sin_cambios_desde, sin_cambios_hasta, otro_registro_ms, rechaza_desde;
     const char *no_encuentra;
     int no_registra, no_reserva, pantallas, pantallas2;
+    unsigned reserva_ms, registro_ms; /* en la consola registra antes de pedir la reserva (29 de diciembre, 09:15) */
     void (*a_los_20)(void); /* algo que le pasa al juego a los 20 s, con la memoria tomada y el nucleo aun fuera */
     uint64_t formato, formato2;
     uint32_t lista[4096];
@@ -279,11 +280,13 @@ static void vive(void)
     uint64_t fisica = 0;
     jg->ms++;
     reloj_de_prueba += 1000000;
-    if (jg->ms == 700 && !jg->no_reserva) {
+    if (jg->ms == jg->reserva_ms && !jg->no_reserva) {
         EXPECT(llama(ENLACE_ALLOC_DIRECT, 0, 0, 27 * ENT_MIB, 0, 0, DIR(&fisica), 0, 0) == 0);
-        EXPECT(llama(ENLACE_AMPR_GIVE, 1, 2, RESERVA, 4, 5, DIR(&fisica), 0, 0) == 0);
+        const uint64_t rc = llama(ENLACE_AMPR_GIVE, 1, 2, RESERVA, 4, 5, DIR(&fisica), 0, 0);
+        EXPECT(rc == 0 || so.niega_bytes);
+        jg->muerto = rc != 0; /* sin su reserva el juego no puede seguir */
     }
-    if (jg->ms == 1500 && !jg->no_registra)
+    if (jg->ms == jg->registro_ms && !jg->no_registra)
         registra(jg->formato);
     if (jg->otro_registro_ms && jg->ms == jg->otro_registro_ms) {
         jg->pantallas = jg->pantallas2 ? jg->pantallas2 : jg->pantallas;
@@ -292,7 +295,7 @@ static void vive(void)
     if (jg->a_los_20 && jg->ms == 20000)
         jg->a_los_20();
     const int quieto = jg->sin_cambios_desde && jg->ms >= jg->sin_cambios_desde && jg->ms < jg->sin_cambios_hasta;
-    if (jg->ms > 1600 && !jg->no_registra && jg->ms % PERIODO_MS == 0 && !quieto)
+    if (jg->ms > jg->registro_ms + 100 && !jg->no_registra && jg->ms % PERIODO_MS == 0 && !quieto)
         cambia_imagen();
     if (jg->rechaza_desde && jg->ms >= jg->rechaza_desde)
         *en(RECHAZADO) = 1;
@@ -430,6 +433,7 @@ static void juego_nuevo(void)
     /* las dos pantallas del juego: sin permiso de nada, para que cualquier toque se note */
     j.trozo_de_pantalla = DIR(mmap(NULL, 0x8000000, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0));
     j.pantallas = 2;
+    j.registro_ms = 700, j.reserva_ms = 1500;
     j.formato = 0x8100070422000000ull;
     pon64(PSSR_TABLA + ENTRADA_EJECUTAR * 8, j.base + PSSR_FUNCION);
     pon64(TAA2U_TABLA + ENTRADA_EJECUTAR * 8, j.base + TAA2U_FUNCION);

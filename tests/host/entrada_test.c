@@ -172,7 +172,7 @@ static void sin_entrar(unsigned n)
     else if (n == 6)
         so.niega_map = 3;
     else if (n == 7)
-        so.niega_bytes = RESERVA - CP_RECORTE; /* el sistema solo da la entera: no hay hueco */
+        so.niega_bytes = RESERVA - CP_RECORTE, jg->reserva_ms = 700, jg->registro_ms = 1500; /* solo da la entera: no hay hueco */
     else if (n == 8)
         jg->no_registra = 1;
     else if (n == 9)
@@ -199,6 +199,15 @@ static void se_cierra(unsigned n)
     EXPECT(n != 10 || dice("ya superadas las comprobaciones"));
 }
 
+/* El riesgo del orden de la consola: FGNG ya tiene lo suyo cuando el juego pide su reserva. Si el sistema negara la
+ * recortada, la entera no cabe, y el juego se cierra solo */
+static void niega_el_recorte(unsigned nada)
+{
+    (void)nada;
+    so.niega_bytes = RESERVA - CP_RECORTE;
+    EXPECT(prueba() == ENT_CERRADO && !gfx.dibujos && jg->escrituras == DE_ARRANQUE && tomadas() == 7);
+}
+
 /* el juego deja de cambiar de imagen con el nucleo dentro (una carga larga) */
 static void quieto(unsigned n)
 {
@@ -219,6 +228,11 @@ static void no_se_para(unsigned n)
     sigue_jugando();
 }
 
+static struct cp_bloque *bloque_escrito(void)
+{
+    return (struct cp_bloque *)(void *)en(ENT_LANZAMIENTO_EN);
+}
+
 static void otras(unsigned n)
 {
     if (n == 0) { /* registra dos veces, la segunda en 10 bits */
@@ -230,6 +244,13 @@ static void otras(unsigned n)
     } else if (n == 2) {
         jg->rechaza_desde = 300000;
         EXPECT(prueba() == ENT_MEMORIA_JUSTA && gfx.dibujos == 100 && cambio_suyo());
+    } else if (n == 7) { /* tarda mas en registrar que lo que se espera despues a la reserva */
+        jg->registro_ms = 100000, jg->reserva_ms = 130000;
+        EXPECT(prueba() == ENT_CONSEGUIDO);
+    } else if (n >= 4) { /* el otro orden, a la vez, y una reserva que tarda medio minuto */
+        jg->reserva_ms = n == 4 ? 700 : n == 5 ? 1500 : 31500;
+        jg->registro_ms = 1500;
+        EXPECT(prueba() == ENT_CONSEGUIDO && bloque_escrito()->recortadas == 1 && gfx.dibujos == 100);
     } else {
         pon64(MAXIMO, 5700 * ENT_MIB);
         EXPECT(prueba() == ENT_MEMORIA_JUSTA && cambio_suyo());
@@ -243,10 +264,6 @@ static uint64_t f_de_otro(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64
 static void otro_cambia_el_puntero(void)
 {
     pon64(ENLACE_CAMBIO, DIR(f_de_otro));
-}
-static struct cp_bloque *bloque_escrito(void)
-{
-    return (struct cp_bloque *)(void *)en(ENT_LANZAMIENTO_EN);
 }
 static void nucleo_en_el_juego(void)
 {
@@ -364,11 +381,12 @@ int main(int n, char **a)
         aparte("sin entrar", sin_entrar, i);
     for (unsigned i = 0; i < 11; i++)
         aparte("se cierra", se_cierra, i);
+    aparte("niega el recorte", niega_el_recorte, 0);
     for (unsigned i = 0; i < 3; i++)
         aparte("quieto", quieto, i);
     for (unsigned i = 0; i < 2; i++)
         aparte("no se para", no_se_para, i);
-    for (unsigned i = 0; i < 4; i++)
+    for (unsigned i = 0; i < 8; i++)
         aparte("otras", otras, i);
     for (unsigned i = 0; i < 5; i++)
         aparte("cambia antes", cambia_antes, i);

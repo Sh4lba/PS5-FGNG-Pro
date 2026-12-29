@@ -27,6 +27,26 @@ static uint64_t funcion_fgng(void *ctx, const char *biblioteca, const char *nomb
     return en > 0 ? (uint64_t)en : 0;
 }
 
+/* ejecutable() de consola.h y, si no sale, que contesta el sistema: es una de las preguntas de esta prueba */
+static int ejecutable_fgng(void *ctx, uint64_t dir, size_t n, int si)
+{
+    struct consola *c = ctx;
+    char t[160];
+    if (ejecutable(ctx, dir, n, si) == 0)
+        return 0;
+    if (!sigue_parado(c) || !ficha_buena(c->pid)) {
+        linea(ctx, "permiso: el juego no sigue parado");
+        return -1;
+    }
+    errno = 0;
+    const int rc = kernel_mprotect(c->pid, (intptr_t)dir, n, PROT_READ | PROT_WRITE | (si ? PROT_EXEC : 0)), e = errno;
+    const int visto = permiso(c->pid, dir, dir + n, si);
+    snprintf(t, sizeof t, "permiso: en %#llx, %zu bytes, el sistema contesta %d (%s); el mapa del juego %s", (unsigned long long)dir, n, rc,
+             strerror(e), visto ? "lo muestra" : "no lo muestra");
+    linea(ctx, t);
+    return rc == 0 && visto ? 0 : -1;
+}
+
 static const char *texto_final(enum ent_final f)
 {
     switch (f) {
@@ -78,7 +98,7 @@ int main(void)
     const struct ent_piezas p = { ent_lanza_bin, ng_stub_bin, ng_core_img, ent_lanza_bin_len, ng_stub_bin_len, ng_core_img_len,
                                   sceKernelGetTscFrequency() };
     const struct arr_sistema s = { .leer = leer, .escribir = escribir, .funcion = funcion_fgng, .parar = parar, .seguir = seguir,
-                                   .ejecutable = ejecutable, .abierto = abierto, .esperar = esperar, .linea = linea, .aviso = aviso,
+                                   .ejecutable = ejecutable_fgng, .abierto = abierto, .esperar = esperar, .linea = linea, .aviso = aviso,
                                    .ctx = c, .base = c->base, .memoria_fin = (uint64_t)sceKernelGetDirectMemorySize() };
     const enum ent_final final = ent_prueba(&s, &p);
     if (c->informe)

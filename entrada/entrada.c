@@ -7,6 +7,7 @@
 
 #define REGISTRO_MS   180000u /* lo que se espera a que el juego registre sus pantallas */
 #define REGISTRO_CADA 50u
+#define RESERVA_MS    60000u  /* y, ya registradas, a que pida su reserva de video */
 #define CALMA_MS      45000u  /* desde el registro hasta meter el nucleo: el juego en sus presentaciones o en el menu */
 #define CALMA_CADA    500u
 #define VIGILA_MS     600000u
@@ -30,17 +31,24 @@ static enum ent_final cerrado(const struct arr_sistema *s, const struct cp_bloqu
     return ENT_CERRADO;
 }
 
-/* hasta que el juego registra sus pantallas y la pieza acaba. 1 = acabado, 0 = no las registro, -1 = cerrado */
-static int espera_registro(const struct arr_sistema *s, struct cp_bloque *b, unsigned *ms)
+/* Hasta que el juego ha hecho las dos cosas: registrar sus pantallas y pedir su reserva de video. En la consola registra
+ * primero (29 de diciembre, 09:15); se admite cualquier orden. 1 = registradas, 0 = no las registro, -1 = cerrado */
+static int espera_arranque(const struct arr_sistema *s, struct cp_bloque *b, unsigned *ms)
 {
-    for (*ms = 0; *ms < REGISTRO_MS; *ms += REGISTRO_CADA) {
+    int registradas = 0;
+    for (unsigned t = 0; t < (registradas ? RESERVA_MS : REGISTRO_MS); t += REGISTRO_CADA, *ms += REGISTRO_CADA) {
         if (!s->abierto(s->ctx))
             return -1;
-        if (mira(s, b) == 0 && (b->l.expand_calls || b->l.fallback || b->l.take_rc))
+        const int visto = mira(s, b) == 0;
+        if (!registradas && visto && (b->l.expand_calls || b->l.fallback || b->l.take_rc))
+            registradas = 1, t = 0;
+        if (registradas && b->reservas)
             return 1;
         s->esperar(s->ctx, REGISTRO_CADA);
     }
-    return 0;
+    if (registradas && !b->reservas)
+        ent_di(s, "el juego no ha pedido su reserva de video en %u s", RESERVA_MS / 1000);
+    return registradas;
 }
 
 static void cuenta_arranque(const struct arr_sistema *s, const struct cp_bloque *b, unsigned ms)
@@ -48,6 +56,8 @@ static void cuenta_arranque(const struct arr_sistema *s, const struct cp_bloque 
     ent_di(s, "a los %u s: reserva recortada %u de %u (negativa %#x); bloques %u de %u (negativa %#x); memoria del nucleo %s (%#x)",
            ms / 1000, b->recortadas, b->reservas, (unsigned)b->recorte_rc, b->l.blocks, NG_LAUNCH_BLOCKS, (unsigned)b->l.take_rc,
            b->nucleo_en ? "tomada" : "NO", (unsigned)b->nucleo_rc);
+    ent_di(s, "sitio en la memoria fisica: bloques desde %#" PRIx64 " hasta %#" PRIx64 ", nucleo %#" PRIx64 " (a la vista en %#" PRIx64 ")",
+           b->l.block_phys[0], b->l.block_phys[NG_LAUNCH_BLOCKS - 1], b->nucleo_fisica, b->nucleo_en);
     ent_di(s, "pantallas: %u del juego y %s de FGNG (respuesta %#x, negadas %u); formato %#x, %ux%u", b->l.game_count,
            b->l.expanded ? "las cuatro" : "ninguna", (unsigned)b->l.expand_rc, b->l.fallback, (unsigned)(b->l.attribute[4] >> 56),
            (unsigned)(b->l.attribute[1] >> 32), (unsigned)b->l.attribute[2]);
@@ -108,10 +118,10 @@ static enum ent_final pasos(const struct arr_sistema *s, const struct ent_piezas
     memset(&b, 0, sizeof b);
     if (ent_engancha(s, p, &plan, &final) != 0)
         return final;
-    ent_di(s, "piezas dentro; esperando a que el juego registre sus pantallas");
-    const int visto = espera_registro(s, &b, &ms);
+    ent_di(s, "piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video");
+    const int visto = espera_arranque(s, &b, &ms);
     if (visto < 0)
-        return cerrado(s, &b, ms, "antes de registrar sus pantallas");
+        return cerrado(s, &b, ms, "antes de registrar sus pantallas y pedir su memoria");
     if (!visto)
         return ENT_SIN_REGISTRO;
     cuenta_arranque(s, &b, ms);

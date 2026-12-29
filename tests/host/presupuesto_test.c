@@ -42,8 +42,14 @@ static struct ng_shared fgng;
 
 /* --- el juego: lo que pidio en la consola, en su orden (registros/consola-20261229-arranque1 y -arranque2). Lo que hay
  * antes de la reserva y justo despues no se vio pedir: sale de los huecos entre las direcciones --- */
-enum { TRAS_LA_RESERVA, TRAS_LO_NO_VISTO, TRAS_68, AL_FINAL, MOMENTOS };
-static const char *const momento[MOMENTOS] = { "tras la reserva", "tras 18 MiB del juego", "tras 86 MiB del juego", "tras 152 MiB del juego" };
+enum { TRAS_LA_RESERVA, TRAS_LO_NO_VISTO, TRAS_68, AL_FINAL, TRAS_3143, TRAS_998, TRAS_1043, TRAS_875, MOMENTOS };
+/* En la consola el juego registra ANTES de pedir su reserva (29-dic, 09:15), y despues del trozo de 3143 MiB, que es donde
+ * tiene sus pantallas. Entre ese y la reserva no se sabe donde: se prueban los cuatro sitios. Los cuatro primeros momentos son
+ * los que supuse antes de verlo */
+
+static const char *const momento[MOMENTOS] = { "tras la reserva", "tras 18 MiB del juego", "tras 86 MiB del juego", "tras 152 MiB del juego",
+                                               "antes de la reserva: tras 3143 MiB", "antes de la reserva: tras 998 MiB",
+                                               "antes de la reserva: tras 1043 MiB", "antes de la reserva: tras 875 MiB" };
 struct sitios {
     uint64_t video, no_visto, p68, p66;
 };
@@ -102,8 +108,11 @@ static struct sitios arranca_juego(int cuando)
 {
     struct sitios s = { ~0ull, 0, 0, 0 };
     static const uint64_t antes[] = { 1207, 3143, 998, 1043, 875 };
-    for (unsigned i = 0; i < sizeof antes / sizeof antes[0]; i++)
+    for (unsigned i = 0; i < sizeof antes / sizeof antes[0]; i++) {
         juego_pide_a(antes[i], 0x10000);
+        if (i && cuando == TRAS_3143 + (int)i - 1)
+            registra_pantallas();
+    }
     cp_reserva(0, DIR_TODO, VIDEO_MIB * MIB, DOS, 0, DIR(&s.video));
     if (cuando == TRAS_LA_RESERVA)
         registra_pantallas();
@@ -261,16 +270,17 @@ static uint32_t minimo(int fsr3, int interfaz, uint32_t ancho, uint32_t alto)
     return 0;
 }
 
-/* cuanto puede pedir el juego despues de arrancar, y antes de que FGNG genere, sin que FGNG se quede sin ello */
+/* cuanto puede pedir el juego despues de arrancar, y antes de que FGNG genere, sin que FGNG se quede sin ello: en el peor
+ * de los momentos */
 static uint32_t aguanta(uint32_t recorte, int fsr3, int interfaz)
 {
-    uint32_t mas = 0;
-    for (;; mas += 2) {
-        const struct caso c = { recorte, AL_FINAL, fsr3, interfaz, 2560, 1440, mas };
-        const struct salida s = corre(&c);
-        if (!entero(&c, &s) || s.juego_negado)
-            return mas ? mas - 2 : 0;
-    }
+    for (uint32_t mas = 0;; mas += 2)
+        for (int cuando = 0; cuando < MOMENTOS; cuando++) {
+            const struct caso c = { recorte, cuando, fsr3, interfaz, 2560, 1440, mas };
+            const struct salida s = corre(&c);
+            if (!entero(&c, &s) || s.juego_negado)
+                return mas ? mas - 2 : 0;
+        }
 }
 
 static void prueba_margen(const char *carpeta)
@@ -340,12 +350,12 @@ static void prueba_errores(const char *carpeta)
 
 /* el generador se para, vuelve y cambia de resolucion miles de veces: no se pierde memoria. Segun por que resolucion empiece
  * puede quedarse sin sitio: las mascaras se ponen justo encima de lo suyo, y FGNG solo pide de nuevo cuando necesita mas */
-static uint32_t muchas_veces(uint32_t recorte, int empieza_a_1440, int ultimo_hueco, unsigned vueltas, uint32_t *malas)
+static uint32_t muchas_veces(uint32_t recorte, int cuando, int empieza_a_1440, int ultimo_hueco, unsigned vueltas, uint32_t *malas)
 {
     static const uint32_t lados[][2] = { { 2560, 1440 }, { 1920, 1080 }, { 1280, 720 }, { 2240, 1260 } };
     prepara(recorte);
     directa.ultimo_hueco = ultimo_hueco;
-    arranca_juego(AL_FINAL);
+    arranca_juego(cuando);
     EXPECT(trozo_nucleo(&fgng) == 0);
     const uint64_t mayor = dir_mayor(DOS), suma = dir_suma_libre();
     uint32_t azar = 1, negadas = 0;
@@ -377,7 +387,12 @@ static void prueba_muchas_veces(const char *carpeta)
             const int k = j & 1, ultimo = j >> 1;
             const unsigned vueltas = 5000;
             uint32_t malas = 0;
-            const uint32_t n = muchas_veces(recortes[r], k, ultimo, vueltas, &malas);
+            uint32_t n = muchas_veces(recortes[r], AL_FINAL, k, ultimo, vueltas, &malas);
+            for (int cuando = TRAS_3143; cuando < MOMENTOS; cuando++) { /* la cifra que cuenta: la peor */
+                uint32_t mal = 0;
+                const uint32_t otra = muchas_veces(recortes[r], cuando, k, ultimo, vueltas, &mal);
+                n = otra > n ? otra : n, malas += mal;
+            }
             if (f)
                 fprintf(f, "simulado,%u,%s,%s,%u,%u,%s\n", recortes[r], ultimo ? "el ultimo" : "el primero", k ? "2560x1440" : "cualquiera", vueltas, n, si(malas != 0));
             if (!ultimo)
