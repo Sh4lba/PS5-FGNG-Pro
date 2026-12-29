@@ -169,7 +169,15 @@ static enum paso pon_generacion(struct marcha *d, int si)
     return d->s->abierto(d->s->ctx) ? retirate(d, "no se ha podido cambiar un ajuste del nucleo") : JUEGO_CERRADO;
 }
 
-/* el unico sitio de este programa que quita la espera */
+#ifdef INT_SIN_GENERAR
+/* el programa que no genera no lleva dentro el codigo que quita la espera */
+static enum paso genera(struct marcha *d)
+{
+    (void)pon_generacion, (void)tramo;
+    return retirate(d, "este programa no genera");
+}
+#else
+/* el unico sitio que quita la espera */
 static enum paso genera(struct marcha *d)
 {
     const uint32_t ya = 0;
@@ -186,6 +194,7 @@ static enum paso genera(struct marcha *d)
     }
     return p;
 }
+#endif
 
 static void cuenta_suma(const struct arr_sistema *s, const char *nombre, const struct int_suma *t)
 {

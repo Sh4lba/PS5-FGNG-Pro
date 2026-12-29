@@ -6,6 +6,9 @@
 #ifndef INT_GENERA
 #define INT_GENERA 0
 #endif
+#if INT_GENERA && defined(INT_SIN_GENERAR)
+#error "o genera, o no lleva con que generar"
+#endif
 #define ENT_SOLO_CONSOLA
 #define ETIQUETA "[integra] "
 #include "../entrada/ps5.c"

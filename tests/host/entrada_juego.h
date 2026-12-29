@@ -407,6 +407,9 @@ static int parar(void *ctx)
 {
     (void)ctx;
     jg->paradas++;
+#ifdef AL_PARAR
+    AL_PARAR();
+#endif
     jg->parado = !jg->muerto && (!jg->no_para_desde || jg->paradas < jg->no_para_desde);
     return jg->parado ? 0 : -1;
 }

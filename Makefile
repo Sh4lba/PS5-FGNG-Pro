@@ -1141,13 +1141,16 @@ $(INT)/gen/escala_bin.c: $(BUILD)/release/core/applystub.bin tools/bin2c.py
 $(INT)/gen/nucleo_img.c: $(INT)/core/core.img tools/bin2c.py
 	@mkdir -p $(@D)
 	$(PY) tools/bin2c.py int_nucleo_img $< $@
-$(INT)/integra-espera.elf: INT_GENERA := 0
+$(INT)/integra-espera.elf: INT_GENERA := 0 -DINT_SIN_GENERAR
 $(INT)/integra-GENERA.elf: INT_GENERA := 1
 $(INT)/integra-espera.elf $(INT)/integra-GENERA.elf: integra/ps5.c entrada/ps5.c $(INT_C) $(INT_H) $(INT_GEN) arranque/consola.h \
         sonda/comun_ps5.h loader/access.h loader/hold.h $(BUILD)/host/integra_test.ok
 	@test -n "$(PS5_PAYLOAD_SDK)" || { echo "set PS5_PAYLOAD_SDK (ps5-payload-dev SDK)"; exit 1; }
 	$(PS5_PAYLOAD_SDK)/bin/prospero-clang $(WARN) -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -DINT_GENERA=$(INT_GENERA) -o $@ integra/ps5.c \
 	    $(INT_C) common/ng_switch.c $(INT_GEN)
+	@# el de espera no lleva el codigo que quita la espera; el otro si
+	@if LC_ALL=C grep -aq "espera quitada en el segundo" $@; then test "$@" = "$(INT)/integra-GENERA.elf"; else test "$@" = "$(INT)/integra-espera.elf"; fi \
+	    || { echo "$@: el codigo que genera no esta donde toca"; rm -f $@; exit 1; }
 
 $(BUILD)/host/integra_test.ok: tests/host/integra_test.c tests/host/integra_gpu.h tests/host/entrada_gpu.h tests/host/entrada_juego.h tests/host/pantalla_vrr.h \
                                $(INT_C) $(INT_H) compacto/lanza.c $(INT_NAT)/.ok $(BUILD)/compacto/lanza.bin $(BUILD)/release/core/stub.bin \

@@ -20,6 +20,8 @@ static int32_t f_duerme(uint32_t us);
 static void usa_escalador(void);
 static int toca_cambio(void);
 static void pon_ventana(uint64_t en);
+static void al_parar(void);
+#define AL_PARAR al_parar
 static int lee_cuenta(uint64_t dir, void *a, size_t n);
 static void muda_cuenta(uint32_t p, void *a, size_t n);
 #define LEE_OTRA_COSA lee_cuenta
@@ -51,6 +53,7 @@ static struct {
     unsigned llamadas, otra_medida_ms;
     void (*a_media)(void);
     unsigned a_media_ms;
+    int suelta_al_conectar; /* alguien quita la espera del nucleo justo antes de que el cargador conecte lo suyo */
 } mio;
 
 static int datos_del_nucleo_en_prueba(void)
@@ -71,6 +74,12 @@ static void pon_ventana(uint64_t en)
 static int del_juego(uint64_t en, uint64_t bytes)
 {
     return (en >= jg->trozo_de_pantalla && en + bytes <= jg->trozo_de_pantalla + 0x8000000) || en == 0x4000000000ull || en == 0x4800000000ull;
+}
+
+static void al_parar(void)
+{
+    if (mio.suelta_al_conectar && datos_fgng()->copy == NG_COPY_HELD && !jg->muerto)
+        ((struct ng_shared *)(uintptr_t)datos_fgng())->fg_hold = 0, mio.suelta_al_conectar = 0;
 }
 
 /* En la consola la cuenta del reparto esta en la memoria del nucleo. Aqui el nucleo es parte de este programa: el cargador la encuentra al
@@ -553,9 +562,21 @@ static void de_otro(void)
 {
     pon64(INT_PUNTERO_ESCALA, jg->base + TAA2U_FUNCION);
 }
+static void hueco_con_algo(void)
+{
+    *(uint8_t *)en(INT_ESCALA_EN + INT_ESCALA_MAX - 1) = 0x90;
+}
 static void ya_ocupado(unsigned n)
 {
     prepara(30);
+    if (n >= 2) {
+        mio.suelta_al_conectar = n == 3;
+        jg->a_los_20 = n == 2 ? hueco_con_algo : NULL;
+        se_retira("conectar");
+        EXPECT(strstr(jg->texto, n == 2 ? "no esta vacio" : "ya no esta en espera") && !gp.interpolados && !so.ritmos);
+        EXPECT(n != 2 || *(uint8_t *)en(INT_ESCALA_EN + INT_ESCALA_MAX - 1) == 0x90);
+        return;
+    }
     if (n == 0) {
         memcpy(en(PASO), &(uint32_t){ 0x3c888889u }, 4);
         se_retira("conectar");
@@ -588,6 +609,9 @@ static void cuentas(unsigned n)
     const double gpu = res.con.gpu_ms / res.con.con_gpu, de_verdad = gp.gastado_ns / 1e6 / datos_fgng()->show_flips;
     EXPECT(con > latencia_simulada(1) - 2 && con < latencia_simulada(1) + 2 && sin > latencia_simulada(0) - 2 && sin < latencia_simulada(0) + 2);
     EXPECT(gpu > de_verdad * 0.97 && gpu < de_verdad * 1.03);
+    const double suman = res.con.reales + res.con.interpolados + res.con.copias + res.con.mezclas;
+    EXPECT(res.con.mostrados > suman * 0.99 && res.con.mostrados < suman * 1.01);
+    EXPECT(datos_fgng()->rate_restore == 1 && datos_fgng()->rate_restore_own && !datos_fgng()->rate_restore_rc);
     const double vistos = gp.interpolados, hechos = datos_fgng()->warp_frames + datos_fgng()->real_frames + datos_fgng()->mix_frames;
     EXPECT(vistos > hechos * 0.995 && vistos <= hechos);
 }
@@ -619,8 +643,10 @@ int main(int argc, char **argv)
     if (getenv("VER")) {
         juego_nuevo();
         prepara(getenv("GPU") ? atof(getenv("GPU")) : 32.4);
+        gp.ng_ms = getenv("COSTE") ? atof(getenv("COSTE")) : gp.ng_ms;
         integra(atoi(getenv("VER")));
         printf("%s", jg->texto);
+        printf("escrituras %u, paradas %u\n", jg->escrituras, jg->paradas);
         printf("simulado: %u reales, %u interpolados, desorden %u, rotas %u y %u (con FGNG %u), latencia sin %.1f y con %.1f ms, pasos del hilo %llu\n", gp.reales, gp.interpolados,
                gp.desorden, gp.a_medias, gp.rotas, gp.rotas_ng, latencia_simulada(0), latencia_simulada(1), (unsigned long long)hilo.pasos);
         const struct ng_shared *n = datos_fgng();
@@ -638,7 +664,7 @@ int main(int argc, char **argv)
         { "sin partida", sin_partida, 1 }, { "muy lento", muy_lento, 1 }, { "gpu parada", gpu_parada, 1 }, { "juego quieto", juego_quieto, 2 },
         { "niega", niega, 4 }, { "sin memoria", sin_memoria, 2 }, { "imagen de 8 bits", imagen_de_8_bits, 1 },
         { "sin sitio en la lista", sin_sitio_en_la_lista, 1 }, { "piden parar", piden, 3 }, { "se cierra", se_cierra, 11 },
-        { "no encuentra", no_encuentra, 4 }, { "ya ocupado", ya_ocupado, 2 }, { "falla", falla, 100 }, { "no para", no_para, 40 },
+        { "no encuentra", no_encuentra, 4 }, { "ya ocupado", ya_ocupado, 4 }, { "falla", falla, 84 }, { "no para", no_para, 18 },
     };
     const char *const solo = getenv("CASO");
     for (unsigned k = 0; k < sizeof lista / sizeof lista[0]; k++)
