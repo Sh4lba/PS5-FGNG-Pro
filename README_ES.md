@@ -99,7 +99,7 @@ Archivos del original con cambios: `Makefile`, `common/ng_game.h`, `games/games.
 
 ## Compilar
 
-Lo mismo que el original, más un SDK cuyo código de arranque conozca el firmware 14.23.
+Lo mismo que el original, más un SDK cuyo código de arranque conozca el firmware 14.23. La [guía](docs/fork/REPLICAR.md#las-versiones-usadas) da las versiones exactas del SDK y del compilador.
 
 ```bash
 make prototipo-ps5

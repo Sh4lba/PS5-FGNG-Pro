@@ -7,6 +7,7 @@ Work done up to 29 December 2026. *Trabajo hecho hasta el 29 de diciembre de 202
 **Added / Añadido**
 - Compiled programs with checksums, on the [releases page](https://github.com/Sh4lba/PS5-FGNG-Pro/releases). *Programas compilados, con sus sumas.*
 - Replication guide, general report and full notebook (`docs/fork/`). *Guía para repetirlo, informe general e informe interno.*
+- Exact versions of the SDK and the compiler, in the replication guide. *Versiones exactas del SDK y del compilador, en la guía.*
 - Raw logs of the console and of the Mac tests, without identifiers (`registros/`). *Registros en bruto, sin identificadores.*
 - Scripts to package the prototype and to send a test to the console once. *Guiones para empaquetar el prototipo y para enviar una prueba a la consola una sola vez.*
 - Guide to the tables ([`data/README.md`](data/README.md)) and the scripts that make them (`herramientas/`). *Guía de las tablas y los guiones que las hacen.*

@@ -99,7 +99,7 @@ Upstream files with changes: `Makefile`, `common/ng_game.h`, `games/games.c`, `l
 
 ## Building
 
-Same requirements as upstream, plus an SDK whose start-up code knows firmware 14.23.
+Same requirements as upstream, plus an SDK whose start-up code knows firmware 14.23. The [guide](docs/fork/REPLICATE.md#the-versions-used) gives the exact versions of the SDK and the compiler.
 
 ```bash
 make prototipo-ps5

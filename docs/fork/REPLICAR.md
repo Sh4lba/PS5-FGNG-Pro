@@ -95,9 +95,27 @@ El registro del sistema se vacía al leerlo: guarda la primera lectura.
 
 ## Compilarlos tú
 
+### Las versiones usadas
+
+| Pieza | Versión |
+|---|---|
+| SDK | [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk/tree/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0), commit `dfcd88c` (18-12-2026), sin cambios |
+| Compilador y enlazador | clang y LLD **18.1.8** (`brew install llvm@18`) |
+| Para empaquetar las aplicaciones | [ps5-native-app-boilerplate](https://github.com/drakmor/ps5-native-app-boilerplate), commit `470695e`, y zlib 1.3.2 |
+| Ordenador | Un Mac con Apple Silicon |
+
+Con un LLVM más nuevo una de las piezas no cabe en su sitio. El SDK tiene que conocer el firmware de la consola; este llega hasta el 14.42, pero aquí solo se ha probado el 14.23.
+
+### Las órdenes
+
+Desde la carpeta de este repositorio. En un Mac escribe antes `bash`, porque algunos guiones no encuentran su carpeta con la terminal de fábrica (zsh).
+
 ```bash
 source herramientas/entorno.sh
-export PS5_PAYLOAD_SDK=/ruta/al/sdk
+git clone https://github.com/ps5-payload-dev/sdk.git ../sdk-fuente
+git -C ../sdk-fuente checkout dfcd88c
+make -C ../sdk-fuente DESTDIR="$PWD/../sdk-ps5" install
+export PS5_PAYLOAD_SDK="$PWD/../sdk-ps5"
 make loader sonda arranque lectura cronologia seguimiento entrada carga integra
 make prototipo-ps5 vrr-ps5
 ```

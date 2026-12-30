@@ -95,9 +95,27 @@ The system log empties when it is read: keep the first reading.
 
 ## Building them yourself
 
+### The versions used
+
+| Part | Version |
+|---|---|
+| SDK | [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk/tree/dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0), commit `dfcd88c` (18 December 2026), unchanged |
+| Compiler and linker | clang and LLD **18.1.8** (`brew install llvm@18`) |
+| To package the applications | [ps5-native-app-boilerplate](https://github.com/drakmor/ps5-native-app-boilerplate), commit `470695e`, and zlib 1.3.2 |
+| Computer | A Mac with Apple Silicon |
+
+With a newer LLVM one of the pieces does not fit in its place. The SDK has to know the console's firmware; this one goes up to 14.42, but only 14.23 was tried here.
+
+### The commands
+
+From this repository's folder. On a Mac type `bash` first, because some scripts do not find their folder from the default terminal shell (zsh).
+
 ```bash
 source herramientas/entorno.sh
-export PS5_PAYLOAD_SDK=/path/to/sdk
+git clone https://github.com/ps5-payload-dev/sdk.git ../sdk-fuente
+git -C ../sdk-fuente checkout dfcd88c
+make -C ../sdk-fuente DESTDIR="$PWD/../sdk-ps5" install
+export PS5_PAYLOAD_SDK="$PWD/../sdk-ps5"
 make loader sonda arranque lectura cronologia seguimiento entrada carga integra
 make prototipo-ps5 vrr-ps5
 ```
