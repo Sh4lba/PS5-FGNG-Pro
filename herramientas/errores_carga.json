@@ -1,0 +1,174 @@
+{
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -DCP_EN_EL_MAC -DCAR_EN_EL_MAC -DCAR_SHADER='\"build/carga/carga.ngs\"' -Icore -o t tests/host/carga_test.c carga/carga.c carga/juzga.c carga/salida.c entrada/engancha.c entrada/nucleo.c carga/pieza.c compacto/lanza.c gpu/ng_gpu_words.c build/entrada/nativo/stub.o && perl -e 'alarm 60; exec @ARGV' env AL_PRIMERO=1 ./t build/compacto/lanza.bin build/release/core/stub.bin build/carga/pieza.img",
+ "archivos": [
+  "carga",
+  "entrada",
+  "compacto",
+  "arranque",
+  "sonda",
+  "common",
+  "core",
+  "gpu",
+  "tests/host/carga_test.c",
+  "tests/host/carga_gpu.h",
+  "tests/host/entrada_juego.h",
+  "build/entrada/nativo/stub.o",
+  "build/compacto/lanza.bin",
+  "build/release/core/stub.bin",
+  "build/carga/pieza.img",
+  "build/carga/carga.ngs",
+  "switches"
+ ],
+ "errores": [
+  {
+   "nombre": "la pieza cambia la imagen del juego",
+   "archivo": "carga/pieza.c",
+   "antes": "    if (!yo->stop && !datos.error)\n        manda((struct cb_head *)(uintptr_t)a, b);\n    return 0;",
+   "despues": "    if (!yo->stop && !datos.error)\n        manda((struct cb_head *)(uintptr_t)a, b);\n    return 1;"
+  },
+  {
+   "nombre": "sigue mandando al pedirle que pare",
+   "archivo": "carga/pieza.c",
+   "antes": "if (!yo->stop && !datos.error)",
+   "despues": "if (!datos.error)"
+  },
+  {
+   "nombre": "no espera a la GPU al salir",
+   "archivo": "carga/pieza.c",
+   "antes": "    yo->gpu_busy = 1;\n",
+   "despues": "    yo->gpu_busy = 0;\n"
+  },
+  {
+   "nombre": "devuelve memoria que la GPU aun usa",
+   "archivo": "carga/pieza.c",
+   "antes": "yo->gpu_keep = 1;",
+   "despues": "yo->gpu_keep = 0;"
+  },
+  {
+   "nombre": "no se da cuenta de la GPU callada",
+   "archivo": "carga/pieza.c",
+   "antes": "> CALLADA)",
+   "despues": "> 100000000u)"
+  },
+  {
+   "nombre": "los relojes al reves",
+   "archivo": "carga/pieza.c",
+   "antes": "ng_emit_stamp(&w, en + H_RELOJES + 8);",
+   "despues": "ng_emit_stamp(&w, en + H_RELOJES);"
+  },
+  {
+   "nombre": "sin tope de vueltas",
+   "archivo": "carga/pieza.c",
+   "antes": "        *vueltas = CAR_VUELTAS_MAX;",
+   "despues": "        *vueltas = *vueltas;"
+  },
+  {
+   "nombre": "no mira si un nivel esta permitido",
+   "archivo": "carga/pieza.c",
+   "antes": "if (!(datos.permitidos >> *nivel & 1))",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "la imagen en otro sitio",
+   "archivo": "carga/pieza.c",
+   "antes": "img.address = base + EN_IMAGEN;",
+   "despues": "img.address = base + BYTES;"
+  },
+  {
+   "nombre": "no mira cuanta memoria queda",
+   "archivo": "carga/pieza.c",
+   "antes": "libre < BYTES + RESERVA_AL_JUEGO",
+   "despues": "libre < 1"
+  },
+  {
+   "nombre": "la fila se da por buena antes de tiempo",
+   "archivo": "carga/pieza.c",
+   "antes": "f->gpu_despues = ((const volatile uint64_t *)(h + H_RELOJES))[1];",
+   "despues": "f->gpu_despues = ((const volatile uint64_t *)(h + H_RELOJES))[0];"
+  },
+  {
+   "nombre": "tras un error no recoge lo pendiente",
+   "archivo": "carga/pieza.c",
+   "antes": "datos.error == CAR_GPU_CALLADA)\n        return 0;",
+   "despues": "datos.error)\n        return 0;"
+  },
+  {
+   "nombre": "cuenta el principio de cada tramo",
+   "archivo": "carga/juzga.c",
+   "antes": "#define ACOMODA     8u",
+   "despues": "#define ACOMODA     0u"
+  },
+  {
+   "nombre": "los retrasos no cuentan",
+   "archivo": "carga/juzga.c",
+   "antes": "de_mas <= 0 ? 0",
+   "despues": "de_mas <= 90 ? 0"
+  },
+  {
+   "nombre": "un paron cuenta como retraso",
+   "archivo": "carga/juzga.c",
+   "antes": "#define PARON_MS    250.0",
+   "despues": "#define PARON_MS    1e9"
+  },
+  {
+   "nombre": "da por libre una carga que retrasa",
+   "archivo": "carga/juzga.c",
+   "antes": "#define TARDE_MAS   0.01",
+   "despues": "#define TARDE_MAS   1.01"
+  },
+  {
+   "nombre": "no quita la carga que estropea el juego",
+   "archivo": "carga/juzga.c",
+   "antes": "#define LENTO_MUCHO 1.18",
+   "despues": "#define LENTO_MUCHO 9.18"
+  },
+  {
+   "nombre": "calibra sin comprobar",
+   "archivo": "carga/carga.c",
+   "antes": "if (t - nada > pedido * 0.9 && t - nada < pedido * 1.1)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "mal las vueltas por milisegundo",
+   "archivo": "carga/carga.c",
+   "antes": "v[i] = nivel_us[i] ? hasta_el_tope(por_ms * nivel_us[i] / 1000.0) : 0;",
+   "despues": "v[i] = nivel_us[i] ? hasta_el_tope(por_ms * nivel_us[i] / 800.0) : 0;"
+  },
+  {
+   "nombre": "no comprueba donde estan los datos",
+   "archivo": "carga/carga.c",
+   "antes": "d->en >= b->nucleo_en &&",
+   "despues": "d->en < b->nucleo_en &&"
+  },
+  {
+   "nombre": "suma lo de antes de medir",
+   "archivo": "carga/carga.c",
+   "antes": "    if (d->suma_desde && f->numero > d->suma_desde)\n        car_suma",
+   "despues": "    if (1)\n        car_suma"
+  },
+  {
+   "nombre": "no saca la pieza",
+   "archivo": "carga/carga.c",
+   "antes": "if (d->s->abierto(d->s->ctx) && !car_saca(d->s, plan, ms))",
+   "despues": "if (0 && !car_saca(d->s, plan, ms))"
+  },
+  {
+   "nombre": "lee filas a medio escribir",
+   "archivo": "carga/carga.c",
+   "antes": "        if (f.numero == n)\n",
+   "despues": "        if (f.numero != n)\n"
+  },
+  {
+   "nombre": "el horario repite carga",
+   "archivo": "carga/bloque.h",
+   "antes": "1 + (i * (1 + ronda % (cargados - 1)) + ronda) % cargados",
+   "despues": "1 + (i * 5 + ronda) % cargados"
+  },
+  {
+   "nombre": "solo cuenta retrasos de un refresco entero",
+   "archivo": "carga/juzga.c",
+   "antes": "#define MARGEN_MS   0.4 ",
+   "despues": "#define MARGEN_MS   8.4 "
+  }
+ ]
+}

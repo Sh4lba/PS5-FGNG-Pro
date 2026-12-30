@@ -1,0 +1,84 @@
+{
+ "orden": "bash prototipo/mac/metal.sh && perl -e 'alarm 100; exec @ARGV' build/metal/metal build/metal integrado pruebamapa 3 && perl -e 'alarm 100; exec @ARGV' build/metal/metal build/metal integrado pruebamapa 2 && perl -e 'alarm 100; exec @ARGV' build/metal/metal build/metal integrado pruebamapa 1",
+ "archivos": [
+  "prototipo",
+  "shaders",
+  "tools",
+  "core",
+  "common",
+  "tests/host/glsl.hpp",
+  "build/release/gen",
+  "build/host/prototipo",
+  "switches",
+  "integra",
+  "gpu"
+ ],
+ "errores": [
+  {
+   "nombre": "el mapa siempre a la vista, como FGNG",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "uist.w[ST_MAPA_SIN] >= MAPA_SEGUIDOS;",
+   "despues": "uist.w[ST_MAPA_SIN] > MAPA_SEGUIDOS;"
+  },
+  {
+   "nombre": "el movimiento del mundo, al reves",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "(q + m / k) / capa",
+   "despues": "(q - m / k) / capa"
+  },
+  {
+   "nombre": "un fotograma basta para darlo por escondido",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "const uint MAPA_SEGUIDOS = 3u;",
+   "despues": "const uint MAPA_SEGUIDOS = 1u;"
+  },
+  {
+   "nombre": "el mapa que aparece no vota: no cuadra de ninguna manera",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": " || min(quieto, llevado) >= 2.0 * MAPA_CUADRA ? 1u : 0u;",
+   "despues": " ? 1u : 0u;"
+  },
+  {
+   "nombre": "pide el contraste de una imagen sin HDR",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "const float MAPA_CUADRA = 8.0;",
+   "despues": "const float MAPA_CUADRA = 24.0;"
+  },
+  {
+   "nombre": "nada lo devuelve a la vista",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "        uist.w[ST_MAPA_SIN] = 0u;\n}",
+   "despues": "        uist.w[ST_MAPA_SIN] = sin;\n}"
+  },
+  {
+   "nombre": "sin votos vuelve a la vista",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "    else if (mapa >= 4u && mapa * 2u >= mundo)\n",
+   "despues": "    else\n"
+  },
+  {
+   "nombre": "basta con que el mundo gane por poco",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "mundo >= 4u * mapa)",
+   "despues": "mundo * 40u >= mapa)"
+  },
+  {
+   "nombre": "los votos no se borran",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "    uist.w[ST_MAPA_VOTOS] = 0u;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "tras un paron sigue escondido",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "    if (carry == CARRY_NONE) //",
+   "despues": "    if (carry == 7u) //"
+  },
+  {
+   "nombre": "el atajo sigue apartando el mapa escondido",
+   "archivo": "shaders/integra/atajo10.glsl",
+   "antes": "(!mapa_escondido && atajo_toca(",
+   "despues": "(atajo_toca("
+  }
+ ]
+}

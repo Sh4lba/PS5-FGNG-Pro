@@ -1,0 +1,13 @@
+version,contra,velocidad_pct,giro_grados_s,pasada,ms_version,ms_contra
+integrado,campo2atajo16,100,0,resolve,7.502,9.558
+integrado,campo2atajo16,100,0,todo,9.389,11.341
+integrado,campo2atajo16,200,0,resolve,9.334,12.675
+integrado,campo2atajo16,200,0,todo,11.696,14.941
+integrado,campo2atajo16,100,90,resolve,8.553,9.777
+integrado,campo2atajo16,100,90,todo,10.445,11.555
+integrado,diezcampo2,100,0,resolve,7.515,9.287
+integrado,diezcampo2,100,0,todo,9.338,11.129
+integrado,diezcampo2,200,0,resolve,9.334,10.103
+integrado,diezcampo2,200,0,todo,11.666,13.511
+integrado,diezcampo2,100,90,resolve,9.620,12.588
+integrado,diezcampo2,100,90,todo,11.470,14.519

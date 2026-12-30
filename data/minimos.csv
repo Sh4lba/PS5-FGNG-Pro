@@ -1,0 +1,7 @@
+origen,caso,recorte_minimo_mib,sobra_con_448_mib,reserva_del_juego_con_el_minimo_mib
+simulado,MOTION a 2560x1440,438,10,5798
+simulado,MOTION con mascaras a 2560x1440,446,2,5790
+simulado,MOTION con mascaras a 1920x1080,368,80,5868
+simulado,MOTION con mascaras a 3840x2160,668,-220,5568
+simulado,FSR3,294,154,5942
+simulado,FSR3 con mascaras,302,146,5934

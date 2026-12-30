@@ -1,0 +1,60 @@
+{
+ "orden": "prototipo/mac/metal.sh && perl -e 'alarm 60; exec @ARGV' build/metal/metal build/metal fgng prueba",
+ "archivos": [
+  "prototipo",
+  "shaders",
+  "tools",
+  "core",
+  "common",
+  "tests/host/glsl.hpp",
+  "build/release/gen",
+  "build/host/prototipo",
+  "switches",
+  "integra",
+  "gpu"
+ ],
+ "errores": [
+  {
+   "nombre": "el atajo no mira la marca ni lo que hay encima",
+   "archivo": "shaders/prototipo/atajo.glsl",
+   "antes": "    const bool marca = off_level(a.a) || off_level(b.a) || off_level(cA.a) || off_level(cB.a);\n    const bool encima = dot(m, m) > 4.0 && mx3(ad3(a, b)) < ATAJO && mx3(ad3(cA, a)) > ATAJO;",
+   "despues": "    const bool marca = false, encima = false;"
+  },
+  {
+   "nombre": "la muestra de A, al reves",
+   "archivo": "shaders/prototipo/atajo.glsl",
+   "antes": "qA = c + t * m,",
+   "despues": "qA = c - t * m,"
+  },
+  {
+   "nombre": "el atajo escribe el sitio, no la muestra",
+   "archivo": "shaders/prototipo/atajo.glsl",
+   "antes": "(t < 0.5 ? cA : cB)",
+   "despues": "(t < 0.5 ? a : b)"
+  },
+  {
+   "nombre": "el atajo vale con cualquier diferencia",
+   "archivo": "prototipo/mac/metal.sh",
+   "antes": "resolve_atajo$u.metal $inc -DATAJO=$u.0",
+   "despues": "resolve_atajo$u.metal $inc -DATAJO=250.0"
+  },
+  {
+   "nombre": "los vectores, sin pasar a la mitad",
+   "archivo": "shaders/prototipo/snap_medio.comp",
+   "antes": "packHalf2x16(m * 0.5)",
+   "despues": "packHalf2x16(m)"
+  },
+  {
+   "nombre": "de cada 2 x 2, el mas lejano",
+   "archivo": "shaders/prototipo/snap_medio.comp",
+   "antes": "if (d > cerca) {",
+   "despues": "if (d < cerca || cerca < 0.0) {"
+  },
+  {
+   "nombre": "la GPU mueve al reves",
+   "archivo": "shaders/motion/scatter.comp",
+   "antes": "vec2(o) + (1.0 - ng.t)",
+   "despues": "vec2(o) - (1.0 - ng.t)"
+  }
+ ]
+}

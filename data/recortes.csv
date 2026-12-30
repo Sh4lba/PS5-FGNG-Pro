@@ -1,0 +1,449 @@
+origen,recorte_mib,pantallas_registradas,generador,resolucion_interna,capa_de_interfaz,bloques,nucleo,gpu_del_nucleo,generador_en_marcha,mascaras,todo,fgng_max_mib,mayor_tramo_antes_del_generador_mib,mayor_tramo_al_final_mib,libre_al_final_mib,reserva_del_juego_mib,margen_sobre_el_maximo_medido_mib
+simulado,256,tras la reserva,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras la reserva,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras la reserva,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras la reserva,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,no,no pedida,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,256,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,no,no,no,193.875,62.000,62.000,62.125,5980,1090
+simulado,320,tras la reserva,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras la reserva,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,320,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,126.000,126.000,126.125,5916,1026
+simulado,320,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,126.000,90.000,90.125,5916,1026
+simulado,320,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,126.000,82.000,82.125,5916,1026
+simulado,384,tras la reserva,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras la reserva,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,384,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,no,no pedida,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,no,no,no,193.875,190.000,190.000,190.125,5852,962
+simulado,384,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,190.000,154.000,154.125,5852,962
+simulado,384,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,190.000,146.000,146.125,5852,962
+simulado,438,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras la reserva,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,438,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,244.000,64.000,64.125,5798,908
+simulado,438,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,244.000,208.000,208.125,5798,908
+simulado,438,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,244.000,200.000,200.125,5798,908
+simulado,440,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras la reserva,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,440,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,246.000,66.000,66.125,5796,906
+simulado,440,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,246.000,210.000,210.125,5796,906
+simulado,440,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,246.000,202.000,202.125,5796,906
+simulado,442,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras la reserva,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,442,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,248.000,68.000,68.125,5794,904
+simulado,442,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,248.000,212.000,212.125,5794,904
+simulado,442,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,248.000,204.000,204.125,5794,904
+simulado,444,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras la reserva,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,444,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,no,no,373.875,250.000,70.000,70.125,5792,902
+simulado,444,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,250.000,214.000,214.125,5792,902
+simulado,444,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,250.000,206.000,206.125,5792,902
+simulado,446,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,446,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,252.000,72.000,72.125,5790,900
+simulado,446,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,252.000,64.000,64.125,5790,900
+simulado,446,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,252.000,216.000,216.125,5790,900
+simulado,446,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,252.000,208.000,208.125,5790,900
+simulado,448,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,448,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,254.000,74.000,74.125,5788,898
+simulado,448,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,254.000,66.000,66.125,5788,898
+simulado,448,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,254.000,218.000,218.125,5788,898
+simulado,448,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,254.000,210.000,210.125,5788,898
+simulado,464,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,464,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,270.000,90.000,90.125,5772,882
+simulado,464,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,270.000,82.000,82.125,5772,882
+simulado,464,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,270.000,234.000,234.125,5772,882
+simulado,464,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,270.000,226.000,226.125,5772,882
+simulado,512,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,512,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,318.000,138.000,138.125,5724,834
+simulado,512,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,318.000,130.000,130.125,5724,834
+simulado,512,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,318.000,282.000,282.125,5724,834
+simulado,512,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,318.000,274.000,274.125,5724,834
+simulado,592,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,592,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,398.000,218.000,218.125,5644,754
+simulado,592,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,398.000,210.000,210.125,5644,754
+simulado,592,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,398.000,362.000,362.125,5644,754
+simulado,592,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,398.000,354.000,354.125,5644,754
+simulado,640,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,640,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,446.000,266.000,266.125,5596,706
+simulado,640,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,446.000,258.000,258.125,5596,706
+simulado,640,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,446.000,410.000,410.125,5596,706
+simulado,640,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,446.000,402.000,402.125,5596,706
+simulado,1024,tras la reserva,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,tras la reserva,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,tras la reserva,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,tras la reserva,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,tras 18 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,tras 18 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,tras 18 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,tras 18 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,tras 86 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,tras 86 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,tras 86 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,tras 86 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,tras 152 MiB del juego,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,tras 152 MiB del juego,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,tras 152 MiB del juego,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,tras 152 MiB del juego,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,antes de la reserva: tras 3143 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,antes de la reserva: tras 3143 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,antes de la reserva: tras 998 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,antes de la reserva: tras 998 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,antes de la reserva: tras 998 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,antes de la reserva: tras 998 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,antes de la reserva: tras 1043 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,antes de la reserva: tras 1043 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322
+simulado,1024,antes de la reserva: tras 875 MiB,MOTION,2560x1440,no,6,si,si,si,no pedida,si,373.875,830.000,650.000,650.125,5212,322
+simulado,1024,antes de la reserva: tras 875 MiB,MOTION,2560x1440,si,6,si,si,si,si,si,381.875,830.000,642.000,642.125,5212,322
+simulado,1024,antes de la reserva: tras 875 MiB,FSR3,2560x1440,no,6,si,si,si,no pedida,si,229.875,830.000,794.000,794.125,5212,322
+simulado,1024,antes de la reserva: tras 875 MiB,FSR3,2560x1440,si,6,si,si,si,si,si,237.875,830.000,786.000,786.125,5212,322

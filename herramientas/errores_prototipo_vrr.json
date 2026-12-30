@@ -1,0 +1,157 @@
+{
+ "orden": "mkdir -p o salida && for f in prototipo/ps5/gpu.c prototipo/ps5/pantalla.c prototipo/ps5/taller.c prototipo/vrr/bucle.c prototipo/vrr/medida.c prototipo/vrr/principal.c prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c; do cc -Dst_mtim=st_mtimespec -ffp-contract=off -std=gnu11 -O2 -w -DPROTOTIPO_VRR -Iprototipo/mac/x86 -Dmain=prototipo_main -Dusleep=falsa_usleep -Dpthread_create=falsa_thread -Dpthread_join=falsa_join -c -o o/$(basename $f .c).o $f || exit 9; done && c++ -ffp-contract=off -std=gnu++20 -O1 -w -DPROTOTIPO_VRR -Itests/host -o t tests/host/prototipo_vrr_test.cpp o/*.o {raiz}/build/vrr/host/consola_falsa.o {raiz}/build/vrr/host/paso_resolve_atajo.o {raiz}/build/vrr/host/paso_snap_medio.o {raiz}/build/host/prototipo/color.o {raiz}/build/host/prototipo/vectores.o {raiz}/build/host/prototipo/snap.o {raiz}/build/host/prototipo/prep.o {raiz}/build/host/prototipo/clear.o {raiz}/build/host/prototipo/keys.o {raiz}/build/host/prototipo/write.o {raiz}/build/host/prototipo/down.o {raiz}/build/host/prototipo/up.o {raiz}/build/host/prototipo/holes.o {raiz}/build/host/prototipo/resolve.o && for p in medida imagen programa rechazos tropiezos; do perl -e 'alarm 100; exec @ARGV' ./t {raiz}/build/release/shaders $p salida > $p.log 2>&1 || exit 1; done",
+ "archivos": [
+  "prototipo",
+  "common",
+  "core",
+  "switches",
+  "gpu",
+  "tests/host/prototipo_vrr_test.cpp"
+ ],
+ "errores": [
+  {
+   "nombre": "nunca reparte el tiempo",
+   "archivo": "prototipo/vrr/ritmo.h",
+   "antes": "r->refresco * r->umbral ? hueco : 0",
+   "despues": "r->refresco * r->umbral ? 0 : 0"
+  },
+  {
+   "nombre": "el real sale un intervalo entero despues",
+   "archivo": "prototipo/vrr/ritmo.h",
+   "antes": "ng_pace_held(r->intervalo, base) / RITMO_CAMBIOS;",
+   "despues": "ng_pace_held(r->intervalo, base);"
+  },
+  {
+   "nombre": "nunca da una imagen por ocupada",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "            return 1;\n",
+   "despues": "            return 0;\n"
+  },
+  {
+   "nombre": "sin tope de 30 por segundo",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "anterior + TOPE_NS",
+   "despues": "anterior"
+  },
+  {
+   "nombre": "siempre la version tal cual",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": ".cheap = s->barata",
+   "despues": ".cheap = 0"
+  },
+  {
+   "nombre": "el generado lleva el nombre del anterior",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "antes + (momento - antes) / 2u",
+   "despues": "antes"
+  },
+  {
+   "nombre": "la carga no descuenta la escena",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "fmin(juego_ms - g->escena_ms, CARGA_MAX_MS)",
+   "despues": "fmin(juego_ms, CARGA_MAX_MS)"
+  },
+  {
+   "nombre": "los vectores del anterior, los de otro",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": ".older_slot = (n + PLAN_SLOTS - 1u) % PLAN_SLOTS",
+   "despues": ".older_slot = n % PLAN_SLOTS"
+  },
+  {
+   "nombre": "el real, dos huecos despues",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "fin + hueco }",
+   "despues": "fin + 2u * hueco }"
+  },
+  {
+   "nombre": "no para si la pantalla no suelta imagenes",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "if (consola_ns() > limite)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "no hace caso de una imagen rechazada",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "if (pantalla_lanza(imagen, nombre) != 0)\n        return -1;",
+   "despues": "pantalla_lanza(imagen, nombre);"
+  },
+  {
+   "nombre": "no cuenta los reales sin ensenar",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "b->datos->tirados++;",
+   "despues": ""
+  },
+  {
+   "nombre": "dibuja sin esperar a que la imagen del real quede libre",
+   "archivo": "prototipo/vrr/bucle.c",
+   "antes": "espera_imagen(&b, e.real)",
+   "despues": "BUCLE_BIEN"
+  },
+  {
+   "nombre": "la hora de la pantalla, sin quitar el retraso",
+   "archivo": "prototipo/vrr/medida.c",
+   "antes": "menor = fmin(menor,",
+   "despues": "menor = fmax(-1e30, "
+  },
+  {
+   "nombre": "una repetida es solo la que dura el doble",
+   "archivo": "prototipo/vrr/medida.c",
+   "antes": "ms > largo_ms * MARGEN",
+   "despues": "ms > 2.0 * largo_ms * MARGEN"
+  },
+  {
+   "nombre": "cuenta tambien el arranque",
+   "archivo": "prototipo/vrr/medida.c",
+   "antes": "todas[sobran].momento < f[MEDIDA_ARRANQUE].momento",
+   "despues": "0"
+  },
+  {
+   "nombre": "el peor 1 % es el mejor",
+   "archivo": "prototipo/vrr/medida.c",
+   "antes": "m->cambios, 0.99)",
+   "despues": "m->cambios, 0.01)"
+  },
+  {
+   "nombre": "sigue sin VRR",
+   "archivo": "prototipo/vrr/principal.c",
+   "antes": "if (*largo_ns < *corto_ns * VRR_MINIMO)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "sin FGNG, una imagen por refresco",
+   "archivo": "prototipo/vrr/principal.c",
+   "antes": "TRAMOS[i].genera ? 1u : 2u",
+   "despues": "1u"
+  },
+  {
+   "nombre": "la latencia, contra el primer tramo siempre",
+   "archivo": "prototipo/vrr/principal.c",
+   "antes": "        if (!TRAMOS[i].genera)\n            sin = i;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "cierra sin esperar a la GPU",
+   "archivo": "prototipo/vrr/principal.c",
+   "antes": "    gpu_drain();\n    pantalla_watch_end();",
+   "despues": "    pantalla_watch_end();"
+  },
+  {
+   "nombre": "el giro de antes no se aplica",
+   "archivo": "prototipo/vrr/movimiento.h",
+   "antes": "movimiento_gira(&b.turn[2], movimiento_angulo(m, antes));",
+   "despues": ""
+  },
+  {
+   "nombre": "la copia a la mitad, con el tamano entero",
+   "archivo": "prototipo/ps5/taller.c",
+   "antes": "plan_snap(&snap, e->cheap ? &t->half : s, e->slot);",
+   "despues": "plan_snap(&snap, s, e->slot);"
+  },
+  {
+   "nombre": "la espera cuenta los generados",
+   "archivo": "prototipo/vrr/medida.c",
+   "antes": "v[i].generado ? NULL : busca(f, fotogramas, v[i].momento)",
+   "despues": "busca(f, fotogramas, v[i].momento + (v[i].generado ? 17800u : 0u))"
+  }
+ ]
+}

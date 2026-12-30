@@ -1,101 +1,112 @@
-<p align="center">
-  <img src="docs/readme/banner.png" alt="FGNG, FrameGen NextGeneration: frame generation for PS5 and PS5 Pro. 30 → 60, 40 → 120, 60 → 120 with MOTION, FSR 3.1 and LSFG 4.0" width="100%">
-</p>
+# PS5-FGNG-Pro
 
-<p align="center">
-  <a href="https://github.com/Swordpdf/ps5-fgng/releases/latest"><img src="https://img.shields.io/github/v/release/Swordpdf/ps5-fgng?style=flat-square&color=ff4fb8&label=release" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-965aff?style=flat-square" alt="License: GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/PS5%20%C2%B7%20PS5%20Pro-jailbroken-3fe0ff?style=flat-square" alt="PS5 and PS5 Pro, jailbroken">
-</p>
+*[Español](README_ES.md)*
 
-<p align="center">
-  <b>Frame generation for a PS5 game, on a jailbroken PS5 or PS5 Pro.</b><br>
-  40 → 120 or 60 → 120 on a 120 Hz screen, 30 → 60 on a 60 Hz one. Set it from the game's own menu, or from your phone.
-</p>
+> **Experimental research. This is not a usable frame-generation mod for GTA VI.** It has generated frames inside the game twice, for minutes at a time. The second time the player said it looked right, except for a trail where the minimap is when the game hides it.
 
-<p align="center">
-  <a href="https://github.com/Swordpdf/ps5-fgng/releases/latest"><b>Download</b></a> ·
-  <a href="#getting-started"><b>Getting started</b></a> ·
-  <a href="#lossless-scaling-lsfg-40"><b>LSFG 4.0</b></a> ·
-  <a href="docs/REFERENCE.md"><b>Reference</b></a>
-</p>
+A fork of [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) that studies one question: can FGNG turn 30 FPS into 60 on an **original retail copy** of GTA VI, `PPSA01547` version `01.003.000`, on a PS5 Pro with firmware 14.23?
 
-## Highlights
+## Where to find things
 
-| Feature | What you get |
+| You are looking for | Go to |
 |---|---|
-| ⚡ **Two generators, switched live** | **MOTION** uses the game's own motion vectors and depth; **FSR3** is AMD FidelityFX FSR 3.1 frame interpolation. A second build runs **Lossless Scaling's LSFG 4.0**. |
-| ✦ **A clean HUD** | The HUD and menus come from the real frame, through masks of the game's own UI layer. Prompts and markers move with the world. |
-| ≋ **Even frames, VRR too** | Every frame goes to the screen at an even step, on 120 Hz, 60 Hz and VRR screens. |
-| ☰ **Settings where you play** | A tab in the game's Settings menu, the game's hidden Graphics page, and a web page for your phone. |
-| ↻ **Send once** | The loader stays in the background: every start of the game gets FGNG until the console restarts. |
-| ⚙ **Patches built in** | Frame limit lifted, 120 Hz output, PSSR 35 % or 50 % on a Pro, no motion blur, vignette or lens flare, field of view, your own XML patches. |
-| ▤ **Overlay and reports** | FPS counter, stats and a frame-time graph; `report.zip`, one file with what a bug report needs and no personal data. |
+| **The tables**: what each of the 34 CSV files holds, what its columns mean, what made it | **[`data/README.md`](data/README.md)** |
+| The results, explained table by table | [BENCHMARKS.md](BENCHMARKS.md) |
+| What works on which console, firmware and game version | [COMPATIBILITY.md](COMPATIBILITY.md) |
+| What was proven, what failed and which ideas were wrong | [RESEARCH.md](RESEARCH.md) |
+| Known defects | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) |
+| What comes next | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) |
+| How to help | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| How to use FGNG itself (supported games, download, settings) | [the original README](docs/README-FGNG.md) and [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) |
 
-## How it works
+![The real frame, the one stock FGNG generates and the one the cheaper version generates, in a fast turn and at 122 km/h](docs/fork/recorridos.png)
 
-<p align="center"><img src="docs/readme/how-it-works.png" alt="The game makes 40 frames a second; FGNG adds two frames between each pair and shows 120 a second, one every 8.3 ms" width="100%"></p>
+*Real frame, stock FGNG, cheaper FGNG. Top: a 180°/s turn; bottom: 122 km/h. The prototype's own scene on a Mac GPU, not the game.*
 
-## Settings
+## What you can reuse
 
-<p align="center"><img src="docs/readme/settings.png" alt="FGNG's settings: a tab in the game's own Settings menu, and every setting on a web page for your phone" width="100%"></p>
-
-## Download
-
-| File | What it is |
+| For your own project | File |
 |---|---|
-| **ps5-fg-ng-1.0.0.elf** | **FGNG**, with MOTION and FSR3. For PS5 and PS5 Pro. |
-| **ps5-fg-ng-1.0.0-lsfg4.elf** | FGNG with LSFG 4.0 in MOTION's place, once its pack is on the console ([below](#lossless-scaling-lsfg-40)). |
-| **fgng-lsfg4-kit-2.tar.xz** | Makes that pack on your PC. It holds no part of Lossless Scaling. |
+| Real timings of 8,734 GTA VI frames, to test pacing without a console | [`tests/host/ritmo_traza.csv`](tests/host/ritmo_traza.csv) |
+| Even pacing of one generated frame per real one on a 48–60 Hz VRR screen | [`prototipo/vrr/ritmo.h`](prototipo/vrr/ritmo.h) |
+| The shortcut that cuts the cost of the last pass, for 8-bit and 10-bit pictures | [`atajo.glsl`](shaders/prototipo/atajo.glsl), [`atajo10.glsl`](shaders/integra/atajo10.glsl) |
+| The half-size motion field | [`snap_medio.comp`](shaders/prototipo/snap_medio.comp) |
+| Every change made to FGNG's core for 10-bit pictures, interface edges and the hidden minimap | [`tools/nucleo_integrado.py`](tools/nucleo_integrado.py) |
+| Running and timing FGNG's passes on a Mac GPU | [`prototipo/mac/metal.mm`](prototipo/mac/metal.mm), [`tools/mac/glsl2msl.py`](tools/mac/glsl2msl.py) |
+| Compiling the shaders without a PSBC build | [`tools/mac/build_shaders.js`](tools/mac/build_shaders.js) |
+| A model of the console's direct memory, to see whether something fits | [`presupuesto/`](presupuesto) |
+| A check that a console program cannot write to another process | [`tools/check_solo_lee.py`](tools/check_solo_lee.py) |
+| A check of the page alignment the console asks of an application | [`herramientas/revisar_ejecutable.py`](herramientas/revisar_ejecutable.py) |
+| Breaking the code on purpose to see whether the tests notice | [`herramientas/errores_a_proposito.py`](herramientas/errores_a_proposito.py) |
 
-Send one of the two ELF files, not both. Get them from the **[latest release](https://github.com/Swordpdf/ps5-fgng/releases/latest)**.
+## Status
 
-## Getting started
+| Part | State | Evidence |
+|---|---|---|
+| Stand-alone prototype (its own test scene) | **Works on a PS5 Pro**: 29.97 real + 29.97 interpolated = 59.94 shown, at 4K | Measured on the console |
+| FGNG inside GTA VI 01.003.000 | **Generates, with defects left.** 29.96 real + 29.86 interpolated = 59.89 shown over 201 s of normal play, FGNG 1.49 ms on the GPU. The first run had been stopped because the picture was cut at the sides | Measured on the console, two runs |
+| Colour, depth and motion descriptors of the game | Readable, 679 of 679 samples | Measured on the console |
+| Command list FGNG would write to | Confirmed: open in 22,292 of 22,292 upscaler calls | Measured on the console |
+| Video memory for FGNG | **Works with 592 MiB** less for the game, ten minutes, 0 refusals | Measured on the console |
+| FGNG's core inside the game, generation held off | **Works.** The core ran, the GPU answered 100 of 100 test drawings and the copy and layout tests were exact. No frame was generated | Measured on the console |
+| GPU time left by the game | **Not enough in heavy scenes.** 0.5–1.4 ms free there; FGNG needs about 3.15 ms at 4K. With a load of that size the game fell from 30 to about 28 FPS. Light scenes have room | Measured on the console |
+| 28 → 56 on a VRR screen, for those scenes | Regular in simulation, and now with the prototype (below). Not tried in the game. FGNG's even pacing has to be allowed outside 120 Hz modes | Simulated from console timings; prototype measured |
+| Cheaper FGNG (half-size motion field and a shortcut in the last pass) | About half the cost at similar quality. Still more than the 0.8 ms free in heavy scenes, so not enough for a fixed 60 | Measured on the console with the prototype, and on a Mac GPU |
+| Prototype version 4: 28 → 56 with VRR and the cheaper passes, own test scene under loads timed in the game | **Works on a PS5 Pro**: 29.06 real + 29.06 interpolated = 58.11 shown at 4K, no repeated picture in heavy load. The cheaper passes cost 1.65–2.12 ms, stock 3.23–3.82. In very fast turns both still break nearby thin objects | Measured on the console, one run |
+| Integration loader: the cheaper FGNG connected to the game, generation held off | **Works.** The game's upscaler called FGNG's piece once per frame (30 a second) with usable pictures, the game stayed at 29.97 and everything was taken out again. Probably menu or loading, not a heavy scene. No frame generated | Measured on the console, one run |
+| Correction for the cut picture | Reproduced and corrected on a Mac GPU. In the next run the player said it looked right | Mac GPU, and the player's word |
+| Trail where a hidden minimap would be | **Corrected on a Mac GPU, not tried on the console.** With 10-bit pictures stock FGNG always takes the minimap as visible | Seen on the console; reproduced and corrected on a Mac GPU |
+| Game's video memory with FGNG in | **Very tight:** 5,605 of 5,644 MiB at the worst moment, 0 refusals. The next build takes 448 MiB instead of 592, which gives 144 back. Not tried on the console | Measured on the console; the new figure is simulated |
+| The game after a test | **It crashed once,** about an hour after the second generating run, in the same session (CE-108255-1). Cause not shown. Close and reopen the game after every test | Console error record |
+| Known heavy scenes with generation on | **Not measured.** Expected 57.6–59.1 shown if FGNG costs 1.4–1.8 ms there | Simulated, with the game's measured GPU load |
 
-You need a jailbroken PS5 or PS5 Pro with an ELF loader on port 9021, and the game at version 01.002.001.
+**Real** frames are drawn by the game. **Interpolated** frames are computed by FGNG between two real ones. **Shown** is their sum. Interpolation makes motion smoother; it does not make the controls respond faster, and it adds at least 16.7 ms of latency at 60 Hz.
 
-1. Close the game and send the `.elf` to port 9021, or put it in your payload manager's autoload.
-2. Start the game. FGNG goes in at every start, and its logo shows after the loading screens.
-3. Pause: Settings > **FGNG Settings**. The **AUTO** preset picks 40 → 120 on a Pro with a 120 Hz screen and 30 → 60
-   on a base PS5.
+## Why stock FGNG does not work in this copy
 
-**Updating:** close the game and send the new file. Your settings are kept.
+1. FGNG reads and patches the game's code. On this retail copy the code is execute-only and cannot be read.
+2. FGNG's pieces need 4,208 bytes of padding in the code. This version has 1,876.
+3. A design that hooks through data pointers avoids both, and is the one that generated frames. It still needs writable hooks and executable memory inside the running game. No build that does this is offered; the source of the one-off tests that do (`arranque/`, `lectura/`, `entrada/`, `integra/`) is kept for the record.
 
-**Coming from ps5-mvfg:** the two do not run together. Take ps5-mvfg out of your autoload, restart the console, then
-send FGNG.
+See [RESEARCH.md](RESEARCH.md), including what failed.
 
-## Lossless Scaling (LSFG 4.0)
+## Code map
 
-`ps5-fg-ng-1.0.0-lsfg4.elf` makes the added frames with Lossless Scaling's frame generation, in MOTION's place.
-FGNG ships none of it: you make a file, the pack, on a Windows PC with WSL from your own copy of Lossless Scaling, with
-the kit from the release, and put it on the console as `/data/ps5-fg-ng/lsfg4.ngp`. The steps:
-[docs/LSFG4.md](https://github.com/Swordpdf/ps5-fgng/blob/lsfg4/docs/LSFG4.md).
+Folder names, comments and messages are mostly in Spanish. `core/`, `gpu/`, `switches/`, `web/`, `assets/` and FGNG's own shaders are upstream's, unchanged.
 
-- For a 4K output only. It costs the game frames: 34 to 38 FPS on a PS5 Pro at PSSR 35 %, so 102 to 114 shown.
-- No UI masks and no scene cut handling, as on a PC. No Lossless upscaling: the game's own upscaler stays.
-- Do not share `Lossless.dll` or the pack.
+| Folder | What it is | Touches the game? |
+|---|---|---|
+| `prototipo/` | Stand-alone prototype with its own scene; `prototipo/vrr` is version 4 | No |
+| `prototipo/mac/` | A stand-in console and the Mac GPU bench | No |
+| `presupuesto/` | Model of the console's direct memory | No |
+| `sonda/`, `cronologia/`, `seguimiento/` | Read-only measuring | Only reads |
+| `arranque/`, `compacto/` | Launch test, and the single merged piece | Yes, in RAM |
+| `lectura/` | Reads the picture descriptors and the command list from inside | Yes, in RAM |
+| `entrada/` | FGNG's core in the game, generation held off | Yes, in RAM |
+| `carga/` | Measures the GPU time the game leaves free | Yes, in RAM |
+| `integra/` | The integration loader: connects, measures, watches and withdraws | Yes, in RAM |
+| `herramientas/` | Scripts that make the tables, deliberate errors, x86 emulation of the pieces | No |
+| `tests/host/` | Tests, upstream's and these | No |
 
-## Problems and reports
+Upstream files with changes: `Makefile`, `common/ng_game.h`, `games/games.c`, `loader/inject.c`, `loader/main.c`, `tools/check_blob.py` and four tests. The game's places for 01.003.000 are in `games/gta6/01.003.000/game.c` and `sonda/posiciones.h`.
 
-FGNG writes `/data/ps5-fg-ng/report.zip` at the end of every game start: add it to a
-[report](https://github.com/Swordpdf/ps5-fgng/issues/new/choose). It holds no account or user name, IP address or console id. Before you report, see
-the [known issues](docs/REFERENCE.md#known-issues).
+## Building
 
-## Building and the source
+Same requirements as upstream, plus an SDK whose start-up code knows firmware 14.23.
 
-`make all` builds everything and runs the tests on a PC; the [reference](docs/REFERENCE.md#build) lists the tools.
-`loader/` is the file you send, `core/` runs in the game, `shaders/` holds the generators' GPU code.
+```bash
+make prototipo-ps5
+make vrr-ps5
+make cronologia
+make test
+```
 
-## Credits
+`prototipo-ps5` is the stand-alone prototype. `cronologia` is a read-only measuring tool; its build fails if the program contains a function that writes to another process.
 
-FGNG is written by [bsk193](https://github.com/bsk193) and [Sword](https://github.com/Swordpdf). It follows
-[ps5-mvfg](https://github.com/Swordpdf/ps5-fgng/tree/v0.9) (this repository, named ps5-mvfg, up to v0.9) and its
-[contributors](https://github.com/Swordpdf/ps5-fgng/tree/v0.9#contributors): arctco's FSR3 and Anti-Lag pacer and
-VibePorter's exact UI masks are carried here. FSR 3.1 comes from the AMD FidelityFX SDK (MIT). The game patches and
-their authors, and VI-Patch (ZiZc3), the method of the menu tab: [reference, Credits](docs/REFERENCE.md#credits).
-FGNG contains nothing of Lossless Scaling.
+On a Mac, `source herramientas/entorno.sh` first; set `PS5_PAYLOAD_SDK` for the console programs. On Apple Silicon four of upstream's test groups cannot run ([known issue 8](KNOWN_ISSUES.md)), so `make test` stops there.
 
-## License
+No compiled program is published here. To run on a console the prototype also has to be packaged as an application; that step follows ps5-native-app-boilerplate and is not included.
 
-GPL-3.0-or-later ([LICENSE](LICENSE)). The settings card's letters are Ubuntu Sans, under the Ubuntu Font Licence 1.0
-(`assets/card_glyphs.LICENCE.txt`).
+## Licence and credits
+
+GPL-3.0, like the original. FGNG and ps5-mvfg are by [Swordpdf](https://github.com/Swordpdf/ps5-fgng), with the contributors its README names. This fork is not endorsed by them, by Rockstar Games or by Sony. It contains no game files.

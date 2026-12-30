@@ -1,0 +1,8 @@
+origen,alternativa,sitio,bytes_del_sitio,bytes_de_piezas,bytes_de_datos,bytes_en_total,cabe,bytes_libres,escribe_en_el_codigo_del_juego
+calculado,FGNG 1.0.0 tal cual,hueco del codigo,1876,4208,0,4208,no,,si
+calculado,FGNG 1.0.0 compilado con -Oz,hueco del codigo,1876,3784,0,3784,no,,si
+calculado,pieza unica,hueco del codigo,1876,1253,0,1253,si,603,si
+calculado,FGNG 1.0.0 + recorte de la prueba de arranque,cola de datos,9432,5180,5744,10924,no,,no
+calculado,FGNG 1.0.0 + recorte minimo,cola de datos,9432,4385,4168,8553,si,655,no
+calculado,FGNG 1.0.0 con -Oz + recorte minimo,cola de datos,9432,3961,4168,8129,si,1039,no
+calculado,pieza unica (incluye el recorte),cola de datos,9432,1253,4168,5421,si,3931,no

@@ -1,0 +1,49 @@
+origen,peticion,fallo,bloques,nucleo,gpu_del_nucleo,generador_en_marcha,mascaras,el_juego_sigue,queda_algo_sin_devolver
+simulado,1,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,1,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,1,la pone sin direccion,0,no,no,no,no,si,no
+simulado,1,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,2,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,2,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,2,la pone sin direccion,0,no,no,no,no,si,no
+simulado,2,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,3,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,3,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,3,la pone sin direccion,0,no,no,no,no,si,no
+simulado,3,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,4,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,4,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,4,la pone sin direccion,0,no,no,no,no,si,no
+simulado,4,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,5,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,5,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,5,la pone sin direccion,0,no,no,no,no,si,no
+simulado,5,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,6,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,6,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,6,la pone sin direccion,0,no,no,no,no,si,no
+simulado,6,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,7,el sistema niega la memoria,0,no,no,no,no,si,no
+simulado,7,no deja ponerla a la vista,0,no,no,no,no,si,no
+simulado,7,la pone sin direccion,0,no,no,no,no,si,no
+simulado,7,niega esa y todas las siguientes,0,no,no,no,no,si,no
+simulado,8,el sistema niega la memoria,6,si,si,si,si,si,no
+simulado,8,no deja ponerla a la vista,6,si,no,no,no,si,no
+simulado,8,la pone sin direccion,6,si,no,no,no,si,no
+simulado,8,niega esa y todas las siguientes,6,si,no,no,no,si,no
+simulado,9,el sistema niega la memoria,6,si,si,si,si,si,no
+simulado,9,no deja ponerla a la vista,6,si,si,no,no,si,no
+simulado,9,la pone sin direccion,6,si,si,no,no,si,no
+simulado,9,niega esa y todas las siguientes,6,si,si,no,no,si,no
+simulado,10,el sistema niega la memoria,6,si,si,si,si,si,no
+simulado,10,no deja ponerla a la vista,6,si,si,si,no,si,no
+simulado,10,la pone sin direccion,6,si,si,si,no,si,no
+simulado,10,niega esa y todas las siguientes,6,si,si,si,no,si,no
+simulado,11,el sistema niega la memoria,6,si,si,si,si,si,no
+simulado,11,no deja ponerla a la vista,6,si,si,si,si,si,no
+simulado,11,la pone sin direccion,6,si,si,si,si,si,no
+simulado,11,niega esa y todas las siguientes,6,si,si,si,si,si,no
+simulado,12,el sistema niega la memoria,6,si,si,si,si,si,no
+simulado,12,no deja ponerla a la vista,6,si,si,si,si,si,no
+simulado,12,la pone sin direccion,6,si,si,si,si,si,no
+simulado,12,niega esa y todas las siguientes,6,si,si,si,si,si,no

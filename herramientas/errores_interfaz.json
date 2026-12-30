@@ -1,0 +1,60 @@
+{
+ "orden": "bash prototipo/mac/metal.sh && perl -e 'alarm 100; exec @ARGV' build/metal/metal build/metal integrado pruebainterfaz",
+ "archivos": [
+  "prototipo",
+  "shaders",
+  "tools",
+  "core",
+  "common",
+  "tests/host/glsl.hpp",
+  "build/release/gen",
+  "build/host/prototipo",
+  "switches",
+  "integra",
+  "gpu"
+ ],
+ "errores": [
+  {
+   "nombre": "con la camara parada valen los votos",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "    return van * 2u >= con;\n",
+   "despues": "    return true;\n"
+  },
+  {
+   "nombre": "la mitad 1 no mira si valen",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "            if (!vale)\\n                continue;\\n",
+   "despues": "            if (vale && ui.frame == 0u)\\n                continue;\\n"
+  },
+  {
+   "nombre": "cualquier movimiento es movimiento",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "const float MUEVE = 4.0;",
+   "despues": "const float MUEVE = 0.0;"
+  },
+  {
+   "nombre": "la caja nunca se mueve",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "van += length(m / k) >= MUEVE ? 1u : 0u;",
+   "despues": "van += 0u;"
+  },
+  {
+   "nombre": "el cielo cuenta como movimiento",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "            if (dot(m, m) >= cielo)\n                continue;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "no hace caso de que el mapa es el grande",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": " || (ui.flags & UI_MAPA_GRANDE) != 0u;",
+   "despues": ";"
+  },
+  {
+   "nombre": "los votos, en la caja que no es",
+   "archivo": "tools/nucleo_integrado.py",
+   "antes": "mundo_mueve(e, large) ? 1u << e : 0u",
+   "despues": "mundo_mueve(e, large) ? 2u << e : 0u"
+  }
+ ]
+}

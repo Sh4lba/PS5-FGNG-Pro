@@ -1,0 +1,94 @@
+{
+ "archivos": [
+  "presupuesto",
+  "compacto",
+  "core",
+  "common",
+  "gpu",
+  "switches",
+  "tools",
+  "tests/host/presupuesto_test.c",
+  "integra"
+ ],
+ "orden": "mkdir -p b && python3 -I tools/trozos_memoria.py b && for t in nucleo movimiento interfaz fsr3 efectos; do cc -std=gnu11 -O1 -w -I. -c -o b/$t.o b/$t.c || exit 1; done; cc -std=gnu11 -O1 -w -DCP_EN_EL_MAC -I. -o p tests/host/presupuesto_test.c presupuesto/directa.c compacto/lanza.c gpu/ng_gpu_words.c b/*.o && timeout 60 ./p",
+ "errores": [
+  {
+   "nombre": "no se respeta la alineacion",
+   "archivo": "presupuesto/directa.c",
+   "antes": "const uint64_t a = sube(desde, alineado);",
+   "despues": "const uint64_t a = desde;"
+  },
+  {
+   "nombre": "el mayor tramo es la suma de todo lo libre",
+   "archivo": "presupuesto/directa.c",
+   "antes": "    return *bytes ? 0 : (int32_t)0x8002000c;",
+   "despues": "    *bytes = dir_suma_libre();\n    return 0;"
+  },
+  {
+   "nombre": "devolver no libera",
+   "archivo": "presupuesto/directa.c",
+   "antes": "    D->fgng -= bytes;\n    D->n--;",
+   "despues": "    return 0;"
+  },
+  {
+   "nombre": "el maximo de FGNG no se apunta",
+   "archivo": "presupuesto/directa.c",
+   "antes": "D->fgng_max = D->fgng;",
+   "despues": "D->fgng_max = 0;"
+  },
+  {
+   "nombre": "la pieza no recorta",
+   "archivo": "compacto/bloque.h",
+   "antes": "(592ull << 20)",
+   "despues": "(0ull << 20)"
+  },
+  {
+   "nombre": "se vuelve al recorte de 448",
+   "archivo": "compacto/bloque.h",
+   "antes": "(592ull << 20)",
+   "despues": "(448ull << 20)"
+  },
+  {
+   "nombre": "FGNG no comprueba el margen del juego",
+   "archivo": "core/motion.c",
+   "antes": "free_bytes < bytes + MOTION_RESERVE)\n            return 0;",
+   "despues": "free_bytes < bytes)\n            return 0;"
+  },
+  {
+   "nombre": "las mascaras no comprueban el margen",
+   "archivo": "core/ui.c",
+   "antes": "free_bytes < bytes + MOTION_RESERVE)",
+   "despues": "free_bytes < bytes)"
+  },
+  {
+   "nombre": "el movimiento no devuelve lo que no pudo ver",
+   "archivo": "core/motion.c",
+   "antes": "                ((release_fn)g->fn_release_direct)(phys, bytes);\n            return 0;",
+   "despues": "                (void)0;\n            return 0;"
+  },
+  {
+   "nombre": "las mascaras no devuelven lo que no pudieron ver",
+   "archivo": "core/ui.c",
+   "antes": "            ((release_fn)g->fn_release_direct)(phys, bytes);\n        return 0;",
+   "despues": "            (void)0;\n        return 0;"
+  },
+  {
+   "nombre": "el movimiento pide de menos",
+   "archivo": "core/motion.c",
+   "antes": "texels * 8 /* the dilated copy */",
+   "despues": "texels * 4 /* the dilated copy */"
+  },
+  {
+   "nombre": "la integracion quita justo lo que gasta",
+   "archivo": "integra/recorte.h",
+   "antes": "(448ull << 20)",
+   "despues": "(320ull << 20)"
+  },
+  {
+   "nombre": "la integracion supone el campo entero",
+   "archivo": "tests/host/presupuesto_test.c",
+   "antes": "cuando, 0, 1, ancho / 2, alto / 2, mas }",
+   "despues": "cuando, 0, 1, ancho, alto, mas }"
+  }
+ ]
+}

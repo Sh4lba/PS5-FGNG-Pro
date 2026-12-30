@@ -1,0 +1,17 @@
+origen,pareja,version,fps_reales,db,db_en_la_gpu_del_mac,sombra_db,mal_pct,gpu_copia_ms,gpu_campo_ms,gpu_imagen_ms
+consola,la de la version 3,tal cual,30.00,26.072,25.982,33.336,3.470,0.1197,1.4088,1.8271
+consola,la de la version 3,optimizado,30.00,26.342,26.175,33.174,3.383,0.0765,0.4222,1.1982
+consola,61 km/h,tal cual,28.06,31.145,30.754,32.588,1.318,0.1193,1.2810,1.7145
+consola,61 km/h,optimizado,28.06,30.916,30.856,32.474,1.393,0.0758,0.4190,1.2320
+consola,122 km/h,tal cual,28.06,22.057,21.989,29.736,8.246,0.1199,1.4847,1.9229
+consola,122 km/h,optimizado,28.06,22.265,22.215,29.520,7.550,0.0763,0.4269,1.4386
+consola,183 km/h,tal cual,28.06,18.108,18.072,28.566,15.162,0.1193,1.5281,2.1109
+consola,183 km/h,optimizado,28.06,18.194,18.143,28.220,14.341,0.0754,0.4456,1.6648
+consola,61 km/h y giro de 45 grados/s,tal cual,28.06,27.618,27.431,28.904,3.159,0.1203,1.2542,1.7714
+consola,61 km/h y giro de 45 grados/s,optimizado,28.06,28.469,28.212,29.455,2.674,0.0759,0.4063,1.1583
+consola,61 km/h y giro de 90 grados/s,tal cual,28.06,24.251,24.159,24.288,6.269,0.1210,1.3443,1.6916
+consola,61 km/h y giro de 90 grados/s,optimizado,28.06,25.205,25.022,25.051,5.423,0.1279,0.4004,1.1640
+consola,61 km/h y giro de 180 grados/s,tal cual,28.06,20.490,20.480,28.532,14.950,0.1196,1.2525,1.7268
+consola,61 km/h y giro de 180 grados/s,optimizado,28.06,20.905,20.871,28.558,14.179,0.0759,0.3974,1.2566
+consola,61 km/h y giro de 360 grados/s,tal cual,28.06,17.831,17.799,26.490,23.893,0.1211,1.3479,1.8308
+consola,61 km/h y giro de 360 grados/s,optimizado,28.06,18.069,18.037,26.480,22.873,0.0760,0.4056,1.4248

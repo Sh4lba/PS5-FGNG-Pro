@@ -1,0 +1,265 @@
+{
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -include integra/recorte.h -DCP_EN_EL_MAC -Icore -o t tests/host/integra_test.c integra/integra.c integra/conecta.c integra/medida.c integra/juicio.c integra/salida.c entrada/engancha.c entrada/nucleo.c compacto/lanza.c build/integra/nativo/*.o && bash \"{raiz}/herramientas/integra_partes.sh\" {d}",
+ "archivos": [
+  "integra",
+  "entrada",
+  "carga",
+  "compacto",
+  "arranque",
+  "sonda",
+  "common",
+  "core",
+  "gpu",
+  "switches",
+  "tests/host",
+  "build/integra/nativo",
+  "build/integra/core/core.img",
+  "build/compacto/lanza.bin",
+  "build/release/core/stub.bin",
+  "build/release/core/applystub.bin",
+  "build/release/shaders/motion/ui_hud0.ngs",
+  "build/release/shaders/motion/ui_hud1.ngs"
+ ],
+ "errores": [
+  {
+   "nombre": "el programa que espera, genera",
+   "archivo": "integra/integra.c",
+   "antes": "p = d->m->genera ? genera(d) : mide_en_espera(d);",
+   "despues": "p = genera(d);"
+  },
+  {
+   "nombre": "no comprueba el paso de 30",
+   "archivo": "integra/conecta.c",
+   "antes": "if (paso != INT_PASO_DE_30) {",
+   "despues": "if (0) {"
+  },
+  {
+   "nombre": "no comprueba de quien es el puntero del escalador",
+   "archivo": "integra/conecta.c",
+   "antes": "!= 0 || ahora != suya) {",
+   "despues": "!= 0) {"
+  },
+  {
+   "nombre": "escribe la pieza sin mirar si el hueco esta vacio",
+   "archivo": "integra/conecta.c",
+   "antes": "        if (hueco[i]) {",
+   "despues": "        if (0) {"
+  },
+  {
+   "nombre": "conecta aunque falten funciones del reparto",
+   "archivo": "integra/conecta.c",
+   "antes": "if (!duerme || !r.fn_submit_flip || !r.fn_thread_create || !r.fn_thread_join)",
+   "despues": "if (!duerme)"
+  },
+  {
+   "nombre": "conecta con el nucleo sin espera",
+   "archivo": "integra/conecta.c",
+   "antes": "    if (!en_espera(s))",
+   "despues": "    if (0)"
+  },
+  {
+   "nombre": "la pieza sin la direccion de sus datos",
+   "archivo": "integra/conecta.c",
+   "antes": "            memcpy(pieza + i, &datos_en, 8);\n",
+   "despues": ""
+  },
+  {
+   "nombre": "no para el juego para conectar",
+   "archivo": "integra/conecta.c",
+   "antes": "    if (ent_para(s) != 0)\n        return c;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "deja el juego parado",
+   "archivo": "integra/conecta.c",
+   "antes": "    s->seguir(s->ctx);\n    return c;",
+   "despues": "    return c;"
+  },
+  {
+   "nombre": "no da al nucleo el ritmo propio del juego",
+   "archivo": "integra/conecta.c",
+   "antes": "const int suyo = intervalo >= 1 && intervalo <= INTERVALO_MAX;",
+   "despues": "const int suyo = 0;"
+  },
+  {
+   "nombre": "acepta imagenes de medidas distintas",
+   "archivo": "integra/conecta.c",
+   "antes": "    if (mw != pw || mh != ph)",
+   "despues": "    if (0)"
+  },
+  {
+   "nombre": "acepta imagenes de 4K",
+   "archivo": "integra/conecta.c",
+   "antes": " || mw > 2560 || mh > 1440",
+   "despues": ""
+  },
+  {
+   "nombre": "no devuelve el puntero del escalador",
+   "archivo": "integra/salida.c",
+   "antes": "escala = escribe(s, INT_PUNTERO_ESCALA, &suya, 8) == 0;",
+   "despues": "escala = 1;"
+  },
+  {
+   "nombre": "pisa el puntero que ha puesto otro programa",
+   "archivo": "integra/salida.c",
+   "antes": "int escala = leido && ahora != s->base + INT_ESCALA_EN;",
+   "despues": "int escala = 0; (void)leido;"
+  },
+  {
+   "nombre": "no saca el nucleo",
+   "archivo": "integra/salida.c",
+   "antes": "const int cambio = saca(s, plan, ms);",
+   "despues": "const int cambio = 1; (void)plan; (void)ms;"
+  },
+  {
+   "nombre": "no hace caso de quien pide parar",
+   "archivo": "integra/integra.c",
+   "antes": "return d->m->piden_parar(d->s->ctx) ? retirate(d, \"se ha pedido parar\") : SIGUE_BIEN;",
+   "despues": "return SIGUE_BIEN;"
+  },
+  {
+   "nombre": "no juzga mientras genera",
+   "archivo": "integra/integra.c",
+   "antes": "        if (mal)\n            return retirate(d, mal);\n        quietos",
+   "despues": "        (void)mal;\n        quietos"
+  },
+  {
+   "nombre": "empieza sin que el escalador vaya seguido",
+   "archivo": "integra/integra.c",
+   "antes": "seguidos = llama && int_imagenes_buenas",
+   "despues": "seguidos = int_imagenes_buenas"
+  },
+  {
+   "nombre": "no mira la memoria de video del juego",
+   "archivo": "integra/juicio.c",
+   "antes": "    if (a->rechazado)",
+   "despues": "    if (0)"
+  },
+  {
+   "nombre": "no ve que la GPU no contesta",
+   "archivo": "integra/juicio.c",
+   "antes": "    case NG_COPY_STALLED:    return \"la GPU ha dejado de contestar a FGNG\";\n",
+   "despues": ""
+  },
+  {
+   "nombre": "no ve que los fotogramas salen desordenados",
+   "archivo": "integra/juicio.c",
+   "antes": "    case NG_PACE_ORDER:     return \"el sistema no ensena los fotogramas en el orden que necesita el reparto\";\n",
+   "despues": ""
+  },
+  {
+   "nombre": "no ve que el juego va lento",
+   "archivo": "integra/juicio.c",
+   "antes": "c->reales < LENTO_FPS",
+   "despues": "0"
+  },
+  {
+   "nombre": "no ve las mezclas",
+   "archivo": "integra/juicio.c",
+   "antes": "c->mezclas > MEZCLA_FPS",
+   "despues": "0"
+  },
+  {
+   "nombre": "no ve los colores de 8 bits",
+   "archivo": "integra/juicio.c",
+   "antes": "&& !a->n.hdr_on)",
+   "despues": "&& 0)"
+  },
+  {
+   "nombre": "no ve que no interpola",
+   "archivo": "integra/juicio.c",
+   "antes": "v->llamadas >= LLAMADAS_MIN)",
+   "despues": "v->llamadas >= LLAMADAS_MIN && 0)"
+  },
+  {
+   "nombre": "toma una carga por un juego parado",
+   "archivo": "integra/juicio.c",
+   "antes": "#define QUIETO_S    10u",
+   "despues": "#define QUIETO_S    3u"
+  },
+  {
+   "nombre": "cuenta como mostradas las repeticiones",
+   "archivo": "integra/medida.c",
+   "antes": "return n->flip_status[0] - n->first_twice;",
+   "despues": "return n->flip_status[0] + n->warp_frames;"
+  },
+  {
+   "nombre": "el coste de la GPU, por fotograma mostrado",
+   "archivo": "integra/medida.c",
+   "antes": "b->mo_gpu_frames - a->mo_gpu_frames;",
+   "despues": "2 * (b->mo_gpu_frames - a->mo_gpu_frames);"
+  },
+  {
+   "nombre": "la latencia, sin los que van en la lista",
+   "archivo": "integra/medida.c",
+   "antes": "b->con_n - a->con_n + b->lista_n - a->lista_n",
+   "despues": "b->con_n - a->con_n"
+  },
+  {
+   "nombre": "no hace pausas",
+   "archivo": "integra/integra.c",
+   "antes": "        p = p == SIGUE_BIEN ? pon_generacion(d, 0) : p;",
+   "despues": ""
+  },
+  {
+   "nombre": "empieza sin esperar a que avisen",
+   "archivo": "integra/integra.c",
+   "antes": "        if (d->m->senal(d->s->ctx, INT_JUGANDO)) {",
+   "despues": "        if (1) {"
+  },
+  {
+   "nombre": "tras el aviso no vuelve a mirar el escalador",
+   "archivo": "integra/integra.c",
+   "antes": "            return espera_partida(d);\n        }",
+   "despues": "            return SIGUE_BIEN;\n        }"
+  },
+  {
+   "nombre": "el primer tramo dura como los demas",
+   "archivo": "integra/integra.c",
+   "antes": "tramo(d, \"primero\", PRIMERO_S, 0, 0)",
+   "despues": "tramo(d, \"primero\", GENERA_S, 0, 0)"
+  },
+  {
+   "nombre": "sigue aunque nadie lo diga",
+   "archivo": "integra/integra.c",
+   "antes": "    if (p != AVISADO)\n        return p;\n    ent_di",
+   "despues": "    if (p != AVISADO && p != SIGUE_BIEN)\n        return p;\n    ent_di"
+  },
+  {
+   "nombre": "vale un aviso de antes de verlo",
+   "archivo": "integra/integra.c",
+   "antes": "    (void)d->m->senal(d->s->ctx, INT_SIGUE); /* un aviso",
+   "despues": "    /* un aviso"
+  },
+  {
+   "nombre": "da por bueno un primer tramo sin interpolados",
+   "archivo": "integra/integra.c",
+   "antes": "    if (!d->r->generado)\n",
+   "despues": "    if (0)\n"
+  },
+  {
+   "nombre": "sigue generando mientras espera respuesta",
+   "archivo": "integra/integra.c",
+   "antes": "    p = p == SIGUE_BIEN ? pon_generacion(d, 0) : p;\n    if (p != SIGUE_BIEN)",
+   "despues": "    if (p != SIGUE_BIEN)"
+  },
+  {
+   "nombre": "no dice que el mapa es el grande",
+   "archivo": "integra/conecta.c",
+   "antes": "    cfg.hud_fix |= HUD_MAPA_GRANDE;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "el mapa grande quita las cajas de la interfaz",
+   "archivo": "integra/conecta.c",
+   "antes": "cfg.hud_fix |= HUD_MAPA_GRANDE;",
+   "despues": "cfg.hud_fix = HUD_MAPA_GRANDE;"
+  },
+  {
+   "nombre": "quita lo de antes: 592 MiB",
+   "archivo": "integra/recorte.h",
+   "antes": "(448ull << 20)",
+   "despues": "(592ull << 20)"
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -DLEC_EN_EL_MAC -o t tests/host/lectura_test.c lectura/lectura.c lectura/engancha.c lectura/pieza.c && ./t",
+ "archivos": [
+  "lectura",
+  "arranque",
+  "sonda",
+  "tests/host/lectura_test.c"
+ ],
+ "errores": [
+  {
+   "nombre": "sigue el contexto de antes",
+   "archivo": "lectura/pieza.c",
+   "antes": "const uint64_t c = contexto();",
+   "despues": "const uint64_t c = vez ? n->contexto[0] : contexto();"
+  },
+  {
+   "nombre": "no cuenta los cambios de contexto",
+   "archivo": "lectura/pieza.c",
+   "antes": "if (n->contexto[LEC_ANTES] != n->contexto[LEC_DESPUES])",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "sigue un contexto sin comprobar",
+   "archivo": "lectura/pieza.c",
+   "antes": "n->lista[vez][i] = si ? l[i] : 0;",
+   "despues": "n->lista[vez][i] = c > 0x100000 ? l[i] : 0;"
+  },
+  {
+   "nombre": "la pieza no exige el orden",
+   "archivo": "lectura/pieza.c",
+   "antes": "fondo && fondo <= sube && sube <= baja",
+   "despues": "fondo && fondo <= sube"
+  },
+  {
+   "nombre": "la pieza cambia un argumento",
+   "archivo": "lectura/pieza.c",
+   "antes": "    const uint64_t respuesta = original(a0, a1, a2,",
+   "despues": "    const uint64_t respuesta = original(a0, a1, a2 + 8,"
+  },
+  {
+   "nombre": "la pieza pierde la respuesta",
+   "archivo": "lectura/pieza.c",
+   "antes": "    return respuesta;",
+   "despues": "    return 0;"
+  },
+  {
+   "nombre": "solo cuatro contextos",
+   "archivo": "lectura/bloque.h",
+   "antes": "#define LEC_CONTEXTOS 16u",
+   "despues": "#define LEC_CONTEXTOS 4u"
+  },
+  {
+   "nombre": "lee los registros de la GPU",
+   "archivo": "lectura/lectura.c",
+   "antes": " && !(v >= REGISTROS_DESDE - LEC_CONTEXTO_BYTES && v < REGISTROS_HASTA)",
+   "despues": ""
+  },
+  {
+   "nombre": "se acerca a los registros desde abajo",
+   "archivo": "lectura/lectura.c",
+   "antes": "REGISTROS_DESDE - LEC_CONTEXTO_BYTES",
+   "despues": "REGISTROS_DESDE"
+  },
+  {
+   "nombre": "da por bueno lo que apenas ha mirado",
+   "archivo": "lectura/lectura.c",
+   "antes": "    if (!BASTA(miradas, llamadas)) {",
+   "despues": "    if (0) {"
+  },
+  {
+   "nombre": "decide con la lista al entrar",
+   "archivo": "lectura/lectura.c",
+   "antes": "sale = p->bien[LEC_DESPUES] + t->bien[LEC_DESPUES]",
+   "despues": "sale = p->bien[LEC_ANTES] + t->bien[LEC_ANTES]"
+  },
+  {
+   "nombre": "no mira las cuentas de todas las llamadas",
+   "archivo": "lectura/lectura.c",
+   "antes": " || !BASTA(sale, miradas)",
+   "despues": ""
+  },
+  {
+   "nombre": "cuenta el hueco en bytes",
+   "archivo": "lectura/lectura.c",
+   "antes": "(l->baja - l->sube) / 4",
+   "despues": "(l->baja - l->sube)"
+  },
+  {
+   "nombre": "olvida la reserva",
+   "archivo": "lectura/lectura.c",
+   "antes": "return libres > reserva ? libres - reserva : 0;",
+   "despues": "return libres;"
+  },
+  {
+   "nombre": "no apunta el contexto de despues",
+   "archivo": "lectura/lectura.c",
+   "antes": "    comprueba_contexto(s, c, gancho, n->contexto[LEC_DESPUES]);\n",
+   "despues": ""
+  },
+  {
+   "nombre": "escribe el contexto sin parar el juego",
+   "archivo": "lectura/lectura.c",
+   "antes": "if (s->parar(s->ctx) != 0) {",
+   "despues": "if (0) {"
+  },
+  {
+   "nombre": "deja el juego parado",
+   "archivo": "lectura/lectura.c",
+   "antes": "    s->seguir(s->ctx);\n    if (!escrito)",
+   "despues": "    if (!escrito)"
+  },
+  {
+   "nombre": "no mira si la cola esta vacia",
+   "archivo": "lectura/engancha.c",
+   "antes": "if (!cola_vacia(s)) {",
+   "despues": "if (0) {"
+  },
+  {
+   "nombre": "no comprueba las vecinas",
+   "archivo": "lectura/engancha.c",
+   "antes": "v[i] - v[0] != (uint64_t)f->vecinas[i] - f->vecinas[0]",
+   "despues": "0"
+  },
+  {
+   "nombre": "no devuelve el ultimo puntero",
+   "archivo": "lectura/engancha.c",
+   "antes": "for (unsigned i = 0; i < tocados; i++) {",
+   "despues": "for (unsigned i = 0; i + 1 < tocados; i++) {"
+  },
+  {
+   "nombre": "vacia la cola con un puntero sin devolver",
+   "archivo": "lectura/engancha.c",
+   "antes": "    if (sin_volver) {",
+   "despues": "    if (0) {"
+  },
+  {
+   "nombre": "no compara las dos lecturas",
+   "archivo": "lectura/lectura.c",
+   "antes": "b->nota[i].numero && !memcmp((const void *)&a->nota[i], (const void *)&b->nota[i], sizeof b->nota[i])",
+   "despues": "b->nota[i].numero"
+  },
+  {
+   "nombre": "nota sin marcar a medias",
+   "archivo": "lectura/pieza.c",
+   "antes": "__atomic_exchange_n(&n->numero, 0, __ATOMIC_SEQ_CST);",
+   "despues": "__atomic_exchange_n(&n->numero, n->numero, __ATOMIC_SEQ_CST);"
+  }
+ ]
+}

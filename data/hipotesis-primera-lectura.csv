@@ -1,0 +1,18 @@
+origen,suposicion,parametro,muestras,validas,porcentaje,parecido_a_95_de_679
+simulado,la lista se cierra al cabo de un tiempo (us),1000,680,22,3.2,no
+simulado,la lista se cierra al cabo de un tiempo (us),2000,680,42,6.2,no
+simulado,la lista se cierra al cabo de un tiempo (us),3000,680,62,9.1,no
+simulado,la lista se cierra al cabo de un tiempo (us),4000,680,82,12.1,no
+simulado,la lista se cierra al cabo de un tiempo (us),4500,680,93,13.7,si
+simulado,la lista se cierra al cabo de un tiempo (us),4700,680,97,14.3,si
+simulado,la lista se cierra al cabo de un tiempo (us),5000,680,104,15.3,no
+simulado,la lista se cierra al cabo de un tiempo (us),6000,680,123,18.1,no
+simulado,la lista se cierra al cabo de un tiempo (us),8000,680,162,23.8,no
+simulado,la lista se cierra al cabo de un tiempo (us),12000,680,244,35.9,no
+simulado,la lista se cierra al cabo de un tiempo (us),20000,680,408,60.0,no
+simulado,la lista se cierra al cabo de un tiempo (us),34000,680,680,100.0,no
+simulado,en esa posicion hay otra cosa,1,680,0,0.0,no
+simulado,la lista solo vale en una de cada N llamadas,2,680,338,49.7,no
+simulado,la lista solo vale en una de cada N llamadas,5,680,137,20.1,no
+simulado,la lista solo vale en una de cada N llamadas,7,680,98,14.4,si
+simulado,la lista solo vale en una de cada N llamadas,9,680,76,11.2,no

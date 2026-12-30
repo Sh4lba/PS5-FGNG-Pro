@@ -1,0 +1,19 @@
+origen,dato,valor,fuente
+consola,muestras,679,registros/consola-20261229-lectura/lectura.txt
+consola,imagenes validas (color + profundidad + movimiento),679,registros/consola-20261229-lectura/lectura.txt
+consola,sin poder leerlas,0,registros/consola-20261229-lectura/lectura.txt
+consola,formas distintas (tamano y formato),1,registros/consola-20261229-lectura/lectura.txt
+consola,color,2560x1440 formato 71,registros/consola-20261229-lectura/lectura.txt
+consola,profundidad,2560x1440 formato 22,registros/consola-20261229-lectura/lectura.txt
+consola,movimiento,2560x1440 formato 29,registros/consola-20261229-lectura/lectura.txt
+consola,lista de ordenes valida desde fuera,95,registros/consola-20261229-lectura/lectura.txt
+consola,lista de ordenes no valida desde fuera,584,registros/consola-20261229-lectura/lectura.txt
+consola,motivo de cada una de las 584,no se guardo,registros/consola-20261229-lectura/lectura.txt
+consola,cortes de camara,1,registros/consola-20261229-lectura/lectura.txt
+consola,vista minima,0.137,registros/consola-20261229-lectura/lectura.txt
+consola,vista maxima,0.885,registros/consola-20261229-lectura/lectura.txt
+consola,escalados por segundo,29.9 a 30.1,registros/consola-20261229-lectura/lectura.txt
+consola,cambios de imagen por segundo,29.9 a 30.1,registros/consola-20261229-lectura/lectura.txt
+consola,FPS reales,30,registros/consola-20261229-lectura/lectura.txt
+consola,FPS interpolados,0,registros/consola-20261229-lectura/lectura.txt
+consola,FPS mostrados,30,registros/consola-20261229-lectura/lectura.txt

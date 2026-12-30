@@ -1,0 +1,9 @@
+origen,ruido_de_255,variante,pixeles_por_el_atajo_pct,grupos_enteros_pct,coste_contra_fgng_pct,psnr,psnr_fgng,mal_pct,mal_fgng_pct
+simulado (coste en la GPU del Mac),0,campo2atajo8,65.7,48.1,52,30.90,30.75,1.46,1.36
+simulado (coste en la GPU del Mac),0,campo2atajo16,68.1,54.9,44,30.86,30.75,1.48,1.36
+simulado (coste en la GPU del Mac),2,campo2atajo8,64.5,39.4,58,30.74,30.57,1.46,1.36
+simulado (coste en la GPU del Mac),2,campo2atajo16,67.6,52.4,50,30.69,30.57,1.49,1.36
+simulado (coste en la GPU del Mac),4,campo2atajo8,60.6,13.4,74,30.41,30.24,1.46,1.37
+simulado (coste en la GPU del Mac),4,campo2atajo16,67.1,49.2,54,30.38,30.24,1.49,1.37
+simulado (coste en la GPU del Mac),8,campo2atajo8,29.7,0.0,87,29.28,29.26,1.48,1.39
+simulado (coste en la GPU del Mac),8,campo2atajo16,64.5,24.3,65,29.40,29.26,1.47,1.39

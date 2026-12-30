@@ -1,0 +1,329 @@
+{
+ "archivos": [
+  "cronologia",
+  "lectura/bloque.h",
+  "sonda/posiciones.h",
+  "tests/host/cronologia_test.c"
+ ],
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I. -o p tests/host/cronologia_test.c cronologia/cronologia.c cronologia/busca.c cronologia/hilos.c cronologia/elige.c && ./p",
+ "errores": [
+  {
+   "nombre": "cuenta una lista abierta en los dos fotogramas",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "        l->vista = e == CRO_BIEN;",
+   "despues": "        l->vista = e == CRO_BIEN || antes == CRO_BIEN;"
+  },
+  {
+   "nombre": "pierde lo que se cierra justo en la marca",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->f.lista[c].vista |= antes[c] == CRO_BIEN && e[c] != CRO_BIEN;",
+   "despues": "m->f.lista[c].vista |= 0;"
+  },
+  {
+   "nombre": "juzga fotogramas con huecos",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->f.miradas && m->f.hueco <= CRO_HUECO_MAX_US",
+   "despues": "m->f.miradas != 0"
+  },
+  {
+   "nombre": "no apunta el hueco",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "        m->f.hueco = hueco;\n    for",
+   "despues": "        m->f.hueco = 0;\n    for"
+  },
+  {
+   "nombre": "no repite una lectura partida",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "    if (v.estado != m->antes[c]) {",
+   "despues": "    if (0) {"
+  },
+  {
+   "nombre": "no mira si el juego se cierra",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "            if (!s->abierto(s->ctx))\n                return CRO_CERRADO;\n        }\n",
+   "despues": "        }\n"
+  },
+  {
+   "nombre": "no para si el juego va lento",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "return ++m->frenadas >= FRENADAS_MAX ?",
+   "despues": "return ++m->frenadas >= 1000 ?"
+  },
+  {
+   "nombre": "para al primer bajon",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "#define FRENADAS_MAX     2u",
+   "despues": "#define FRENADAS_MAX     1u"
+  },
+  {
+   "nombre": "culpa al juego de sus propios huecos",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "        m->ventana_fotos++;\n        m->ventana_us += hasta - m->f.desde;\n",
+   "despues": "        m->ventana_us += hasta - m->f.desde;\n    }\n    if (1) {\n        m->ventana_fotos += juzgado || 1;\n        m->ventana_us += juzgado ? 0 : hasta - m->f.desde;\n    }\n    if (juzgado) {\n"
+  },
+  {
+   "nombre": "cuenta un menu como juego",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->reposado += pasado, m->ultima += pasado,",
+   "despues": "m->ultima += pasado,"
+  },
+  {
+   "nombre": "un menu no se distingue",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->en_reposo || (m->empezado && t - m->f.desde > REPOSO_US)",
+   "despues": "0"
+  },
+  {
+   "nombre": "sigue sin fin en un menu",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "&& m->ultima - m->inicio < TOTAL_MAX_US",
+   "despues": "&& 1"
+  },
+  {
+   "nombre": "sigue leyendo donde ya no se puede",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "#define SIN_LEER_MAX     3u",
+   "despues": "#define SIN_LEER_MAX     300000u"
+  },
+  {
+   "nombre": "no mira el reloj",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "    if (t < m->ultima) {\n        m->retrocede = 1;\n        return -1;\n    }\n",
+   "despues": ""
+  },
+  {
+   "nombre": "no refresca el mapa",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "        if (cro_actualiza_mapa(m->s, &m->mapa) != 0)\n            return",
+   "despues": "        if (0)\n            return"
+  },
+  {
+   "nombre": "no vigila lo que tarda",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "#define COSTES_MAX       50u",
+   "despues": "#define COSTES_MAX       5000000u"
+  },
+  {
+   "nombre": "da por buena una medida con pocos fotogramas",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "r->juzgados < FOTOGRAMAS_MIN || r->juzgados * 3 < r->fotogramas",
+   "despues": "0"
+  },
+  {
+   "nombre": "mira un hilo de cada vez",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "alguno >= 0.9",
+   "despues": "uno >= 0.95"
+  },
+  {
+   "nombre": "llama siempre a tres de cada cuatro",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "uno >= 0.9)\n        return CRO_SIEMPRE",
+   "despues": "uno >= 0.7)\n        return CRO_SIEMPRE"
+  },
+  {
+   "nombre": "mide menos tiempo",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "< CRO_MEDIDA_US &&",
+   "despues": "< CRO_MEDIDA_US / 2 &&"
+  },
+  {
+   "nombre": "el fotograma empieza sin marca",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->r->miradas && v != m->valor",
+   "despues": "v != m->valor"
+  },
+  {
+   "nombre": "lee codigo",
+   "archivo": "cronologia/busca.c",
+   "antes": "return z->lee && !z->ejecuta && (",
+   "despues": "return z->lee && ("
+  },
+  {
+   "nombre": "lee paginas cerradas",
+   "archivo": "cronologia/busca.c",
+   "antes": "return z->lee && !z->ejecuta",
+   "despues": "return !z->ejecuta"
+  },
+  {
+   "nombre": "pierde el hilo entre dos trozos",
+   "archivo": "cronologia/hilos.c",
+   "antes": "en += n == queda ? n : n - SOLAPE;",
+   "despues": "en += n;"
+  },
+  {
+   "nombre": "mira a intervalos fijos",
+   "archivo": "cronologia/elige.c",
+   "antes": "TARDE_MIN_US + siguiente(&azar) % (TARDE_MAX_US - TARDE_MIN_US)",
+   "despues": "TARDE_MIN_US"
+  },
+  {
+   "nombre": "acepta una funcion ajena",
+   "archivo": "cronologia/busca.c",
+   "antes": "v.estado = CRO_FUNCION;",
+   "despues": "v.estado = CRO_BIEN, v.bytes = 16;"
+  },
+  {
+   "nombre": "no comprueba el orden de la lista",
+   "archivo": "cronologia/busca.c",
+   "antes": "l.fondo > l.sube || l.sube > l.baja || ",
+   "despues": ""
+  },
+  {
+   "nombre": "toma por marca algo que cambia demasiado",
+   "archivo": "cronologia/busca.c",
+   "antes": "#define MARCA_POR_S_MAX 70.0",
+   "despues": "#define MARCA_POR_S_MAX 1000.0"
+  },
+  {
+   "nombre": "no exige que la marca vaya separada",
+   "archivo": "cronologia/busca.c",
+   "antes": " || p[k].menor < MARCA_SEPARADA_US)",
+   "despues": ")"
+  },
+  {
+   "nombre": "no comprueba la version",
+   "archivo": "cronologia/busca.c",
+   "antes": "pssr == s->base + PSSR_TABLA &&",
+   "despues": "1 &&"
+  },
+  {
+   "nombre": "no comprueba que se use PSSR",
+   "archivo": "cronologia/busca.c",
+   "antes": "activo == s->base + PSSR_OBJETO;",
+   "despues": "1;"
+  },
+  {
+   "nombre": "lee los registros de la GPU",
+   "archivo": "cronologia/busca.c",
+   "antes": "z->desde >= DIRECTA_DESDE && ",
+   "despues": ""
+  },
+  {
+   "nombre": "lee la memoria de la GPU",
+   "archivo": "cronologia/busca.c",
+   "antes": " && z->hasta <= DIRECTA_FIN",
+   "despues": ""
+  },
+  {
+   "nombre": "recorre tambien la memoria directa",
+   "archivo": "cronologia/hilos.c",
+   "antes": "q->escribe && !q->directa && cro_permitido",
+   "despues": "q->escribe && cro_permitido"
+  },
+  {
+   "nombre": "no vigila el ritmo al buscar",
+   "archivo": "cronologia/busca.c",
+   "antes": "return ++g->lentas >= 2 ? -1 : 0;",
+   "despues": "return 0;"
+  },
+  {
+   "nombre": "busca sin limite de tiempo",
+   "archivo": "cronologia/hilos.c",
+   "antes": "if (t - empieza > BUSCA_MAX_US) {",
+   "despues": "if (0) {"
+  },
+  {
+   "nombre": "espera sin mirar la marca",
+   "archivo": "cronologia/hilos.c",
+   "antes": "#define ESPERA_PARTE_US 4000u",
+   "despues": "#define ESPERA_PARTE_US 400000u"
+  },
+  {
+   "nombre": "otro hilo decide por el del escalador",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "(posibles ? posibles : 0xffu)",
+   "despues": "0xffu"
+  },
+  {
+   "nombre": "sigue al hilo que no es",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "este > aquel || (este == aquel && m->vistos[c] > m->vistos[p])",
+   "despues": "m->vistos[c] > m->vistos[p]"
+  },
+  {
+   "nombre": "juzga sin hilo que se parezca",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "if (!r->posibles)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "prefiere cualquier valor a un contador",
+   "archivo": "cronologia/busca.c",
+   "antes": "mejor < 0 || cuenta > es_contador(&p[mejor]) || (cuenta == es_contador(&p[mejor]) && p[k].menor > p[mejor].menor)",
+   "despues": "mejor < 0"
+  },
+  {
+   "nombre": "se queda con el primer contexto",
+   "archivo": "cronologia/busca.c",
+   "antes": "if (cro_lee(s, m, bloque - LEC_CONTEXTO, &v.contexto, 8) != 0)",
+   "despues": "static uint64_t fijo[2]; if (fijo[0] == bloque && fijo[1]) v.contexto = fijo[1]; else if (cro_lee(s, m, bloque - LEC_CONTEXTO, &v.contexto, 8) == 0) fijo[0] = bloque, fijo[1] = v.contexto; else"
+  },
+  {
+   "nombre": "no mira el numero del hilo",
+   "archivo": "cronologia/hilos.c",
+   "antes": "const struct cro_hilo_sistema *del = numero_de(b, (uint32_t)numero);",
+   "despues": "const struct cro_hilo_sistema *del = 0;"
+  },
+  {
+   "nombre": "no mira si la ficha senala al bloque",
+   "archivo": "cronologia/hilos.c",
+   "antes": "if (!del && !senala_al_bloque(s, m, ficha, bloque))",
+   "despues": "if (!del)"
+  },
+  {
+   "nombre": "toma por hilo lo que no lo es",
+   "archivo": "cronologia/hilos.c",
+   "antes": "if (!del && !senala_al_bloque(s, m, ficha, bloque))",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "no para al tenerlos todos",
+   "archivo": "cronologia/hilos.c",
+   "antes": "while (!todos(b, h) && ",
+   "despues": "while ("
+  },
+  {
+   "nombre": "elige listas vacias",
+   "archivo": "cronologia/elige.c",
+   "antes": "v.estado == CRO_BIEN && v.bytes",
+   "despues": "v.estado == CRO_BIEN"
+  },
+  {
+   "nombre": "no vigila el ritmo al elegir",
+   "archivo": "cronologia/elige.c",
+   "antes": "if (cro_vigila(s, m, marca, g) != 0)",
+   "despues": "if (cro_vigila(s, m, marca, g) == 77)"
+  },
+  {
+   "nombre": "cuenta un cambio de antes",
+   "archivo": "cronologia/elige.c",
+   "antes": "if (!primera && g->valor != valor)",
+   "despues": "if (g->valor != valor)"
+  },
+  {
+   "nombre": "el fotograma nuevo no hereda el hueco",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "m->f.desde = t, m->f.hueco = hueco;",
+   "despues": "m->f.desde = t, (void)hueco;"
+  },
+  {
+   "nombre": "no dice que el hilo esta sin confirmar",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "&& !r->con_aviso)\n            m.motivo",
+   "despues": "&& 0)\n            m.motivo"
+  },
+  {
+   "nombre": "cree al que escribe aunque otro lleve el aviso",
+   "archivo": "cronologia/cronologia.c",
+   "antes": "(!r->con_aviso || (m->avisos[c] >= AVISO_MIN * r->fotogramas && m->avisos[c]))",
+   "despues": "1"
+  },
+  {
+   "nombre": "prueba siempre fotogramas alternos",
+   "archivo": "cronologia/elige.c",
+   "antes": "if (e > 0 && siguiente(&azar) % 2)",
+   "despues": "if (0)"
+  }
+ ]
+}

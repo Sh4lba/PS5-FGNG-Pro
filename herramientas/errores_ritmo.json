@@ -1,0 +1,71 @@
+{
+ "orden": "cc -Dst_mtim=st_mtimespec -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -w -DUMBRAL=102 -Ibuild/ritmo/102 -Ibuild/ritmo/102/core -Icore -o t tests/host/ritmo_vrr_test.c build/ritmo/102/core/pace.c -lm && perl -e 'alarm 60; exec @ARGV' ./t tests/host/ritmo_traza.csv salida.csv",
+ "archivos": [
+  "core",
+  "common",
+  "gpu",
+  "entrada",
+  "tests/host/ritmo_vrr_test.c",
+  "tests/host/pantalla_vrr.h",
+  "tests/host/ritmo_traza.csv",
+  "build/ritmo/102/core",
+  "build/ritmo/102/common",
+  "switches"
+ ],
+ "errores": [
+  {
+   "nombre": "el refresco mas largo, 20 ms",
+   "archivo": "tests/host/pantalla_vrr.h",
+   "antes": "20860000ull",
+   "despues": "20000000ull"
+  },
+  {
+   "nombre": "una imagen no espera su segundo refresco",
+   "archivo": "tests/host/pantalla_vrr.h",
+   "antes": "(uint64_t)(p->cada - 1) * PV_CORTO",
+   "despues": "0 * PV_CORTO"
+  },
+  {
+   "nombre": "a 60 fijos tambien sale en el acto",
+   "archivo": "tests/host/pantalla_vrr.h",
+   "antes": "if (!p->vrr) {",
+   "despues": "if (0) {"
+  },
+  {
+   "nombre": "la imagen del hilo no se adelanta",
+   "archivo": "tests/host/pantalla_vrr.h",
+   "antes": "for (; c.del_hilo && !p->estricta && i",
+   "despues": "for (; 0 && i"
+  },
+  {
+   "nombre": "el sistema estricto tampoco lo es",
+   "archivo": "tests/host/pantalla_vrr.h",
+   "antes": "for (; c.del_hilo && !p->estricta && i",
+   "despues": "for (; c.del_hilo && i"
+  },
+  {
+   "nombre": "nunca reparte",
+   "archivo": "tests/host/ritmo_vrr_test.c",
+   "antes": "if (pace_even(2, PV_CORTO))",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "la espera, desde que acaba la GPU",
+   "archivo": "tests/host/ritmo_vrr_test.c",
+   "antes": "+ b->pide[f] - aparte)",
+   "despues": "+ b->fin[f] - aparte)"
+  },
+  {
+   "nombre": "FGNG sin cambiar: desde que separacion reparte",
+   "archivo": "build/ritmo/102/common/ng_pace.h",
+   "antes": "* 102",
+   "despues": "* 110"
+  },
+  {
+   "nombre": "FGNG sin cambiar: su comprobacion del orden",
+   "archivo": "build/ritmo/102/core/pace.c",
+   "antes": "g->tsc_hz / 4000u)",
+   "despues": "g->tsc_hz / 500u)"
+  }
+ ]
+}

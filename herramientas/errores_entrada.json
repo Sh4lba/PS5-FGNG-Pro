@@ -1,0 +1,256 @@
+{
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -DCP_EN_EL_MAC -Icore -o t tests/host/entrada_test.c entrada/entrada.c entrada/engancha.c entrada/nucleo.c entrada/comprueba.c compacto/lanza.c build/entrada/nativo/*.o && perl -e 'alarm 60; exec @ARGV' env AL_PRIMERO=1 ./t build/compacto/lanza.bin build/release/core/stub.bin build/release/core/core.img",
+ "archivos": [
+  "entrada",
+  "compacto",
+  "arranque",
+  "sonda",
+  "common",
+  "core",
+  "gpu",
+  "tests/host/entrada_test.c",
+  "tests/host/entrada_juego.h",
+  "tests/host/entrada_gpu.h",
+  "build/entrada/nativo",
+  "build/compacto/lanza.bin",
+  "build/release/core/stub.bin",
+  "build/release/core/core.img",
+  "switches"
+ ],
+ "errores": [
+  {
+   "nombre": "entra sin la espera puesta: generaria",
+   "archivo": "entrada/nucleo.c",
+   "antes": "n->fg_hold = 1;",
+   "despues": "n->fg_hold = 0;"
+  },
+  {
+   "nombre": "no mira si genera",
+   "archivo": "entrada/comprueba.c",
+   "antes": "else if (genera(n))",
+   "despues": "else if (0)"
+  },
+  {
+   "nombre": "no mira si la espera sigue puesta",
+   "archivo": "entrada/comprueba.c",
+   "antes": " || n->fg_hold != 1)",
+   "despues": ")"
+  },
+  {
+   "nombre": "no mira los dibujos mal",
+   "archivo": "entrada/comprueba.c",
+   "antes": "else if (n->probe_wrong_pixels)",
+   "despues": "else if (0)"
+  },
+  {
+   "nombre": "no mira el reparto en pantalla",
+   "archivo": "entrada/comprueba.c",
+   "antes": "(n->tile_wrong || n->tile_stray)",
+   "despues": "0"
+  },
+  {
+   "nombre": "no mira las palabras ajenas",
+   "archivo": "entrada/comprueba.c",
+   "antes": "(n->tile_wrong || n->tile_stray)",
+   "despues": "n->tile_wrong"
+  },
+  {
+   "nombre": "no mira si la GPU contesta",
+   "archivo": "entrada/comprueba.c",
+   "antes": "n->probe == NG_PROBE_TIMEOUT || n->copy == NG_COPY_STALLED",
+   "despues": "0"
+  },
+  {
+   "nombre": "da por bueno sin acabar los cien",
+   "archivo": "entrada/comprueba.c",
+   "antes": "(n->probe_runs != DIBUJOS || n->probe_pass != DIBUJOS || !n->tile_tested)",
+   "despues": "!n->tile_tested"
+  },
+  {
+   "nombre": "no saca el nucleo cuando algo va mal",
+   "archivo": "entrada/comprueba.c",
+   "antes": "    if (!saca(s, plan, ms))",
+   "despues": "    if (v == ENT_BIEN && !saca(s, plan, ms))"
+  },
+  {
+   "nombre": "devuelve el puntero sin pedir que acabe",
+   "archivo": "entrada/comprueba.c",
+   "antes": "const uint32_t acaba = 1;",
+   "despues": "const uint32_t acaba = 0;"
+  },
+  {
+   "nombre": "no devuelve el puntero",
+   "archivo": "entrada/comprueba.c",
+   "antes": "&plan->original[ENT_CAMBIO], 8) == 0;",
+   "despues": "&plan->original[ENT_REGISTRO], 8) == 0;"
+  },
+  {
+   "nombre": "no repite las escrituras de la salida",
+   "archivo": "entrada/comprueba.c",
+   "antes": "#define INTENTOS      3u",
+   "despues": "#define INTENTOS      1u"
+  },
+  {
+   "nombre": "no pone los ceros detras del nucleo",
+   "archivo": "entrada/nucleo.c",
+   "antes": "hecho < region; hecho += n",
+   "despues": "hecho < p->nucleo_bytes; hecho += n"
+  },
+  {
+   "nombre": "no comprueba el sitio del nucleo",
+   "archivo": "entrada/nucleo.c",
+   "antes": "if (!sitio_bueno(s, plan, b))",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "sigue sin permiso de ejecucion",
+   "archivo": "entrada/nucleo.c",
+   "antes": "if (s->ejecutable(s->ctx, b->nucleo_en, plan->region_bytes, 1) != 0)",
+   "despues": "if (s->ejecutable(s->ctx, b->nucleo_en, plan->region_bytes, 1) > 0)"
+  },
+  {
+   "nombre": "no mira si otro cambio el puntero",
+   "archivo": "entrada/nucleo.c",
+   "antes": "if (ent_reconoce(s, ENT_CAMBIO) != plan->original[ENT_CAMBIO])",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "sigue sin una funcion",
+   "archivo": "entrada/nucleo.c",
+   "antes": "            return 0;\n        }\n        memcpy",
+   "despues": "        }\n        memcpy"
+  },
+  {
+   "nombre": "no reanuda el juego tras meter el nucleo",
+   "archivo": "entrada/nucleo.c",
+   "antes": "    s->seguir(s->ctx);\n    return rc;",
+   "despues": "    return rc;"
+  },
+  {
+   "nombre": "el nucleo no puede devolver su memoria",
+   "archivo": "entrada/nucleo.c",
+   "antes": "n->region_phys = b->nucleo_fisica, n->region_bytes = plan->region_bytes;",
+   "despues": "n->region_bytes = 0;"
+  },
+  {
+   "nombre": "mete el nucleo con pantallas de 8 bits",
+   "archivo": "entrada/entrada.c",
+   "antes": " && b->l.attribute[4] >> 56 == ENT_FORMATO_10",
+   "despues": ""
+  },
+  {
+   "nombre": "mete el nucleo sin las pantallas",
+   "archivo": "entrada/entrada.c",
+   "antes": "return b->l.expanded && b->l.game_count == 2",
+   "despues": "return b->l.game_count == 2"
+  },
+  {
+   "nombre": "sigue sin memoria",
+   "archivo": "entrada/entrada.c",
+   "antes": "if (!b.recortadas || b.l.blocks != NG_LAUNCH_BLOCKS || !b.nucleo_en)",
+   "despues": "if (!b.recortadas)"
+  },
+  {
+   "nombre": "sigue sin recorte",
+   "archivo": "entrada/entrada.c",
+   "antes": "if (!b.recortadas || b.l.blocks",
+   "despues": "if (b.l.blocks"
+  },
+  {
+   "nombre": "no cuenta los rechazos",
+   "archivo": "entrada/entrada.c",
+   "antes": "rechazos += rechazado != 0;",
+   "despues": ""
+  },
+  {
+   "nombre": "no mira el limite",
+   "archivo": "entrada/entrada.c",
+   "antes": " || tope > limite ?",
+   "despues": " ?"
+  },
+  {
+   "nombre": "no se entera de que se cierra",
+   "archivo": "entrada/entrada.c",
+   "antes": "            return cerrado(s, b, *ms, \"ya superadas las comprobaciones\");",
+   "despues": "            break;"
+  },
+  {
+   "nombre": "no comprueba la version",
+   "archivo": "entrada/engancha.c",
+   "antes": "!= 0 || v != s->base + tablas[i][1])",
+   "despues": "!= 0)"
+  },
+  {
+   "nombre": "no comprueba las vecinas",
+   "archivo": "entrada/engancha.c",
+   "antes": "if (!de_fuera(s, v[i]) || v[i] - v[0] != (uint64_t)g->distancias[i] - g->distancias[0])",
+   "despues": "if (!de_fuera(s, v[i]))"
+  },
+  {
+   "nombre": "no mira si la cola esta vacia",
+   "archivo": "entrada/engancha.c",
+   "antes": "if (f || !cola_vacia(s))",
+   "despues": "if (f)"
+  },
+  {
+   "nombre": "no deshace los punteros",
+   "archivo": "entrada/engancha.c",
+   "antes": "for (unsigned i = 0; i < tocados; i++)",
+   "despues": "for (unsigned i = 1; i < tocados; i++)"
+  },
+  {
+   "nombre": "deja la cola escrita al deshacer",
+   "archivo": "entrada/engancha.c",
+   "antes": "const int limpia = s->escribir(s->ctx, s->base + FIN_DATOS, ceros, sizeof ceros) == 0;",
+   "despues": "const int limpia = ceros[0] == 0;"
+  },
+  {
+   "nombre": "pone los punteros antes que el permiso",
+   "archivo": "entrada/engancha.c",
+   "antes": "    bien = bien && s->ejecutable(s->ctx, s->base + FIN_DATOS, COLA_BYTES, 1) == 0;\n",
+   "despues": ""
+  },
+  {
+   "nombre": "acepta una pieza sin su marca",
+   "archivo": "entrada/engancha.c",
+   "antes": "return puestas == t->marcas &&",
+   "despues": "return"
+  },
+  {
+   "nombre": "no comprueba la imagen del nucleo",
+   "archivo": "entrada/engancha.c",
+   "antes": "if (!nucleo_bueno(p, &plan->region_bytes))",
+   "despues": "if (nucleo_bueno(p, &plan->region_bytes) < 0)"
+  },
+  {
+   "nombre": "escribe aunque no se haya parado",
+   "archivo": "entrada/engancha.c",
+   "antes": "if (!espera_enlazado(s) || ent_para(s) != 0)",
+   "despues": "if (!espera_enlazado(s) || (ent_para(s) != 0 && 0))"
+  },
+  {
+   "nombre": "no recorta lo previsto",
+   "archivo": "entrada/engancha.c",
+   "antes": "b->recorte = CP_RECORTE;",
+   "despues": "b->recorte = CP_RECORTE / 2;"
+  },
+  {
+   "nombre": "no espera a la reserva (el fallo del 29 de diciembre)",
+   "archivo": "entrada/entrada.c",
+   "antes": "if (registradas && b->reservas)",
+   "despues": "if (registradas)"
+  },
+  {
+   "nombre": "no espera a las pantallas",
+   "archivo": "entrada/entrada.c",
+   "antes": "if (registradas && b->reservas)",
+   "despues": "if (b->reservas)"
+  },
+  {
+   "nombre": "la espera de la reserva no empieza al registrar",
+   "archivo": "entrada/entrada.c",
+   "antes": "registradas = 1, t = 0;",
+   "despues": "registradas = 1;"
+  }
+ ]
+}

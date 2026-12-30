@@ -1,0 +1,277 @@
+origen,ambito,medida,valor,unidad,fuente
+consola,prototipo,FPS reales con FGNG,29.97,FPS,29-dic 03:20 version 3
+consola,prototipo,FPS interpolados con FGNG,29.97,FPS,29-dic 03:20 version 3
+consola,prototipo,FPS mostrados con FGNG,59.94,FPS,29-dic 03:20 version 3
+consola,prototipo,entre imagenes: media,16.68,ms,29-dic 03:20 version 3
+consola,prototipo,entre imagenes: peor,16.70,ms,29-dic 03:20 version 3
+consola,prototipo,GPU de la escena por fotograma real,5.56,ms,29-dic 03:20 version 3
+consola,prototipo,GPU de FGNG por fotograma real,3.03,ms,29-dic 03:20 version 3
+consola,prototipo,copia de vectores por fotograma real,0.12,ms,29-dic 03:20 version 3
+consola,prototipo,latencia que anade generar,16.7,ms,29-dic 03:20 version 3
+consola,prototipo,fotograma generado frente al real,26.07,dB,29-dic 03:20 version 3
+consola,GTA VI,FPS reales sin ViceTuner,30.0,FPS,29-dic 06:14 lectura de imagenes
+consola,GTA VI,FPS interpolados,0,FPS,nunca se han generado en el juego
+consola,GTA VI,FPS reales con el limite de ViceTuner en 60,40,FPS aproximados,registro de ViceTuner del 26-dic
+consola,GTA VI,color + profundidad + movimiento validos (descriptores),679,de 679 muestras,29-dic 06:14 lectura de imagenes
+consola,GTA VI,lista de ordenes valida vista desde fuera,95,de 679 muestras,29-dic 06:14 lectura de imagenes
+consola,GTA VI,memoria de video en uso: maximo en diez minutos,4890,MiB,29-dic 05:08 segunda prueba de arranque
+consola,GTA VI,recorte de memoria que el juego admitio,256,MiB,29-dic 05:08 segunda prueba de arranque
+simulado,memoria,recorte minimo con mascaras a 2560x1440,446,MiB,presupuesto/minimos.csv
+simulado,memoria,recorte minimo que aguanta cambios de resolucion,592,MiB,presupuesto/cambios-de-resolucion.csv
+simulado,memoria,uso maximo de FGNG,381.875,MiB,presupuesto/recortes.csv
+simulado,prototipo,GPU maxima por fotograma real que mantiene 59.94 a 4K,28.15,ms,rendimiento/tiempos-de-gpu.csv
+simulado,prototipo,calidad a 61 km/h,30.36,dB,rendimiento/movimiento.csv
+simulado,prototipo,calidad a 122 km/h,22.40,dB,rendimiento/movimiento.csv
+simulado,prototipo,calidad a 183 km/h,19.34,dB,rendimiento/movimiento.csv
+simulado,prototipo,calidad girando la camara a 90 grados/s,25.92,dB,rendimiento/movimiento.csv
+simulado,prototipo,calidad girando la camara a 180 grados/s,21.45,dB,rendimiento/movimiento.csv
+calculado,GTA VI,FPS sin limite que hacen falta para que quepa FGNG,33.1,FPS,1000 / (33.37 - 3.15)
+calculado,GTA VI,lo mismo con el margen del prototipo,40.0,FPS,1000 / (28.15 - 3.15)
+consola,GTA VI,medicion 1: memoria leida,166,MiB,registros/consola-20261229-medicion/medicion.txt
+consola,GTA VI,medicion 1: hilos confirmados,0,hilos,registros/consola-20261229-medicion/medicion.txt
+consola,GTA VI,medicion 1: cambios por segundo de la marca,29.9,por segundo,registros/consola-20261229-medicion/medicion.txt
+consola,GTA VI,medicion 2: memoria leida,6563,MiB,registros/consola-20261229-medicion2/medicion.txt
+consola,GTA VI,medicion 2: bloques sin confirmar (casi seguro no son hilos),578,bloques,registros/consola-20261229-medicion2/medicion.txt
+consola,GTA VI,medicion 2: listas abiertas encontradas,1,listas,registros/consola-20261229-medicion2/medicion.txt
+consola,GTA VI,medicion 2: bytes escritos en esa lista en 30000 miradas,0,bytes,registros/consola-20261229-medicion2/medicion.txt
+consola,GTA VI,medicion 2: cuentas de fotogramas,no validas,marca equivocada,registros/consola-20261229-medicion2/medicion.txt
+consola,GTA VI,medicion 3: contador de fotogramas del escalador (+0x108),29.9,por segundo,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 3: memoria leida,6563,MiB,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 3: bloques encontrados (casi seguro no son hilos),1127,bloques,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 3: bloques probados,512,bloques,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 3: bloques que dibujan,0,bloques,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 3: peor ventana de 5 s durante la busqueda (causa desconocida),11.0,FPS,registros/consola-20261229-medicion3/medicion.txt
+consola,GTA VI,medicion 4: contador de fotogramas del escalador (+0x108),30.0,por segundo,registros/consola-20261229-medicion4/medicion.txt
+consola,GTA VI,medicion 4: memoria leida,175,MiB,registros/consola-20261229-medicion4/medicion.txt
+consola,GTA VI,medicion 4: hilos reconocidos,0,hilos,registros/consola-20261229-medicion4/medicion.txt
+consola,GTA VI,lectura de la lista: llamadas del escalador,4931,llamadas,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,lectura de la lista: miradas dentro,4895,llamadas,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,lectura de la lista: validas al salir,4895,llamadas,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,lectura de la lista: contextos,4,contextos,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,lectura de la lista: sitio libre minimo,22120,palabras,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,lectura de la lista: imagenes validas,650,de 650 muestras,registros/consola-20261229-lista/lista.txt
+consola,GTA VI,seguimiento: fotogramas del escalador seguidos,17144,fotogramas,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: fotogramas perdidos por la lectura,0,fotogramas,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: lista valida al salir,17144,fotogramas,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: lista valida desde que se abrio el juego,22292,de 22292 llamadas,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: fotogramas tarde,4,fotogramas,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: entre fotogramas: mediana,33.36,ms,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: entre fotogramas: percentil 99,34.68,ms,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: entre fotogramas: percentil 99.9,36.92,ms,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: entre fotogramas: peor,53.00,ms,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: sitio libre minimo,21951,palabras,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,seguimiento: tiempo casi sin llamadas al escalador,266.1,s,registros/consola-20261229-seguimiento/seguimiento.txt
+consola,GTA VI,entrada 1: bloques de FGNG concedidos,6,de 6,registros/consola-20261229-entrada/entrada.txt
+consola,GTA VI,entrada 1: pantallas de FGNG aceptadas,4,de 4,registros/consola-20261229-entrada/entrada.txt
+consola,GTA VI,entrada 1: nucleo dentro del juego,0,veces (se paro antes),registros/consola-20261229-entrada/entrada.txt
+consola,GTA VI,entrada 1: fotogramas generados,0,fotogramas,registros/consola-20261229-entrada/entrada.txt
+consola,GTA VI,entrada 2: reserva recortada concedida,592,MiB menos,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: dibujos de prueba de la GPU bien,100,de 100,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: puntos mal en los dibujos,0,puntos,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: palabras mal en la copia,0,palabras,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: puntos mal en el reparto de la imagen,0,puntos,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: hueco libre mas grande al entrar,400,MiB,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: memoria del juego maxima en diez minutos,4789,MiB de 5644,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: peticiones de memoria rechazadas,0,en 300 lecturas,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,entrada 2: fotogramas generados,0,fotogramas,registros/consola-20261229-entrada2/entrada.txt
+consola,GTA VI,"tiempo de GPU: fotogramas medidos",17488,fotogramas,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: libre en escenas intensas, mediana",0.8,ms,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: libre en escenas intensas, minimo",0.5,ms,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: libre en escenas intensas, maximo",1.4,ms,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: FPS reales con 3,2 ms de carga, escenas intensas",28.1,FPS,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: FPS reales con 3,2 ms de carga, escenas ligeras",29.9,FPS,registros/consola-20261229-carga/carga.csv
+consola,GTA VI,"tiempo de GPU: fotogramas generados",0,fotogramas,registros/consola-20261229-carga/carga.csv
+simulado,GTA VI,"28 a 56 con VRR: FPS mostrados, escenas intensas",56.12,FPS,resultados/vrr/ritmo.csv
+simulado,GTA VI,"28 a 56 con VRR: refrescos repetidos",0,refrescos,resultados/vrr/ritmo.csv
+simulado,GTA VI,"28 a 56 con VRR: de una imagen a la siguiente, reparto por igual",0.14,ms,resultados/vrr/ritmo.csv
+simulado,GTA VI,"28 a 56 con VRR: de una imagen a la siguiente, FGNG como esta",2.3,ms,resultados/vrr/ritmo.csv
+simulado,GTA VI,"28 a 56 con VRR: de pedir la imagen a verla",67.2,ms,resultados/vrr/ritmo.csv
+simulado,GTA VI,"28 a 56 a 60 Hz fijos: refrescos repetidos de 1068",72,refrescos,resultados/vrr/ritmo.csv
+Mac,prototipo,"coste de las pasadas mas baratas contra FGNG, GPU del Mac",53,%,resultados/vrr/
+Mac,prototipo,"coste de las pasadas mas baratas contra FGNG, GPU del Mac, con ruido de 8",65,%,resultados/vrr/
+simulado,prototipo v4,carga intensa: FPS mostrados sin FGNG,29.93,FPS,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: FPS mostrados, FGNG tal cual con ritmo regular",55.99,FPS,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: FPS mostrados, FGNG optimizado con ritmo regular (coste supuesto 1.79 ms)",58.22,FPS,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: desviacion entre imagenes, FGNG con su ritmo",1.21,ms,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: desviacion entre imagenes, ritmo regular",0.22,ms,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,carga intensa: de pedir la imagen a verla sin FGNG,32.8,ms,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: de pedir la imagen a verla, FGNG tal cual regular",53.6,ms,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga intensa: de pedir la imagen a verla, FGNG optimizado regular",51.5,ms,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga con sacudidas: FPS mostrados, FGNG tal cual regular",58.76,FPS,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+simulado,prototipo v4,"carga con sacudidas: FPS mostrados, FGNG optimizado regular",59.61,FPS,resultados/vrr/prototipo_simulado.csv y registros/prototipo-vrr-prueba.log
+Mac,prototipo v4,"61 km/h: calidad, FGNG tal cual",28.47,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"61 km/h: calidad, FGNG optimizado",29.08,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"61 km/h: sombra del coche, FGNG tal cual",34.62,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"61 km/h: sombra del coche, FGNG optimizado",35.12,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"61 km/h: claramente mal, FGNG tal cual",2.37,%,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"61 km/h: claramente mal, FGNG optimizado",2.08,%,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: calidad, FGNG tal cual",21.97,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: calidad, FGNG optimizado",22.15,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: sombra del coche, FGNG tal cual",29.22,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: sombra del coche, FGNG optimizado",29.65,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: claramente mal, FGNG tal cual",9.66,%,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"122 km/h: claramente mal, FGNG optimizado",9.32,%,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: calidad, FGNG tal cual",22.22,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: calidad, FGNG optimizado",22.67,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: sombra del coche, FGNG tal cual",28.9,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: sombra del coche, FGNG optimizado",30.26,dB,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: claramente mal, FGNG tal cual",11.27,%,resultados/vrr/recorridos.csv
+Mac,prototipo v4,"giros de hasta 180 grados/s: claramente mal, FGNG optimizado",10.56,%,resultados/vrr/recorridos.csv
+consola,prototipo v4,"v4 escena intensa, sin FGNG: FPS reales",29.91,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, sin FGNG: FPS mostrados",29.91,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, sin FGNG: desviacion entre imagenes",0.20,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, sin FGNG: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, sin FGNG: de pedir la imagen a verla",33.0,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: FPS reales",27.71,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: FPS mostrados",55.42,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: desviacion entre imagenes",1.64,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: imagenes repetidas",1,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: de pedir la imagen a verla",52.9,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con su ritmo: GPU de FGNG",3.43,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: FPS reales",27.71,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: FPS mostrados",55.43,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: desviacion entre imagenes",0.25,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: de pedir la imagen a verla",54.1,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG tal cual con ritmo regular: GPU de FGNG",3.43,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: FPS reales",29.06,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: FPS mostrados",58.11,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: desviacion entre imagenes",0.28,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: de pedir la imagen a verla",51.6,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 escena intensa, FGNG optimizado con ritmo regular: GPU de FGNG",1.78,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, sin FGNG: FPS reales",29.89,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, sin FGNG: FPS mostrados",29.89,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, sin FGNG: desviacion entre imagenes",1.38,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, sin FGNG: imagenes repetidas",1,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, sin FGNG: de pedir la imagen a verla",41.8,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: FPS reales",29.20,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: FPS mostrados",58.39,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: desviacion entre imagenes",1.53,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: imagenes repetidas",2,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: de pedir la imagen a verla",51.2,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con su ritmo: GPU de FGNG",3.40,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: FPS reales",29.20,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: FPS mostrados",58.41,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: desviacion entre imagenes",1.44,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: imagenes repetidas",2,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: de pedir la imagen a verla",51.8,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG tal cual con ritmo regular: GPU de FGNG",3.40,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: FPS reales",29.76,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: FPS mostrados",59.51,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: desviacion entre imagenes",1.00,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: imagenes repetidas",1,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: de pedir la imagen a verla",50.0,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 carga con sacudidas, FGNG optimizado con ritmo regular: GPU de FGNG",1.78,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: FPS reales",27.89,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: FPS mostrados",55.78,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: desviacion entre imagenes",0.32,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: de pedir la imagen a verla",53.8,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG tal cual con ritmo regular: GPU de FGNG",3.23,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: FPS reales",29.16,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: FPS mostrados",58.33,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: desviacion entre imagenes",0.36,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: de pedir la imagen a verla",51.5,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 giros rapidos, FGNG optimizado con ritmo regular: GPU de FGNG",1.65,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: FPS reales",27.42,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: FPS mostrados",54.84,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: desviacion entre imagenes",0.28,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: de pedir la imagen a verla",54.8,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG tal cual con ritmo regular: GPU de FGNG",3.82,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: FPS reales",28.76,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: FPS mostrados",57.53,FPS,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: desviacion entre imagenes",0.27,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: imagenes repetidas",0,imagenes,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: de pedir la imagen a verla",52.1,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+consola,prototipo v4,"v4 conduccion rapida, FGNG optimizado con ritmo regular: GPU de FGNG",2.12,ms,"29-dic 16:49 version 4, consola_tramos.csv"
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.372 ms de GPU: FPS reales",29.56,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.372 ms de GPU: FPS interpolados",29.56,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.372 ms de GPU: FPS mostrados",59.12,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.372 ms de GPU: de la entrega a la pantalla",67.2,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.763 ms de GPU: FPS reales",29.22,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.763 ms de GPU: FPS interpolados",29.22,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.763 ms de GPU: FPS mostrados",58.43,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 1.763 ms de GPU: de la entrega a la pantalla",84.8,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 2.35 ms de GPU: FPS reales",28.7,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 2.35 ms de GPU: FPS interpolados",28.7,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 2.35 ms de GPU: FPS mostrados",57.4,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 2.35 ms de GPU: de la entrega a la pantalla",86.6,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 3.134 ms de GPU: FPS reales",28.05,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 3.134 ms de GPU: FPS interpolados",28.05,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 3.134 ms de GPU: FPS mostrados",56.08,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.4 ms y FGNG 3.134 ms de GPU: de la entrega a la pantalla",88.7,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.371 ms de GPU: FPS reales",29.13,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.371 ms de GPU: FPS interpolados",29.13,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.371 ms de GPU: FPS mostrados",58.26,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.371 ms de GPU: de la entrega a la pantalla",85.3,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.763 ms de GPU: FPS reales",28.79,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.763 ms de GPU: FPS interpolados",28.79,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.763 ms de GPU: FPS mostrados",57.58,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 1.763 ms de GPU: de la entrega a la pantalla",86.3,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 2.35 ms de GPU: FPS reales",28.29,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 2.35 ms de GPU: FPS interpolados",28.29,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 2.35 ms de GPU: FPS mostrados",56.59,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 2.35 ms de GPU: de la entrega a la pantalla",87.9,ms,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 3.134 ms de GPU: FPS reales",27.66,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 3.134 ms de GPU: FPS interpolados",27.66,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 3.134 ms de GPU: FPS mostrados",55.31,FPS,29-dic barrido-simulado.csv
+simulado,integracion,"integracion simulada, juego 32.9 ms y FGNG 3.134 ms de GPU: de la entrega a la pantalla",89.9,ms,29-dic barrido-simulado.csv
+Mac,integracion,"coste de las pasadas integradas en 10 bits entre las del prototipo, velocidad 100 % y giro 0 grados/s",0.83,proporcion,29-dic coste-10bits-mac.csv
+Mac,integracion,"coste de las pasadas integradas en 10 bits entre las del prototipo, velocidad 200 % y giro 0 grados/s",0.78,proporcion,29-dic coste-10bits-mac.csv
+Mac,integracion,"coste de las pasadas integradas en 10 bits entre las del prototipo, velocidad 100 % y giro 90 grados/s",0.9,proporcion,29-dic coste-10bits-mac.csv
+Mac,integracion,pixeles donde se aplica el atajo del prototipo con imagenes de 10 bits,0.0,%,29-dic atajo10
+Mac,integracion,"pixeles donde se aplica el atajo nuevo con imagenes de 10 bits, 61 km/h",62.0,%,29-dic atajo10
+calculado,integracion,coste maximo de FGNG para no bajar de 56 mostrados con 32.9 ms de juego,2.81,ms,1000/28 - 32.9
+consola,GTA VI,integracion sin generar: FPS reales en 30 s,29.97,FPS,29-dic consola-sin-generar.csv
+consola,GTA VI,integracion sin generar: llamadas del escalador por segundo,30.0,por segundo,29-dic consola-sin-generar.csv
+consola,GTA VI,integracion sin generar: llamadas del escalador,1075,llamadas,29-dic integra.txt
+consola,GTA VI,"integracion sin generar: memoria de video del juego, maximo",2965,MiB,29-dic consola-sin-generar.csv
+consola,GTA VI,integracion sin generar: fotogramas interpolados,0,fotogramas,29-dic consola-sin-generar.csv
+consola,GTA VI,"integracion generando, primer tramo (10 s): FPS reales",30.01,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, primer tramo (10 s): FPS interpolados",30.01,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, primer tramo (10 s): FPS mostrados",59.9,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: FPS reales",29.97,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: FPS interpolados",29.95,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: FPS mostrados",59.93,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: FPS mostrados del peor segundo",59.78,FPS,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: GPU de FGNG por fotograma real",1.33,ms,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando, 42 s con escalador: GPU de FGNG en el peor segundo",1.58,ms,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando: de la entrega a la pantalla, media",54.2,ms,29-dic consola-genera.csv
+consola,GTA VI,"integracion en pausa: de la entrega a la pantalla, media",94.6,ms,29-dic consola-genera.csv
+consola,GTA VI,integracion generando: imagenes desordenadas,0,imagenes,29-dic consola-genera.csv
+consola,GTA VI,"integracion generando: memoria de video del juego, maximo",5138,MiB,29-dic consola-genera.csv
+consola,GTA VI,integracion generando: segundos sin escalador con fotogramas repetidos,7,s,29-dic consola-genera.csv
+consola,GTA VI,integracion generando: imagen,cortada,por los lados y en el mapa,29-dic lo vio quien jugaba
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, zona derecha, como se ejecuto",2.26,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, zona derecha, corregido",0.51,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, zona del mapa, como se ejecuto",14.75,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, zona del mapa, corregido",3.15,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, imagen entera, como se ejecuto",4.48,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"corte lateral, tras una parada, a 61 km/h y 60 grados/s: imagen mal, imagen entera, corregido",1.04,%,29-dic corte-lateral-mac.csv
+Mac,integracion,"coste de las pasadas corregidas entre las que se ejecutaron, velocidad 100 % y giro 0 grados/s",0.98,proporcion,29-dic metal coste (tres veces)
+consola,GTA VI,"integracion corregida, 201 s interpolando: FPS reales",29.96,FPS,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: FPS interpolados",29.86,FPS,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: FPS mostrados",59.89,FPS,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: FPS mostrados del peor segundo",57.67,FPS,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: GPU de FGNG por fotograma real",1.49,ms,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: GPU de FGNG en el peor segundo",2.24,ms,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, 201 s interpolando: de la entrega a la pantalla, media",63.1,ms,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida, en pausa: de la entrega a la pantalla, media",75.0,ms,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida: imagenes desordenadas en 11230 cambios",5,imagenes,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida: memoria de video del juego, maximo de 5644",5605,MiB,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida: segundos sin escalador con fotogramas repetidos",45,s,29-dic consola-genera-corregida.csv
+consola,GTA VI,"integracion corregida: imagen",bien,"salvo un rastro cuando no hay minimapa",29-dic lo vio quien jugaba
+Mac,integracion,"minimapa escondido, en su sitio, a 61 km/h: parecido, como se ejecuto",22.2,dB,29-dic minimapa-escondido-mac.csv
+Mac,integracion,"minimapa escondido, en su sitio, a 61 km/h: parecido, corregido",31.9,dB,29-dic minimapa-escondido-mac.csv
+Mac,integracion,"minimapa escondido, en su sitio, a 153 km/h: parecido, como se ejecuto",22.8,dB,29-dic minimapa-escondido-mac.csv
+Mac,integracion,"minimapa escondido, en su sitio, a 153 km/h: parecido, corregido",25.4,dB,29-dic minimapa-escondido-mac.csv
+simulado,integracion,"memoria que se le quita al juego: elegida",448,MiB,29-dic presupuesto/integrado.csv
+simulado,integracion,"memoria que se le quita al juego: minimo en que cabe FGNG",312,MiB,29-dic presupuesto/integrado.csv
+simulado,integracion,"con 448: lo que el juego puede pedir despues",136,MiB,29-dic presupuesto/integrado.csv
+Mac,integracion,"coste con el minimapa a la vista, contra lo que se ejecuto",2.7,%,29-dic coste-minimapa-mac.csv
+Mac,integracion,"coste con el minimapa escondido, contra lo que se ejecuto",-2.2,%,29-dic coste-minimapa-mac.csv
+consola,GTA VI,"cierre con error CE-108255-1, tras retirarse FGNG",61,min,29-dic 22:17 partidas-del-juego.csv
+consola,GTA VI,"partidas con final anormal, de 42 apuntadas",1,partidas,29-dic partidas-del-juego.csv

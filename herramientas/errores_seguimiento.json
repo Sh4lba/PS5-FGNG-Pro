@@ -1,0 +1,130 @@
+{
+ "orden": "/usr/bin/clang -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -DLEC_EN_EL_MAC -o t tests/host/seguimiento_test.c seguimiento/seguimiento.c lectura/pieza.c && perl -e 'alarm 40; exec @ARGV' ./t",
+ "archivos": [
+  "lectura",
+  "seguimiento",
+  "tests/host/seguimiento_test.c"
+ ],
+ "errores": [
+  {
+   "nombre": "acepta notas a medio escribir",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "                !memcmp((const void *)&a->nota[i], (const void *)x, sizeof *x))",
+   "despues": "                a)"
+  },
+  {
+   "nombre": "no lleva el orden de los fotogramas",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "x->numero < n->numero",
+   "despues": "x->numero > n->numero"
+  },
+  {
+   "nombre": "mide entre fotogramas que no son seguidos",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "n->numero == e->numero + 1",
+   "despues": "n->numero > e->numero"
+  },
+  {
+   "nombre": "no cuenta los que se pierde",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "c->perdidos += (uint32_t)(n->numero - e->numero - 1);",
+   "despues": "(void)0;"
+  },
+  {
+   "nombre": "mide desde el final de la llamada",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "e->reloj = n->reloj[LEC_ANTES];",
+   "despues": "e->reloj = n->reloj[LEC_DESPUES];"
+  },
+  {
+   "nombre": "da por buena la lista cerrada",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "bien = l.fondo && l.fondo <= l.sube",
+   "despues": "bien = l.fondo <= l.sube"
+  },
+  {
+   "nombre": "cuenta como mala la que no se ha mirado",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "c->malas += mirada && !bien;",
+   "despues": "c->malas += !bien;"
+  },
+  {
+   "nombre": "olvida la reserva",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "libres > reserva ? libres - reserva : 0",
+   "despues": "libres"
+  },
+  {
+   "nombre": "cuenta desde que se abrio el juego",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "c->llamadas = c->total_llamadas - e->primero.llamadas;",
+   "despues": "c->llamadas = c->total_llamadas;"
+  },
+  {
+   "nombre": "usa las cuentas de antes de escalar",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "c->total_bien = g->bien[LEC_DESPUES];",
+   "despues": "c->total_bien = g->llamadas;"
+  },
+  {
+   "nombre": "no obedece a parar",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "if (s->basta(s->ctx))",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "no mira si el juego se cierra",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "if (!s->abierto(s->ctx))\n                return SEG_CERRADO;",
+   "despues": "if (0)\n                return SEG_CERRADO;"
+  },
+  {
+   "nombre": "no se rinde si no se lee",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "if (++fallos >= FALLOS_MAX)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "no tiene maximo",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "if (ahora - e->inicio >= MAXIMO_US)",
+   "despues": "if (0)"
+  },
+  {
+   "nombre": "toma un menu por lentitud",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "fps > 0 && fps < LENTO",
+   "despues": "fps < LENTO"
+  },
+  {
+   "nombre": "sospecha siempre",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "sin > antes * MEJORA && sin > LENTO",
+   "despues": "1"
+  },
+  {
+   "nombre": "no sospecha nunca",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "sin > antes * MEJORA && sin > LENTO",
+   "despues": "0"
+  },
+  {
+   "nombre": "no comprueba la marca del bloque",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "b->magia == LEC_MAGIA && ",
+   "despues": ""
+  },
+  {
+   "nombre": "no comprueba donde estan las notas",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "g->notas == en + offsetof(struct lec_bloque, nota) && ",
+   "despues": ""
+  },
+  {
+   "nombre": "mira demasiado despacio",
+   "archivo": "seguimiento/seguimiento.c",
+   "antes": "#define CADA_US     40000u",
+   "despues": "#define CADA_US     180000u"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+origen,concepto,MiB,fuente
+consola,seis bloques de imagen de FGNG,191.25,tomados el 29-dic
+calculado,nucleo de FGNG,0.625,612288 bytes redondeados
+simulado,memoria de GPU del nucleo,2,core/entry.c ejecutado
+simulado,zona de trabajo del movimiento a 2560x1440,180,core/motion.c ejecutado
+simulado,mascaras de la interfaz (faltaban en la cuenta anterior),8,core/ui.c ejecutado
+simulado,margen que FGNG exige dejar libre y seguido,64,core/core.h MOTION_RESERVE
+simulado,recorte minimo,446,resultados/presupuesto/minimos.csv
+simulado,recorte propuesto ahora (antes 448),592,compacto/bloque.h: sin probar en la consola
+calculado,reserva que le queda al juego,5644,6236 - 592
+consola,uso maximo del juego en diez minutos,4890,29-dic
+calculado,margen del juego,754,5644 - 4890

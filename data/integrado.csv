@@ -1,0 +1,11 @@
+origen,recorte_mib,cabe_todo,el_juego_puede_pedir_despues_mib,negadas_en_5000_cambios,reserva_del_juego_mib,margen_sobre_el_maximo_con_fgng_mib
+simulado,304,no,0,1320,5932,327
+simulado,312,si,0,495,5924,319
+simulado,320,si,8,385,5916,311
+simulado,352,si,40,0,5884,279
+simulado,384,si,72,0,5852,247
+simulado,416,si,104,0,5820,215
+simulado,448,si,136,0,5788,183
+simulado,480,si,168,0,5756,151
+simulado,512,si,200,0,5724,119
+simulado,592,si,280,0,5644,39
