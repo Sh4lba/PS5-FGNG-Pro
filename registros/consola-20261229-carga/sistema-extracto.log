@@ -1,0 +1,41 @@
+<118>[payload.elf] [carga] Prueba FGNG: lista. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+<118>[payload.elf] [carga] tiempo de GPU libre: carga de prueba dentro del juego, sin generar fotogramas
+<118>[payload.elf] [carga] piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+<118>[payload.elf] [carga] a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+<118>[payload.elf] [carga] sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+<118>[payload.elf] [carga] pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+<118>[payload.elf] [carga] Prueba FGNG: memoria conseguida. Espera en el menu, un minuto
+<118>[payload.elf] [carga] reloj de la GPU: 99776 pasos por milisegundo
+<118>[payload.elf] [carga]   64 vueltas: 0.474 ms (sin carga, 0.001)
+<118>[payload.elf] [carga]   256 vueltas: 0.244 ms (sin carga, 0.001)
+<118>[payload.elf] [carga]   1024 vueltas: 1.213 ms (sin carga, 0.001)
+<118>[payload.elf] [carga]   4096 vueltas: 3.274 ms (sin carga, 0.001)
+<118>[payload.elf] [carga]   5631 vueltas: 4.016 ms (sin carga, 0.001)
+<118>[payload.elf] [carga]   6310 vueltas: 4.452 ms (sin carga, 0.001)
+<118>[payload.elf] [carga] calibrada: 1402 vueltas por milisegundo
+<118>[payload.elf] [carga] Prueba FGNG: GPU calibrada. Entra en la partida; empiezo a medir en 2 minutos
+<118>[payload.elf] [carga] Prueba FGNG: midiendo 10 minutos. Juega normal; puede haber tirones cortos
+<118>[payload.elf] [carga]   minuto 0: 3962 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 1: 5768 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 2: 7551 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 3: 9361 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 4: 11131 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 5: 12858 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 6: 14569 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 7: 16299 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 8: 18006 imagenes anotadas
+<118>[payload.elf] [carga]   minuto 9: 19723 imagenes anotadas
+<118>[payload.elf] [carga] carga pedida (us), carga medida (ms, media y maxima), imagenes, tarde, media entre imagenes (ms)
+<118>[payload.elf] [carga]       0   0.007  0.111    8136      9 (0.11 %)  33.385
+<118>[payload.elf] [carga]    2000   2.118  2.821    1663      0 (0.00 %)  33.807
+<118>[payload.elf] [carga]    3200   3.258  4.139    1569      0 (0.00 %)  34.584
+<118>[payload.elf] [carga]    4500   4.562  5.615    1680     23 (1.37 %)  35.409
+<118>[payload.elf] [carga]    6000   6.027  7.333    1570    246 (15.67 %)  37.049
+<118>[payload.elf] [carga]    8000   8.061  9.475    1683    336 (19.96 %)  38.065
+<118>[payload.elf] [carga] la mayor carga sin retrasos: 3200 us por fotograma; FGNG necesita unos 3150
+<118>[payload.elf] [carga] filas perdidas: 0
+<118>[payload.elf] [carga] nucleo retirado; memoria devuelta 0x3 (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+<118>[payload.elf] [carga] RESULTADO: medido. Sin generar ni mostrar ningun fotograma
+<118>[payload.elf] [carga] Prueba FGNG: medida terminada
+# process pid=606, payload.elf calls exit() exit_value=0.

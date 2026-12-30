@@ -1,0 +1,198 @@
+Prototipo FGNG 28 -> 56 con VRR, version 4 (28 a 56 con VRR)
+Escena propia. No abre, lee ni modifica GTA VI, ViceTuner, partidas ni licencias.
+Probando 3840 x 2160 desde 2560 x 1440
+Memoria: 472 MiB en 200200000
+GPU: 99771 tics por ms, 1481 vueltas de carga por ms, la escena 5.15 ms
+Pareja 1: la de la version 3. Repetir el anterior: 17.31 dB
+  tal cual   26.07 dB, sombra del coche  33.34 dB, mal  3.47 %. GPU: copia 0.12, campo 1.41, imagen 1.83, FGNG 3.36 ms
+  optimizado  26.34 dB, sombra del coche  33.17 dB, mal  3.38 %. GPU: copia 0.08, campo 0.42, imagen 1.20, FGNG 1.70 ms
+Pareja 2: 61 km/h. Repetir el anterior: 18.33 dB
+  tal cual   31.14 dB, sombra del coche  32.59 dB, mal  1.32 %. GPU: copia 0.12, campo 1.28, imagen 1.71, FGNG 3.11 ms
+  optimizado  30.92 dB, sombra del coche  32.47 dB, mal  1.39 %. GPU: copia 0.08, campo 0.42, imagen 1.23, FGNG 1.73 ms
+Pareja 3: 122 km/h. Repetir el anterior: 15.75 dB
+  tal cual   22.06 dB, sombra del coche  29.74 dB, mal  8.25 %. GPU: copia 0.12, campo 1.48, imagen 1.92, FGNG 3.53 ms
+  optimizado  22.27 dB, sombra del coche  29.52 dB, mal  7.55 %. GPU: copia 0.08, campo 0.43, imagen 1.44, FGNG 1.94 ms
+Pareja 4: 183 km/h. Repetir el anterior: 14.64 dB
+  tal cual   18.11 dB, sombra del coche  28.57 dB, mal 15.16 %. GPU: copia 0.12, campo 1.53, imagen 2.11, FGNG 3.76 ms
+  optimizado  18.19 dB, sombra del coche  28.22 dB, mal 14.34 %. GPU: copia 0.08, campo 0.45, imagen 1.66, FGNG 2.19 ms
+Pareja 5: 61 km/h y giro de 45 grados/s. Repetir el anterior: 16.61 dB
+  tal cual   27.62 dB, sombra del coche  28.90 dB, mal  3.16 %. GPU: copia 0.12, campo 1.25, imagen 1.77, FGNG 3.15 ms
+  optimizado  28.47 dB, sombra del coche  29.46 dB, mal  2.67 %. GPU: copia 0.08, campo 0.41, imagen 1.16, FGNG 1.64 ms
+Pareja 6: 61 km/h y giro de 90 grados/s. Repetir el anterior: 15.19 dB
+  tal cual   24.25 dB, sombra del coche  24.29 dB, mal  6.27 %. GPU: copia 0.12, campo 1.34, imagen 1.69, FGNG 3.16 ms
+  optimizado  25.20 dB, sombra del coche  25.05 dB, mal  5.42 %. GPU: copia 0.13, campo 0.40, imagen 1.16, FGNG 1.69 ms
+Pareja 7: 61 km/h y giro de 180 grados/s. Repetir el anterior: 13.70 dB
+  tal cual   20.49 dB, sombra del coche  28.53 dB, mal 14.95 %. GPU: copia 0.12, campo 1.25, imagen 1.73, FGNG 3.10 ms
+  optimizado  20.90 dB, sombra del coche  28.56 dB, mal 14.18 %. GPU: copia 0.08, campo 0.40, imagen 1.26, FGNG 1.73 ms
+Pareja 8: 61 km/h y giro de 360 grados/s. Repetir el anterior: 13.13 dB
+  tal cual   17.83 dB, sombra del coche  26.49 dB, mal 23.89 %. GPU: copia 0.12, campo 1.35, imagen 1.83, FGNG 3.30 ms
+  optimizado  18.07 dB, sombra del coche  26.48 dB, mal 22.87 %. GPU: copia 0.08, campo 0.41, imagen 1.42, FGNG 1.91 ms
+Pantalla: 59.94 Hz con una imagen en cada refresco, 47.91 Hz sin enviar nada
+ 
+Tramo 1: escena intensa, sin FGNG
+  FPS reales (dibujados por la escena):    29.91
+  FPS interpolados (generados por FGNG):    0.00
+  FPS mostrados en pantalla:               29.91
+  De una imagen a la siguiente: media 33.43 ms, desviacion 0.20, minimo 33.35, p99 34.37, maximo 34.52 (hora de la pantalla)
+  Cada paso se aparta de lo que avanza la escena: 0.08 ms de media, 0.37 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 33.0 ms, 33.7 en el peor 5 %
+  GPU por fotograma: escena 5.45, carga 27.16, copia 0.00, campo 0.00, imagen 0.00. FGNG entero 0.00 ms, todo 32.61 ms
+  REGULAR
+ 
+Tramo 2: escena intensa, FGNG tal cual con su ritmo
+  FPS reales (dibujados por la escena):    27.71
+  FPS interpolados (generados por FGNG):   27.71
+  FPS mostrados en pantalla:               55.42
+  De una imagen a la siguiente: media 18.04 ms, desviacion 1.64, minimo 16.66, p99 20.30, maximo 37.55 (hora de la pantalla)
+  Hasta la generada 19.36 ms, hasta la real 16.73 ms
+  Cada paso se aparta de lo que avanza la escena: 1.35 ms de media, 1.86 en el peor 5 %
+  Repetidas 1, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 52.9 ms, 54.1 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +19.8 ms
+  GPU por fotograma: escena 6.09, carga 26.53, copia 0.12, campo 1.45, imagen 1.86. FGNG entero 3.43 ms, todo 36.05 ms
+  REGULAR
+ 
+Tramo 3: escena intensa, FGNG tal cual con ritmo regular
+  FPS reales (dibujados por la escena):    27.71
+  FPS interpolados (generados por FGNG):   27.71
+  FPS mostrados en pantalla:               55.43
+  De una imagen a la siguiente: media 18.04 ms, desviacion 0.25, minimo 17.32, p99 18.97, maximo 19.32 (hora de la pantalla)
+  Hasta la generada 18.05 ms, hasta la real 18.04 ms
+  Cada paso se aparta de lo que avanza la escena: 0.16 ms de media, 0.45 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 54.1 ms, 55.2 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +21.1 ms
+  GPU por fotograma: escena 6.11, carga 26.50, copia 0.12, campo 1.45, imagen 1.86. FGNG entero 3.43 ms, todo 36.04 ms
+  REGULAR
+ 
+Tramo 4: escena intensa, FGNG optimizado con ritmo regular
+  FPS reales (dibujados por la escena):    29.06
+  FPS interpolados (generados por FGNG):   29.06
+  FPS mostrados en pantalla:               58.11
+  De una imagen a la siguiente: media 17.21 ms, desviacion 0.28, minimo 16.68, p99 18.02, maximo 18.43 (hora de la pantalla)
+  Hasta la generada 17.21 ms, hasta la real 17.21 ms
+  Cada paso se aparta de lo que avanza la escena: 0.20 ms de media, 0.55 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 51.6 ms, 52.8 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +18.6 ms
+  GPU por fotograma: escena 6.11, carga 26.49, copia 0.07, campo 0.46, imagen 1.25. FGNG entero 1.78 ms, todo 34.39 ms
+  REGULAR
+ 
+Tramo 5: carga con sacudidas, sin FGNG
+  FPS reales (dibujados por la escena):    29.89
+  FPS interpolados (generados por FGNG):    0.00
+  FPS mostrados en pantalla:               29.89
+  De una imagen a la siguiente: media 33.46 ms, desviacion 1.38, minimo 33.34, p99 33.38, maximo 54.24 (hora de la pantalla)
+  Cada paso se aparta de lo que avanza la escena: 0.18 ms de media, 0.04 en el peor 5 %
+  Repetidas 1, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 41.8 ms, 45.4 en el peor 5 %
+  GPU por fotograma: escena 5.34, carga 24.71, copia 0.00, campo 0.00, imagen 0.00. FGNG entero 0.00 ms, todo 30.06 ms
+  REGULAR
+ 
+Tramo 6: carga con sacudidas, FGNG tal cual con su ritmo
+  FPS reales (dibujados por la escena):    29.20
+  FPS interpolados (generados por FGNG):   29.20
+  FPS mostrados en pantalla:               58.39
+  De una imagen a la siguiente: media 17.13 ms, desviacion 1.53, minimo 16.62, p99 19.53, maximo 37.56 (hora de la pantalla)
+  Hasta la generada 17.57 ms, hasta la real 16.68 ms
+  Cada paso se aparta de lo que avanza la escena: 0.54 ms de media, 1.39 en el peor 5 %
+  Repetidas 2, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 51.2 ms, 55.9 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +9.3 ms
+  GPU por fotograma: escena 5.98, carga 24.14, copia 0.12, campo 1.44, imagen 1.84. FGNG entero 3.40 ms, todo 33.51 ms
+  REGULAR
+ 
+Tramo 7: carga con sacudidas, FGNG tal cual con ritmo regular
+  FPS reales (dibujados por la escena):    29.20
+  FPS interpolados (generados por FGNG):   29.20
+  FPS mostrados en pantalla:               58.41
+  De una imagen a la siguiente: media 17.12 ms, desviacion 1.44, minimo 16.67, p99 18.36, maximo 37.56 (hora de la pantalla)
+  Hasta la generada 17.18 ms, hasta la real 17.06 ms
+  Cada paso se aparta de lo que avanza la escena: 0.29 ms de media, 0.66 en el peor 5 %
+  Repetidas 2, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 51.8 ms, 57.5 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +10.0 ms
+  GPU por fotograma: escena 6.01, carga 24.11, copia 0.12, campo 1.44, imagen 1.84. FGNG entero 3.40 ms, todo 33.52 ms
+  REGULAR
+ 
+Tramo 8: carga con sacudidas, FGNG optimizado con ritmo regular
+  FPS reales (dibujados por la escena):    29.76
+  FPS interpolados (generados por FGNG):   29.76
+  FPS mostrados en pantalla:               59.51
+  De una imagen a la siguiente: media 16.80 ms, desviacion 1.00, minimo 16.61, p99 17.76, maximo 37.56 (hora de la pantalla)
+  Hasta la generada 16.85 ms, hasta la real 16.76 ms
+  Cada paso se aparta de lo que avanza la escena: 0.15 ms de media, 0.38 en el peor 5 %
+  Repetidas 1, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 50.0 ms, 59.6 en el peor 5 %
+  Latencia que anade frente a no generar, con la misma carga: +8.1 ms
+  GPU por fotograma: escena 5.87, carga 24.23, copia 0.08, campo 0.46, imagen 1.24. FGNG entero 1.78 ms, todo 31.88 ms
+  REGULAR
+ 
+Tramo 9: giros rapidos, FGNG tal cual con ritmo regular
+  FPS reales (dibujados por la escena):    27.89
+  FPS interpolados (generados por FGNG):   27.89
+  FPS mostrados en pantalla:               55.78
+  De una imagen a la siguiente: media 17.93 ms, desviacion 0.32, minimo 16.87, p99 18.95, maximo 19.28 (hora de la pantalla)
+  Hasta la generada 17.93 ms, hasta la real 17.93 ms
+  Cada paso se aparta de lo que avanza la escena: 0.19 ms de media, 0.47 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 53.8 ms, 54.9 en el peor 5 %
+  GPU por fotograma: escena 6.12, carga 26.47, copia 0.12, campo 1.31, imagen 1.80. FGNG entero 3.23 ms, todo 35.82 ms
+  REGULAR
+ 
+Tramo 10: giros rapidos, FGNG optimizado con ritmo regular
+  FPS reales (dibujados por la escena):    29.16
+  FPS interpolados (generados por FGNG):   29.16
+  FPS mostrados en pantalla:               58.33
+  De una imagen a la siguiente: media 17.14 ms, desviacion 0.36, minimo 16.66, p99 18.10, maximo 18.54 (hora de la pantalla)
+  Hasta la generada 17.22 ms, hasta la real 17.07 ms
+  Cada paso se aparta de lo que avanza la escena: 0.22 ms de media, 0.57 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 51.5 ms, 52.8 en el peor 5 %
+  GPU por fotograma: escena 6.11, carga 26.50, copia 0.07, campo 0.41, imagen 1.16. FGNG entero 1.65 ms, todo 34.25 ms
+  REGULAR
+ 
+Tramo 11: conduccion rapida, FGNG tal cual con ritmo regular
+  FPS reales (dibujados por la escena):    27.42
+  FPS interpolados (generados por FGNG):   27.42
+  FPS mostrados en pantalla:               54.84
+  De una imagen a la siguiente: media 18.23 ms, desviacion 0.28, minimo 17.24, p99 19.10, maximo 19.43 (hora de la pantalla)
+  Hasta la generada 18.24 ms, hasta la real 18.23 ms
+  Cada paso se aparta de lo que avanza la escena: 0.17 ms de media, 0.46 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 54.8 ms, 55.7 en el peor 5 %
+  GPU por fotograma: escena 6.10, carga 26.50, copia 0.12, campo 1.60, imagen 2.09. FGNG entero 3.82 ms, todo 36.43 ms
+  REGULAR
+ 
+Tramo 12: conduccion rapida, FGNG optimizado con ritmo regular
+  FPS reales (dibujados por la escena):    28.76
+  FPS interpolados (generados por FGNG):   28.76
+  FPS mostrados en pantalla:               57.53
+  De una imagen a la siguiente: media 17.38 ms, desviacion 0.27, minimo 16.68, p99 18.17, maximo 19.09 (hora de la pantalla)
+  Hasta la generada 17.37 ms, hasta la real 17.39 ms
+  Cada paso se aparta de lo que avanza la escena: 0.17 ms de media, 0.45 en el peor 5 %
+  Repetidas 0, fuera de orden 0, reales sin ensenar 0, esperas por una imagen ocupada 0, cambio mas tarde 0.00 ms
+  Desde que se pide un fotograma real hasta que se ve: 52.1 ms, 53.3 en el peor 5 %
+  GPU por fotograma: escena 6.12, carga 26.49, copia 0.07, campo 0.47, imagen 1.57. FGNG entero 2.12 ms, todo 34.73 ms
+  REGULAR
+ 
+Resumen: reales + interpolados = mostrados | paso, desviacion | se aparta | espera | FGNG
+ 1. 29.91 +  0.00 = 29.91 | 33.43, 0.20 | 0.08 | 33.0 | 0.00  escena intensa, sin FGNG
+ 2. 27.71 + 27.71 = 55.42 | 18.04, 1.64 | 1.35 | 52.9 | 3.43  escena intensa, FGNG tal cual con su ritmo
+ 3. 27.71 + 27.71 = 55.43 | 18.04, 0.25 | 0.16 | 54.1 | 3.43  escena intensa, FGNG tal cual con ritmo regular
+ 4. 29.06 + 29.06 = 58.11 | 17.21, 0.28 | 0.20 | 51.6 | 1.78  escena intensa, FGNG optimizado con ritmo regular
+ 5. 29.89 +  0.00 = 29.89 | 33.46, 1.38 | 0.18 | 41.8 | 0.00  carga con sacudidas, sin FGNG
+ 6. 29.20 + 29.20 = 58.39 | 17.13, 1.53 | 0.54 | 51.2 | 3.40  carga con sacudidas, FGNG tal cual con su ritmo
+ 7. 29.20 + 29.20 = 58.41 | 17.12, 1.44 | 0.29 | 51.8 | 3.40  carga con sacudidas, FGNG tal cual con ritmo regular
+ 8. 29.76 + 29.76 = 59.51 | 16.80, 1.00 | 0.15 | 50.0 | 1.78  carga con sacudidas, FGNG optimizado con ritmo regular
+ 9. 27.89 + 27.89 = 55.78 | 17.93, 0.32 | 0.19 | 53.8 | 3.23  giros rapidos, FGNG tal cual con ritmo regular
+10. 29.16 + 29.16 = 58.33 | 17.14, 0.36 | 0.22 | 51.5 | 1.65  giros rapidos, FGNG optimizado con ritmo regular
+11. 27.42 + 27.42 = 54.84 | 18.23, 0.28 | 0.17 | 54.8 | 3.82  conduccion rapida, FGNG tal cual con ritmo regular
+12. 28.76 + 28.76 = 57.53 | 17.38, 0.27 | 0.17 | 52.1 | 2.12  conduccion rapida, FGNG optimizado con ritmo regular
+Es la escena del prototipo con la carga medida en el juego. No demuestra que FGNG funcione dentro de GTA VI.
+Prototipo FGNG terminado
+Tal cual: 27.7 + 27.7 = 55.4 FPS
+Optimizado: 29.1 + 29.1 = 58.1 FPS
+Fin
+Se puede cerrar desde el boton PS.

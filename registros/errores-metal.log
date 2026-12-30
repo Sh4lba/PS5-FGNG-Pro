@@ -1,0 +1,9 @@
+detectado: el atajo no mira la marca ni lo que hay encima
+detectado: la muestra de A, al reves
+detectado: el atajo escribe el sitio, no la muestra
+detectado: el atajo vale con cualquier diferencia
+detectado: los vectores, sin pasar a la mitad
+detectado: de cada 2 x 2, el mas lejano
+detectado: la GPU mueve al reves
+7 de 7 detectados
+python3 -I herramientas/errores_a_proposito.py herramientas/errores_metal.jso  51.97s user 6.23s system 155% cpu 37.537 total

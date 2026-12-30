@@ -1,0 +1,15 @@
+Prueba de arranque, segunda version (29/12/2026 05:06): errores metidos a proposito en una copia del codigo
+codigo actual: pasa
+ 1 detectado: puntero de la reserva equivocado
+ 2 detectado: no comprueba las vecinas
+ 3 detectado: deja una vecina sin mirar
+ 4 detectado: no mira si la cola esta vacia
+ 5 detectado: acepta un puntero repetido
+ 6 detectado: no devuelve el ultimo puntero
+ 7 detectado: vacia la cola con un puntero sin devolver
+ 8 detectado: deja el juego parado
+ 9 detectado: no recorta
+10 detectado: no pide la entera si se niega
+11 detectado: deja bloques a medias
+12 detectado: lee la salida en otro argumento
+detectados 12 de 12

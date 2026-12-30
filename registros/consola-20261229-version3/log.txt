@@ -1,0 +1,44 @@
+Prototipo FGNG 30 -> 60, 3 (aplicacion)
+Escena propia. No abre, lee ni modifica GTA VI, ViceTuner, partidas ni licencias.
+Probando 3840 x 2160 desde 2560 x 1440
+Memoria: 404 MiB en 200200000
+  Fotograma generado frente al real: 26.07 dB (en el Mac 27.83)
+  Repetir el anterior frente al real: 17.31 dB (en el Mac 17.54)
+  Escena + FGNG: 8.46 ms por fotograma
+Los fotogramas se muestran 1 refresco(s) despues de empezarlos
+Pantalla: 59.95 Hz con una imagen en cada refresco, 47.91 Hz sin enviar nada
+ 
+Tramo 1: 30 FPS sin generar
+  FPS reales (dibujados por la escena):    29.97
+  FPS interpolados (generados por FGNG):    0.00
+  FPS mostrados en pantalla:               29.97
+  Entre imagenes: media 33.37 ms, desviacion 0.00 ms, peor 33.41 ms (hora de la pantalla)
+  Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 0, 299, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+  Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+  GPU por fotograma real: escena 5.15 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+ 
+Tramo 2: 30 -> 60 con FGNG
+  FPS reales (dibujados por la escena):    29.97
+  FPS interpolados (generados por FGNG):   29.97
+  FPS mostrados en pantalla:               59.94
+  Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.70 ms (hora de la pantalla)
+  Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 598, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+  Desde que empieza un fotograma real hasta que se ve: 33.9 ms
+  Latencia que anade generar, frente a 30 FPS sin generar: +16.7 ms
+  GPU por fotograma real: escena 5.56 ms, copia de vectores 0.12 ms, FGNG 3.03 ms
+ 
+Tramo 3: 60 FPS reales (referencia)
+  FPS reales (dibujados por la escena):    59.94
+  FPS interpolados (generados por FGNG):    0.00
+  FPS mostrados en pantalla:               59.94
+  Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.70 ms (hora de la pantalla)
+  Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 599, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+  Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+  GPU por fotograma real: escena 5.16 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+ 
+Resultado de la prueba 30 -> 60: REGULAR
+Es la escena del prototipo. No demuestra que FGNG funcione dentro de GTA VI.
+Prototipo FGNG terminado
+Reales 30.0 + interpolados 30.0 = mostrados 59.9 FPS
+Fin
+Se puede cerrar desde el boton PS.

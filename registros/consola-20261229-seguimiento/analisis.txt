@@ -1,0 +1,9 @@
+filas 17144 (ilegibles 0); llamadas 5185..22328: vistas 17144 de 17144, sin ver 0
+duracion 14.00 min
+huecos sin escalador: ['297.7-328.9 s', '470.3-496.8 s', '563.1-674.9 s', '739.2-835.8 s'] total 266.1 s
+intervalos 17138: mediana 33.36, p1 32.16, p99 34.68, p99.9 36.92, max 53.00 ms, desviacion 0.54
+refrescos por fotograma: {1: 1, 2: 17133, 3: 4}
+tarde 4 de 17138 = 0.023 %: [(5.2, 47.7), (9.0, 53.0), (19.0, 43.6), (283.3, 45.2)]
+lista: {'bien': 17144} sitio libre 21951 a 26920
+contextos: {'0x1005fa8100': 4154, '0x100627e100': 4315, '0x100609a100': 4310, '0x100618c100': 4365}
+dentro del escalador: mediana 0.028, max 2.269 ms

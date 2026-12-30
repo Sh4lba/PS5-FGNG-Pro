@@ -1,0 +1,24 @@
+detectado: sigue el contexto de antes
+detectado: no cuenta los cambios de contexto
+detectado: sigue un contexto sin comprobar
+detectado: la pieza no exige el orden
+detectado: la pieza cambia un argumento
+detectado: la pieza pierde la respuesta
+detectado: solo cuatro contextos
+detectado: lee los registros de la GPU
+detectado: se acerca a los registros desde abajo
+detectado: da por bueno lo que apenas ha mirado
+detectado: decide con la lista al entrar
+detectado: no mira las cuentas de todas las llamadas
+detectado: cuenta el hueco en bytes
+detectado: olvida la reserva
+detectado: no apunta el contexto de despues
+detectado: escribe el contexto sin parar el juego
+detectado: deja el juego parado
+detectado: no mira si la cola esta vacia
+detectado: no comprueba las vecinas
+detectado: no devuelve el ultimo puntero
+detectado: vacia la cola con un puntero sin devolver
+detectado: no compara las dos lecturas
+detectado: nota sin marcar a medias
+23 de 23 detectados

@@ -1,0 +1,14 @@
+build/host/lectura_hilos_test
+a toda velocidad: 10027131 llamadas, 10838789 notas aceptadas, 0 mezcladas
+a 30 por segundo: 365 llamadas, dentro validas 365; 273 muestras: dentro 273, desde fuera 63 (23.1 %)
+  de  0.0 a  3.3 ms: desde fuera 42 de 42
+  de  3.3 a  6.7 ms: desde fuera 15 de 27
+  de  6.7 a 10.0 ms: desde fuera 0 de 26
+  de 10.0 a 13.3 ms: desde fuera 0 de 35
+  de 13.3 a 16.7 ms: desde fuera 0 de 19
+  de 16.7 a 20.0 ms: desde fuera 0 de 31
+  de 20.0 a 23.3 ms: desde fuera 0 de 24
+  de 23.3 a 26.7 ms: desde fuera 0 de 31
+  de 26.7 a 30.0 ms: desde fuera 1 de 20
+  de 30.0 a 33.3 ms: desde fuera 5 de 18
+lectura_hilos_test: bien

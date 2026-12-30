@@ -1,0 +1,54 @@
+<118>[payload.elf] [lectura] Lectura FGNG: lista. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+W:/Build/J04032699/sys/mp4/x86/kernel/modules/a53mm/a53mm.c(468) a53mm_prepare_pid2 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@<118>[payload.elf] [lectura] lectura 2: imagenes y lista de ordenes, sin leer pixeles ni generar fotogramas
+<118>[payload.elf] [lectura]   escalador PSSR: puntero en 0xa2a4558
+<118>[payload.elf] [lectura]   escalador TAA2U: puntero en 0xa2a45f8
+<118>[payload.elf] [lectura]   registro de pantallas: puntero en 0xa342ad8
+<118>[payload.elf] [lectura]   cambio de imagen: puntero en 0xa343770
+<118>[payload.elf] [lectura] piezas dentro; esperando a que el juego dibuje
+<118>[payload.elf] [lectura] pantallas: 3840 x 2160, formato 0x81 (10 bits), 2 imagenes desde la 0, conjunto 0
+<118>[payload.elf] [lectura]   en 0x1056520000, 0x1058500000, 0; atributo 0 0xf0000000000 0x870 0 0x8100070422000000
+<118>[payload.elf] [lectura] cambio de imagen: pantalla 1309671936, imagen 1, modo 1
+<118>[payload.elf] [lectura] el juego usa el escalador PSSR
+<118>[payload.elf] [lectura] contexto de dibujo 1: 0x100618c100, se puede leer; la pieza ya mira su lista
+<118>[payload.elf] [lectura] imagenes, forma 1 (vista 0.865):
+<118>[payload.elf] [lectura]   color: 2560 x 1440, formato 71 (RGBA16 flotante), tipo 9, teselado 27, en 0x105cf60000
+<118>[payload.elf] [lectura]     objeto 0x10059722c0 palabras 105cf600 c4700000 0167c27f 91b00fac 00000000 00700000 00000000 00000000
+<118>[payload.elf] [lectura]   profundidad: 2560 x 1440, formato 22 (R32 flotante), tipo 9, teselado 24, en 0x105f860000
+<118>[payload.elf] [lectura]     objeto 0x1005d3bf40 palabras 105f8600 c1600000 0167c27f 91800204 00000000 00700000 00280000 001060b2
+<118>[payload.elf] [lectura]   movimiento: 2560 x 1440, formato 29 (RG16 flotante), tipo 9, teselado 27, en 0xfb90cd0000
+<118>[payload.elf] [lectura]     objeto 0x1019d419b0 palabras fb90cd00 c1d00000 0167c27f 91b0022c 00000000 00700000 006b0000 00fb91bd
+<118>[payload.elf] [lectura] Lectura FGNG: leyendo. Juega 3 minutos con normalidad
+<118>[payload.elf] [lectura] contexto de dibujo 2: 0x100609a100, se puede leer; la pieza ya mira su lista
+<118>[payload.elf] [lectura]   lista al entrar: 0x104c181600 a 0x104c19dc68, va por 0x104c181be0, techo 0x104c19e600, funcion 0x6fbc10, reserva 4
+<118>[payload.elf] [lectura]   lista al salir: 0x104c181600 a 0x104c19db90, va por 0x104c183c60, techo 0x104c19e600, funcion 0x6fbc10, reserva 4
+<118>[payload.elf] [lectura]   lista cerrada: 0 a 0, va por 0, techo 0, funcion 0x234f80, reserva 0
+<118>[payload.elf] [lectura] contexto de dibujo 3: 0x1005fa8100, se puede leer; la pieza ya mira su lista
+<118>[payload.elf] [lectura] contexto de dibujo 4: 0x100627e100, se puede leer; la pieza ya mira su lista
+<118>[payload.elf] [lectura]   a los 30 s: el escalador trabaja 18.9 veces por segundo, cambios de imagen 30.0
+<118>[payload.elf] [lectura]   a los 60 s: el escalador trabaja 25.6 veces por segundo, cambios de imagen 30.0
+<118>[payload.elf] [lectura]   a los 90 s: el escalador trabaja 30.0 veces por segundo, cambios de imagen 30.0
+<118>[payload.elf] [lectura]   a los 120 s: el escalador trabaja 30.0 veces por segundo, cambios de imagen 30.0
+<118>[payload.elf] [lectura]   a los 150 s: el escalador trabaja 29.9 veces por segundo, cambios de imagen 30.0
+<118>[payload.elf] [lectura] muestras 650: imagenes validas 650, sin poder leerlas 0
+<118>[payload.elf] [lectura] formas distintas 1, cortes de camara 3, vista de 0.317 a 0.865
+<118>[payload.elf] [lectura] sitios distintos en memoria: color 1, profundidad 1, movimiento 1
+<118>[payload.elf] [lectura] lista vista dentro, al entrar: bien 646, cerrada 0, en desorden 0, grande 0, otra funcion 0, sin leer 0
+<118>[payload.elf] [lectura] lista vista dentro, al salir: bien 646, cerrada 0, en desorden 0, grande 0, otra funcion 0, sin leer 0
+<118>[payload.elf] [lectura] lista vista desde fuera, despues: bien 53, cerrada 593, en desorden 0, grande 0, otra funcion 0, sin leer 0
+<118>[payload.elf] [lectura] lista desde fuera segun el tiempo pasado desde la llamada (bien/muestras; sin hora 0):
+<118>[payload.elf] [lectura]    0.0 a  3.3 ms: 0/62
+<118>[payload.elf] [lectura]    3.3 a  6.7 ms: 0/62
+<118>[payload.elf] [lectura]    6.7 a 10.0 ms: 0/68
+<118>[payload.elf] [lectura]   10.0 a 13.3 ms: 0/75
+<118>[payload.elf] [lectura]   13.3 a 16.7 ms: 0/62
+<118>[payload.elf] [lectura]   16.7 a 20.0 ms: 0/67
+<118>[payload.elf] [lectura]   20.0 a 23.3 ms: 0/66
+<118>[payload.elf] [lectura]   23.3 a 26.7 ms: 0/60
+<118>[payload.elf] [lectura]   26.7 a 30.0 ms: 7/57
+<118>[payload.elf] [lectura]   30.0 a 33.3 ms o mas: 46/67
+<118>[payload.elf] [lectura] contextos 4; llamadas 4931, con la lista mirada dentro: 4895, valida para FGNG al entrar 4895, al salir 4895; 0 cambian de contexto
+<118>[payload.elf] [lectura] palabras libres al salir: de 22120 a 26568; con menos de 64, 0 muestras
+<118>[payload.elf] [lectura] RESULTADO: color, profundidad, movimiento y lista de ordenes estan donde FGNG los busca
+<118>[payload.elf] [lectura] Lectura FGNG: terminada. Todo esta donde FGNG lo busca
+# process pid=504, payload.elf calls exit() exit_value=0.

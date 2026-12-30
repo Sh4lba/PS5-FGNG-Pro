@@ -1,0 +1,33 @@
+<118>[payload.elf] [medicion] Medicion FGNG: solo lectura. Entra en la partida y juega con normalidad
+<118>[payload.elf] [medicion] medicion desde fuera (consola): solo lee; no genera fotogramas ni escribe en el juego
+<118>[payload.elf] [medicion]   escalador +0x00c: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x010: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x014: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x018: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x01c: cambia 29.9 veces por segundo, separadas al menos 23.3 ms
+<118>[payload.elf] [medicion]   escalador +0x020: cambia 29.9 veces por segundo, separadas al menos 23.3 ms
+<118>[payload.elf] [medicion]   escalador +0x024: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x028: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x02c: cambia 1.8 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x030: cambia 14.1 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x0e0: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x0e4: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x0e8: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x0ec: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x0f0: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x0f4: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x0f8: cambia 15.0 veces por segundo, separadas al menos 62.8 ms
+<118>[payload.elf] [medicion]   escalador +0x0fc: cambia 15.0 veces por segundo, separadas al menos 57.1 ms
+<118>[payload.elf] [medicion]   escalador +0x100: cambia 15.0 veces por segundo, separadas al menos 64.4 ms
+<118>[payload.elf] [medicion]   escalador +0x104: cambia 15.0 veces por segundo, separadas al menos 64.1 ms
+<118>[payload.elf] [medicion]   escalador +0x108: cambia 29.9 veces por segundo, separadas al menos 31.2 ms
+<118>[payload.elf] [medicion]   escalador +0x10c: cambia 29.9 veces por segundo, separadas al menos 29.3 ms
+<118>[payload.elf] [medicion]   escalador +0x1a0: cambia 29.9 veces por segundo, separadas al menos 31.2 ms
+<118>[payload.elf] [medicion]   escalador +0x1a4: cambia 29.9 veces por segundo, separadas al menos 31.2 ms
+<118>[payload.elf] [medicion] marca de fotograma: escalador +0x01c, 29.9 por segundo
+<118>[payload.elf] [medicion] busqueda: 166 MiB leidos, 9 direcciones por comprobar, 0 de mas
+<118>[payload.elf] [medicion] RESULTADO (consola): ningun hilo tiene una lista como la que FGNG necesita
+<118>[payload.elf] [medicion] fotogramas.csv: guardado, 0 filas sin sitio
+<118>[payload.elf] [medicion] miradas.csv: guardado, 0 filas sin sitio
+<118>[payload.elf] [medicion] Medicion FGNG: terminada. ningun hilo tiene una lista como la que FGNG necesita
+# process pid=499, payload.elf calls exit() exit_value=1.

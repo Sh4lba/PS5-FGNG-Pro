@@ -1,0 +1,8 @@
+primera llamada: entra en el nucleo con sus datos, y el cambio de imagen del juego sale igual
+en marcha: pasa por el nucleo y sale con los seis argumentos del juego
+retirada: devuelve sus dos trozos de memoria, con su direccion y su tamano, y no vuelve a llamar al nucleo
+retirada con la GPU ocupada: espera, sin devolver nada
+retirada ya: solo pasa el cambio de imagen
+el nucleo se niega a entrar: queda anotado y el juego sigue
+emulacion de la pieza del cambio de imagen: bien
+../herramientas/emular_entrada.sh  0.33s user 0.28s system 46% cpu 1.309 total

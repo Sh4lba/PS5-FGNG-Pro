@@ -1,0 +1,12 @@
+detectado: no se respeta la alineacion
+detectado: el mayor tramo es la suma de todo lo libre
+detectado: devolver no libera
+detectado: el maximo de FGNG no se apunta
+detectado: la pieza no recorta
+detectado: se vuelve al recorte de 448
+detectado: FGNG no comprueba el margen del juego
+detectado: las mascaras no comprueban el margen
+detectado: el movimiento no devuelve lo que no pudo ver
+detectado: las mascaras no devuelven lo que no pudieron ver
+detectado: el movimiento pide de menos
+11 de 11 detectados

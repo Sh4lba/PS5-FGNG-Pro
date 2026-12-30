@@ -1,0 +1,16 @@
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O2 -Wall -Wextra -Werror -c -o build/host/prototipo/plan.o prototipo/plan.c
+c++ -ffp-contract=off -std=gnu++20 -O2 -Wall -Wextra -Werror -Itests/host -o build/host/prototipo/medir prototipo/mac/medir.cpp \
+	    build/host/prototipo/plan.o build/host/prototipo/color.o build/host/prototipo/vectores.o build/host/prototipo/snap.o build/host/prototipo/prep.o build/host/prototipo/clear.o build/host/prototipo/keys.o build/host/prototipo/write.o build/host/prototipo/down.o build/host/prototipo/up.o build/host/prototipo/holes.o build/host/prototipo/resolve.o
+build/host/prototipo/medir prueba
+ok    plan: 2560x1440 baja en 10 niveles hasta 5x3, como core/motion.c
+ok    plan: 23 pasadas, de la preparacion a la imagen a 4K
+ok    plan: rechaza un render mayor que la salida
+      PSNR: FGNG 27.48, mezcla 20.38, repetir 17.96; con vectores a cero 17.77, al reves 17.37
+ok    el fotograma generado se acerca al real 2 dB mas que la mezcla
+ok    ... y 2 dB mas que repetir el anterior
+ok    ... tambien en estructura (SSIM)
+ok    la mejora viene de los vectores: a cero o al reves empeora
+      HUD: 55 de 19200 pixeles distintos
+ok    el HUD fijo queda igual (cambia menos del 1 % de sus pixeles)
+ok    el mismo par da siempre la misma imagen
+prototipo: ok

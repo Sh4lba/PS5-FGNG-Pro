@@ -1,0 +1,32 @@
+prueba de entrada: el nucleo de FGNG dentro del juego, sin generar fotogramas
+piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+nucleo dentro, con la generacion en espera
+  0 ms: estado 3, dibujos 0, copia 0
+  100 ms: estado 4, dibujos 1, copia 0
+  13200 ms: estado 4, dibujos 100, copia 1
+  13300 ms: estado 4, dibujos 100, copia 9
+  13400 ms: estado 4, dibujos 100, copia 11
+comprobaciones: todas bien
+  estado 4, fallo 0 (0), cambios de imagen 406
+  memoria de GPU: 2048 KiB, peticion 1; sitio en la lista: 0 palabras de diferencia
+  dibujos: 100 bien de 100, diferencia maxima 1, puntos mal 0; respuesta en 2 cambios de imagen
+  copia: estado 11 (0), palabras mal 0, respuesta en 2 cambios de imagen
+  reparto en pantalla: probado, puntos mal 0, palabras ajenas cambiadas 0
+  hueco libre mas grande al entrar: 400 MiB; para generar harian falta 252
+  fotogramas generados: 0; mostrados desde memoria de FGNG: 0
+nucleo retirado; memoria devuelta 0x3 (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+  minuto 0: en uso 3406 MiB, maximo 4027 de 5644, rechazos 0
+  minuto 1: en uso 3400 MiB, maximo 4027 de 5644, rechazos 0
+  minuto 2: en uso 3344 MiB, maximo 4027 de 5644, rechazos 0
+  minuto 3: en uso 2579 MiB, maximo 4027 de 5644, rechazos 0
+  minuto 4: en uso 4021 MiB, maximo 4397 de 5644, rechazos 0
+  minuto 5: en uso 4198 MiB, maximo 4397 de 5644, rechazos 0
+  minuto 6: en uso 3816 MiB, maximo 4418 de 5644, rechazos 0
+  minuto 7: en uso 4322 MiB, maximo 4418 de 5644, rechazos 0
+  minuto 8: en uso 3948 MiB, maximo 4418 de 5644, rechazos 0
+  minuto 9: en uso 4606 MiB, maximo 4789 de 5644, rechazos 0
+diez minutos: maximo 4789 MiB de 5644, rechazos 0 en 300 lecturas; registros de pantalla 1
+RESULTADO: el nucleo se ejecuta, la GPU cumple sus ordenes y el juego va con 592 MiB menos. Sin generar nada

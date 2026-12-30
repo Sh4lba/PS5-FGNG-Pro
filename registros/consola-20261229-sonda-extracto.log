@@ -1,0 +1,30 @@
+03:37:41 [mac] enviados 112080 bytes
+03:37:41 <118>[payload.elf] [sonda] Sonda FGNG: solo lectura. Abre GTA VI y entra en la partida
+03:37:46 <118>[SceLncService] launchApp(PPSA01547)
+03:37:53 <118>[SceLncService] launchApp(PPSA01547)
+03:38:21 <118>[payload.elf] [sonda] version: 2 de 2 tablas como en la 01.003.000
+03:48:22 <118>[payload.elf] [sonda] escalador en uso: no reconocido (puntero 0, tabla 0)
+03:48:23 <118>[payload.elf] [sonda] enlaces: zona 0x9e24000-0xa348000, 0 trozos sin leer
+03:48:23 <118>[payload.elf] [sonda]   sceVideoOutRegisterBuffers2: funcion encontrada, 1 enlaces 0xa342ad8
+03:48:23 <118>[payload.elf] [sonda]   sceAgcDcbSetFlip: funcion encontrada, 1 enlaces 0xa343770
+03:48:23 <118>[payload.elf] [sonda]   sceVideoOutRegisterBuffers: funcion encontrada, 0 enlaces
+03:48:23 <118>[payload.elf] [sonda]   sceVideoOutSubmitFlip: funcion encontrada, 1 enlaces 0xa342b20
+03:48:23 <118>[payload.elf] [sonda]   sceVideoOutSetFlipRate: funcion encontrada, 1 enlaces 0xa342b68
+03:48:23 <118>[payload.elf] [sonda]   scePadReadState: funcion encontrada, 1 enlaces 0xa342830
+03:48:23 <118>[payload.elf] [sonda]   sceKernelAllocateDirectMemory: funcion encontrada, 1 enlaces 0xa342360
+03:48:23 <118>[payload.elf] [sonda]   sceKernelAllocateMainDirectMemory: funcion encontrada, 1 enlaces 0xa342338
+03:48:23 <118>[payload.elf] [sonda]   sceKernelMapNamedDirectMemory: funcion encontrada, 0 enlaces
+03:48:23 <118>[payload.elf] [sonda]   sceKernelMapDirectMemory: funcion encontrada, 1 enlaces 0xa342370
+03:48:23 <118>[payload.elf] [sonda]   sceKernelGetDirectMemorySize: funcion encontrada, 1 enlaces 0xa342368
+03:48:23 <118>[payload.elf] [sonda]   sceKernelAvailableDirectMemorySize: funcion encontrada, 0 enlaces
+03:48:23 <118>[payload.elf] [sonda] cola de datos: 0xe6ddb28-0xe6e0000, 9432 bytes, 0 en uso (el primero en 0)
+03:49:23 <118>[payload.elf] [sonda] memoria de GPU: 30 muestras, 0 con forma de cuenta, 0 cambios, 0 con rechazo
+03:49:23 <118>[payload.elf] [sonda]   en uso 200-200 MiB, maximo 4545 MiB, limite de las otras versiones 6236 MiB
+03:49:23 <118>[payload.elf] [sonda] ritmo del juego: intervalo 1, paso 0.333 ms
+03:49:23 <118>[payload.elf] [sonda] RESULTADO: registro 1, imagen 1, cola libre 1, escalador 0, memoria 0: falta algo
+03:49:23 <118>[payload.elf] [sonda] zona 0xa338000: guardada
+03:49:23 <118>[payload.elf] [sonda] zona 0xb32a000: guardada
+03:49:23 <118>[payload.elf] [sonda] zona 0xe2d5000: guardada
+03:49:23 <118>[payload.elf] [sonda] zona 0xe475000: guardada
+03:49:23 <118>[payload.elf] [sonda] Sonda FGNG: terminada, falta algo. Mira sonda.txt
+03:49:23 [mac] fin

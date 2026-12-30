@@ -1,0 +1,63 @@
+# tanda completa (29-12-2026, consola simulada)
+NO DETECTADO: CONTROL 1: solo un comentario
+NO DETECTADO: CONTROL 2: solo un comentario
+detectado: como antes: para la vigilancia al acabar el programa
+detectado: no vuelve a conectar tras un corte
+detectado: al reconectar borra lo guardado
+detectado: no tacha el registro
+detectado: no tacha el archivo de error
+detectado: no tacha los otros registros
+detectado: cuenta como nuevos los errores de antes
+NO DETECTADO: culpa al juego del error de otro programa
+detectado: no contestar cuenta como cerrado
+detectado: sin consola dice que no hay errores
+NO DETECTADO: no espera a que la consola apunte el error
+NO DETECTADO: no vuelve a mirar los errores tras el cierre
+detectado: no renueva una conexion atascada
+detectado: abre otra conexion sin cerrar la anterior
+detectado: envia aunque no llegue el registro
+detectado: envia sin lista de errores
+detectado: mirar el estado vacia el registro
+detectado: deja dos vigilancias a la vez
+NO DETECTADO: se rinde con el programa todavia en marcha
+detectado: el trozo del cierre empieza tarde
+detectado: senala lo que sale en cualquier arranque
+detectado: un error antiguo marcado como leido cuenta como nuevo
+detectado: un error a medio escribir no se vuelve a leer
+detectado: calla que hay un error que no se puede leer
+detectado: el lector sigue para siempre si matan la vigilancia
+detectado: al retomar deja conectado el lector anterior
+22 de 28 detectados
+
+# los cuatro que se escaparon, con las pruebas mas estrictas (el guion no cambia)
+NO DETECTADO: CONTROL 1: solo un comentario
+detectado: culpa al juego del error de otro programa
+detectado: no espera a que la consola apunte el error
+detectado: no vuelve a mirar los errores tras el cierre
+detectado: se rinde con el programa todavia en marcha
+4 de 5 detectados
+
+# pruebas con la version final
+bien test_lo_que_sale_en_cualquier_arranque_no_se_senala
+bien test_cierre_normal
+bien test_el_fallo_sale_en_el_registro_antes_de_que_el_juego_figure_cerrado
+bien test_un_error_de_otro_programa_no_es_del_juego
+bien test_el_error_puede_tardar_mas_que_el_cierre
+bien test_un_corte_no_pierde_registro
+bien test_mirar_el_historial_de_errores_no_es_un_fallo
+bien test_un_error_a_medio_escribir_se_vuelve_a_leer
+bien test_si_falla_y_se_reabre_enseguida_tambien_se_entera
+bien test_un_error_que_no_se_puede_leer_se_dice
+bien test_guarda_el_fallo_que_llega_despues_del_programa
+bien test_una_conexion_atascada_se_renueva
+bien test_el_ensayo_y_el_estado_no_vacian_el_registro
+bien test_consola_apagada_no_es_juego_cerrado
+bien test_un_corte_de_red_corto_no_es_un_cierre
+bien test_dos_vigilancias_a_la_vez_no
+bien test_sin_lista_de_errores_no_se_envia
+bien test_sin_registro_no_se_envia
+bien test_si_matan_la_vigilancia_y_la_consola_se_va_no_queda_nada
+bien test_una_vigilancia_cortada_se_puede_retomar
+bien test_si_matan_la_vigilancia_de_golpe_se_retoma_sin_dos_lectores
+bien test_no_escribe_en_la_consola_y_tacha
+bien test_si_el_juego_no_llega_a_abrirse_acaba

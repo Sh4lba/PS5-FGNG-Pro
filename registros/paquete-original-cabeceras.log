@@ -1,0 +1,67 @@
+Cabeceras legibles de los ejecutables originales, sin descifrar nada. 29 de diciembre de 2026.
+eboot.bin
+  magia 5414f5ee tipo 0x1000d201 cabecera 0x560 metadatos 0x630 tamano dicho 194855988 real 194866286
+  ELF a la vista: entrada 0x421acb0, 14 segmentos
+   0 LOAD            permisos 1 dir 0x000000000-0x008ec78ac en archivo 0x8ec78ac alineado 0x4000
+   1 LOAD            permisos 4 dir 0x008ec8000-0x009e23dd0 en archivo 0xf5bdd0 alineado 0x4000
+   2 EH_FRAME        permisos 4 dir 0x008ec8000-0x0090e28cc en archivo 0x21a8cc alineado 0x4
+   3 LOAD            permisos 6 dir 0x009e24000-0x00a348000 en archivo 0x521b08 alineado 0x4000
+   4 RELRO           permisos 4 dir 0x009e24000-0x00a348000 en archivo 0x521b08 alineado 0x1
+   5 TLS             permisos 4 dir 0x009e24000-0x009e25340 en archivo 0x98 alineado 0x10
+   6 SCE_PROCPARAM   permisos 4 dir 0x00a345aa8-0x00a345b08 en archivo 0x60 alineado 0x8
+   7 LOAD            permisos 6 dir 0x00a348000-0x00e6ddb28 en archivo 0x7e8ff6 alineado 0x4000
+   8 LOAD            permisos 0 dir 0x00e6ddb30-0x00f5265e0 en archivo 0xe48ab0 alineado 0x4000
+   9 NOTE            permisos 0 dir 0x00f525638-0x00f52565c en archivo 0x24 alineado 0x4
+  10 DYNAMIC         permisos 6 dir 0x00f525660-0x00f5265e0 en archivo 0xf80 alineado 0x8
+  11 SCE_COMMENT     permisos 0 dir 0x000000000-0x000000000 en archivo 0x44 alineado 0x10
+  12 SCE_LIBVERSION  permisos 0 dir 0x000000000-0x00000283a en archivo 0x283a alineado 0x1
+  13 NOTE            permisos 0 dir 0x000000000-0x000000000 en archivo 0x48 alineado 0x4
+  bloque  0 segmento   1 cifrado 1 firmado 1 comprimido 0 datos 0 0x47640->0x47640 azar 7.999
+  bloque  1 segmento   0 cifrado 1 firmado 1 comprimido 0 datos 1 0x8ec78ac->0x8ec78ac azar 8.000
+  bloque  2 segmento   3 cifrado 1 firmado 1 comprimido 0 datos 0 0x7ae0->0x7ae0 azar 7.995
+  bloque  3 segmento   1 cifrado 1 firmado 1 comprimido 0 datos 1 0xf5bdd0->0xf5bdd0 azar 8.000
+  bloque  4 segmento   5 cifrado 1 firmado 1 comprimido 0 datos 0 0x2920->0x2920 azar 7.980
+  bloque  5 segmento   3 cifrado 1 firmado 1 comprimido 0 datos 1 0x521b08->0x521b08 azar 7.998
+  bloque  6 segmento   7 cifrado 1 firmado 1 comprimido 0 datos 0 0x3f60->0x3f60 azar 7.988
+  bloque  7 segmento   7 cifrado 1 firmado 1 comprimido 0 datos 1 0x7e8ff6->0x7e8ff6 azar 8.000
+  bloque  8 segmento   9 cifrado 1 firmado 1 comprimido 0 datos 0 0x7260->0x7260 azar 7.993
+  bloque  9 segmento   8 cifrado 1 firmado 1 comprimido 0 datos 1 0xe48ab0->0xe48ab0 azar 8.000
+  bloque 10 segmento  11 cifrado 1 firmado 1 comprimido 0 datos 0 0x20->0x20 azar 4.851
+  bloque 11 segmento  11 cifrado 1 firmado 1 comprimido 0 datos 1 0x44->0x44 azar 5.852
+sce_module/libc.prx
+  magia 5414f5ee tipo 0x1000d201 cabecera 0x560 metadatos 0x630 tamano dicho 1917512 real 1917538
+  ELF a la vista: entrada 0x0, 14 segmentos
+   0 LOAD            permisos 1 dir 0x000000000-0x00011d95e en archivo 0x11d95e alineado 0x4000
+   1 LOAD            permisos 4 dir 0x000120000-0x000194170 en archivo 0x74170 alineado 0x4000
+   2 EH_FRAME        permisos 4 dir 0x000120000-0x000129cec en archivo 0x9cec alineado 0x4
+   3 LOAD            permisos 6 dir 0x000198000-0x0001a0000 en archivo 0x6788 alineado 0x4000
+   4 RELRO           permisos 4 dir 0x000198000-0x0001a0000 en archivo 0x6788 alineado 0x1
+   5 TLS             permisos 4 dir 0x000198000-0x000198468 en archivo 0x180 alineado 0x10
+   6 SCE_MODULEPARAM permisos 4 dir 0x00019e768-0x00019e788 en archivo 0x20 alineado 0x8
+   7 LOAD            permisos 6 dir 0x0001a0000-0x0001a8f38 en archivo 0x3c78 alineado 0x4000
+   8 LOAD            permisos 0 dir 0x0001a8f40-0x0001df7c0 en archivo 0x36880 alineado 0x4000
+   9 NOTE            permisos 0 dir 0x0001df4e8-0x0001df50c en archivo 0x24 alineado 0x4
+  10 DYNAMIC         permisos 6 dir 0x0001df510-0x0001df7c0 en archivo 0x2b0 alineado 0x8
+  11 SCE_COMMENT     permisos 0 dir 0x000000000-0x000000000 en archivo 0x58 alineado 0x10
+  12 SCE_LIBVERSION  permisos 0 dir 0x000000000-0x000000020 en archivo 0x1a alineado 0x10
+  13 NOTE            permisos 0 dir 0x000000000-0x000000000 en archivo 0x30 alineado 0x4
+  bloque  0 segmento   1 cifrado 1 firmado 1 comprimido 0 datos 0 0x900->0x900 azar 7.924
+  bloque  1 segmento   0 cifrado 1 firmado 1 comprimido 0 datos 1 0x11d95e->0x11d95e azar 8.000
+  bloque  2 segmento   3 cifrado 1 firmado 1 comprimido 0 datos 0 0x3c0->0x3c0 azar 7.823
+  bloque  3 segmento   1 cifrado 1 firmado 1 comprimido 0 datos 1 0x74170->0x74170 azar 8.000
+  bloque  4 segmento   5 cifrado 1 firmado 1 comprimido 0 datos 0 0x40->0x40 azar 5.707
+  bloque  5 segmento   3 cifrado 1 firmado 1 comprimido 0 datos 1 0x6788->0x6788 azar 7.993
+  bloque  6 segmento   7 cifrado 1 firmado 1 comprimido 0 datos 0 0x20->0x20 azar 4.750
+  bloque  7 segmento   7 cifrado 1 firmado 1 comprimido 0 datos 1 0x3c78->0x3c78 azar 7.987
+  bloque  8 segmento   9 cifrado 1 firmado 1 comprimido 0 datos 0 0x1c0->0x1c0 azar 7.501
+  bloque  9 segmento   8 cifrado 1 firmado 1 comprimido 0 datos 1 0x36880->0x36880 azar 7.999
+  bloque 10 segmento  11 cifrado 1 firmado 1 comprimido 0 datos 0 0x20->0x20 azar 4.938
+  bloque 11 segmento  11 cifrado 1 firmado 1 comprimido 0 datos 1 0x58->0x58 azar 6.178
+
+Colocacion de las piezas de FGNG 1.0.0 con su propio codigo (loader/place.c):
+01.002.001 (admitida): hueco 11520 bytes, las tres piezas minimas: caben
+01.003.001 (admitida en ramas): hueco 11520 bytes, las tres piezas minimas: caben
+01.003.000 (la tuya): hueco 1876 bytes, las tres piezas minimas: NO caben
+01.002.001 (admitida): hueco 11520 bytes, solo el enlace de imagen: caben
+01.003.001 (admitida en ramas): hueco 11520 bytes, solo el enlace de imagen: caben
+01.003.000 (la tuya): hueco 1876 bytes, solo el enlace de imagen: NO caben

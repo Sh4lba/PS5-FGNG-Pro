@@ -1,0 +1,26 @@
+Lectura de imagenes (29/12/2026 05:30): errores metidos a proposito en una copia del codigo
+codigo actual: pasa
+ 1 detectado: no comprueba las vecinas
+ 2 detectado: deja una vecina sin mirar
+ 3 detectado: no comprueba la tabla del escalador
+ 4 detectado: no mira si la cola esta vacia
+ 5 detectado: no devuelve el ultimo puntero
+ 6 detectado: vacia la cola con un puntero sin devolver
+ 7 detectado: deja el juego parado
+ 8 detectado: los ganchos comparten las notas
+ 9 detectado: busca el movimiento en otro sitio
+10 detectado: sigue mal la cadena de punteros
+11 detectado: no compara las dos lecturas
+12 detectado: no comprueba el orden de la lista
+13 detectado: no comprueba la funcion de la lista
+14 detectado: da por buena cualquier imagen
+15 detectado: no compara los altos
+16 detectado: lee la vista en otro sitio
+17 detectado: no mira si el formato sirve para esa imagen
+18 detectado: ancho equivocado en uno
+19 detectado: sigue punteros sin alinear
+20 detectado: copia mas de lo pedido
+21 detectado: cambia dos argumentos
+22 detectado: numera mal las llamadas
+23 detectado: no usa todas las notas
+detectados 23 de 23

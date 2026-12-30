@@ -1,0 +1,18 @@
+<118>[SceLncService] launchApp(PPSA99360)
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=73 auth=60 seg=199 blk=5180 mblk=7815 tries=12995 deny=0 native=22698 alias=0 fin=73 live=0 last_fail=0x0
+<118>[Syscore App] processSpawn(pid, 0xa, 0x1000a410, appParam, processParam, 1, 1, 1, param, debug, 0)
+[rtld] <323> ERROR scan_phdr:1045: B: segment #2 of "eboot.bin" is not page aligned.
+[rtld] <323> ERROR scan_phdr:1048: B: align 16384  va 0x20000  offset 0x240f8
+[rtld] <323> ERROR _exec_self_imgact:1438: found illegal segment header in /app0/eboot.bin.
+# process pid=323, SceSysCore.elf calls exit() exit_value=ffffffff.
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=75 auth=61 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22698 alias=0 fin=75 live=0 last_fail=0x0
+<118>[Syscore App] An error occured while creating new process. error=0x80aa001a errno=8
+<118>[Syscore App] processSpawn() error: 0x80aa001a
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22698 alias=0 fin=76 live=0 last_fail=0x0
+<118>[Syscore App] processSpawn(pid, 0x7, 0x10007423, appParam, processParam, 0, 0, 0, param, debug, 0)
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22739 alias=0 fin=76 live=0 last_fail=0x0
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22741 alias=0 fin=76 live=0 last_fail=0x0
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22753 alias=0 fin=76 live=0 last_fail=0x0
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22755 alias=0 fin=76 live=0 last_fail=0x0
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22756 alias=0 fin=76 live=0 last_fail=0x0
+<118>[kstuff.elf] kstuff-ng: DIAG P3 fself hdr=76 auth=62 seg=200 blk=5181 mblk=7815 tries=12996 deny=0 native=22757 alias=0 fin=76 live=0 last_fail=0x0

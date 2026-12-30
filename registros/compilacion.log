@@ -1,0 +1,119 @@
+== 2026-12-29 22:25 prototipo y cargador
+18.1.8
+node tools/mac/build_shaders.js build debug
+make: Nothing to be done for `sonda'.
+make: Nothing to be done for `arranque'.
+make: Nothing to be done for `lectura'.
+python3 -I tools/bin2c.py ng_stub_bin build/release/core/stub.bin build/release/gen/stub_bin.c
+python3 -I tools/bin2c.py ng_regstub_bin build/release/core/regstub.bin build/release/gen/regstub_bin.c
+python3 -I tools/bin2c.py ng_applystub_bin build/release/core/applystub.bin build/release/gen/applystub_bin.c
+python3 -I tools/bin2c.py ng_sizestub_bin build/release/core/sizestub.bin build/release/gen/sizestub_bin.c
+python3 -I tools/bin2c.py ng_padstub_bin build/release/core/padstub.bin build/release/gen/padstub_bin.c
+python3 -I tools/bin2c.py ng_core_img build/release/core/core.img build/release/gen/core_img.c
+python3 -I tools/bin2c.py ng_card_licence assets/card_glyphs.LICENCE.txt build/release/gen/card_licence.c
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -Os -ffunction-sections -fdata-sections -Wl,--gc-sections  -DNG_SWITCH_TEXT -o build/release/ps5-fg-ng.elf loader/main.c loader/inject.c loader/life.c loader/blackbox.c loader/place.c loader/sensors.c loader/uiscan.c loader/text.c games/games.c games/gta6/game.c games/gta6/01.003.000/game.c common/ng_switch.c loader/patch.c loader/xml.c games/patch_sets.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/gametab.c loader/reset.c games/gametabs.c games/gta6/gametab_gen.c loader/extras.c loader/hitch.c loader/preset.c loader/report.c loader/screen.c loader/timeline.c loader/restart.c loader/live.c loader/budget.c loader/web.c common/ng_qr.c build/release/gen/stub_bin.c build/release/gen/regstub_bin.c build/release/gen/applystub_bin.c build/release/gen/sizestub_bin.c build/release/gen/padstub_bin.c build/release/gen/core_img.c build/release/gen/card_licence.c build/gen/pause_pink_line_bin.c build/gen/pause_sunset_line_bin.c build/gen/pause_card_bin.c build/gen/pause_pink_x2_bin.c build/gen/pause_pink_x3_bin.c build/gen/pause_sunset_x2_bin.c build/gen/pause_sunset_x3_bin.c build/release/gen/webui_bin.c 2> build/release/ps5-fg-ng.elf.log; rc=$?; grep -v 'no version information' build/release/ps5-fg-ng.elf.log; rm -f build/release/ps5-fg-ng.elf.log; exit $rc
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -std=gnu11 -O2 -ffp-contract=off -ffunction-sections -fdata-sections \
+	    -Wl,--gc-sections -DPROTOTIPO_VERSION='"1"' -o build/prototipo-ps5/eboot.elf prototipo/ps5/consola.c prototipo/ps5/gpu.c prototipo/ps5/pantalla.c prototipo/ps5/principal.c prototipo/ps5/taller.c prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c \
+	    build/prototipo-ps5/gen/color.c build/prototipo-ps5/gen/vectores.c build/prototipo-ps5/gen/snap.c build/prototipo-ps5/gen/prep.c build/prototipo-ps5/gen/clear.c build/prototipo-ps5/gen/keys.c build/prototipo-ps5/gen/write.c build/prototipo-ps5/gen/down.c build/prototipo-ps5/gen/up.c build/prototipo-ps5/gen/holes.c build/prototipo-ps5/gen/resolve.c
+debug/fsr3/luma: 3880 B SPIR-V, 772 B GPU code, wave32
+debug/fsr3/down: 2460 B SPIR-V, 388 B GPU code, wave32
+debug/fsr3/scd: 6648 B SPIR-V, 2368 B GPU code, wave32
+debug/fsr3/scd_fin: 1696 B SPIR-V, 216 B GPU code, wave32
+debug/fsr3/search: 11284 B SPIR-V, 3688 B GPU code, wave32
+debug/fsr3/filter: 2848 B SPIR-V, 2356 B GPU code, wave32
+debug/fsr3/scale: 7404 B SPIR-V, 1988 B GPU code, wave32
+debug/fsr3/warp: 19648 B SPIR-V, 5540 B GPU code, wave32
+debug/fsr3/of_clear: 1880 B SPIR-V, 220 B GPU code, wave32
+build/prototipo-ps5/eboot.elf 227544 bytes
+make: Nothing to be done for `seguimiento'.
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o build/cronologia/medicion.elf cronologia/ps5.c cronologia/cronologia.c cronologia/busca.c cronologia/hilos.c cronologia/elige.c
+debug/fsr3/of_scatter: 8200 B SPIR-V, 2552 B GPU code, wave32
+debug/fsr3/of_resolve: 4652 B SPIR-V, 1020 B GPU code, wave32
+debug/fsr3/prep: 7936 B SPIR-V, 2692 B GPU code, wave32
+debug/fsr3/skeys: 3516 B SPIR-V, 892 B GPU code, wave32
+debug/fsr3/swrite: 4080 B SPIR-V, 1224 B GPU code, wave32
+debug/fsr3/down4: 11668 B SPIR-V, 2184 B GPU code, wave32
+python3 -I tools/check_solo_lee.py build/cronologia/medicion.elf cronologia
+check_solo_lee: solo lee
+python3 -I tools/bin2c.py ng_core_img build/release/core/core.img build/entrada/gen/core_img.c
+python3 -I tools/nucleo_nativo.py build/entrada/nativo
+make: Nothing to be done for `integra'.
+for f in build/entrada/nativo/entry.c build/entrada/nativo/util.c build/entrada/nativo/probe.c build/entrada/nativo/show.c build/entrada/nativo/tests.c build/entrada/nativo/counter.c build/entrada/nativo/capture.c build/entrada/nativo/motion.c build/entrada/nativo/post.c build/entrada/nativo/ui.c build/entrada/nativo/scene.c build/entrada/nativo/hdr.c build/entrada/nativo/fsr3.c build/entrada/nativo/text.c build/entrada/nativo/textgrid.c build/entrada/nativo/textinfo.c build/entrada/nativo/hitch.c build/entrada/nativo/antilag.c build/entrada/nativo/fx.c build/entrada/nativo/pace.c build/entrada/nativo/stub.c gpu/ng_gpu_words.c common/ng_switch.c; do \
+	    cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -std=gnu11 -O2 -g -fvisibility=hidden -Wall -Wextra -Werror -Icore -c $f -o build/entrada/nativo/$(basename $f .c).o || exit 1; done
+debug/fsr3/resolve: 208612 B SPIR-V, 55980 B GPU code, wave32
+debug/fsr3/resolve_sw: 311572 B SPIR-V, 101340 B GPU code, wave32
+debug/fsr3/prep_snap: 7928 B SPIR-V, 2584 B GPU code, wave32
+debug/fsr3/clear: 1796 B SPIR-V, 260 B GPU code, wave32
+debug/fsr3/up: 3196 B SPIR-V, 1384 B GPU code, wave32
+debug/fsr3/hud0: 18308 B SPIR-V, 36516 B GPU code, wave32
+/Library/Developer/CommandLineTools/usr/bin/make -s --no-print-directory entrada-archivos
+debug/fsr3/hud1: 9204 B SPIR-V, 3696 B GPU code, wave32
+debug/fsr3/uimo0: 48744 B SPIR-V, 19608 B GPU code, wave32
+debug/fsr3/uimo1: 12892 B SPIR-V, 3092 B GPU code, wave32
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -Werror -DCP_EN_EL_MAC -Icore \
+	    -o build/host/entrada_test tests/host/entrada_test.c entrada/entrada.c entrada/engancha.c entrada/nucleo.c entrada/comprueba.c compacto/lanza.c build/entrada/nativo/*.o
+debug/motion/snap: 2208 B SPIR-V, 384 B GPU code, wave32
+debug/motion/clear: 1440 B SPIR-V, 152 B GPU code, wave32
+debug/motion/prep: 2968 B SPIR-V, 776 B GPU code, wave32
+debug/motion/keys: 2320 B SPIR-V, 500 B GPU code, wave32
+debug/motion/write: 2788 B SPIR-V, 720 B GPU code, wave32
+debug/motion/down: 2688 B SPIR-V, 720 B GPU code, wave32
+build/release/ps5-fg-ng.elf 1518976 bytes
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -Werror -DCP_EN_EL_MAC \
+	    -DCAR_EN_EL_MAC -DCAR_SHADER='"build/carga/carga.ngs"' -Icore -o build/host/carga_test tests/host/carga_test.c carga/carga.c carga/juzga.c carga/salida.c entrada/engancha.c entrada/nucleo.c carga/pieza.c \
+	    compacto/lanza.c gpu/ng_gpu_words.c build/entrada/nativo/stub.o
+build/host/entrada_test build/compacto/lanza.bin build/release/core/stub.bin build/release/core/core.img
+debug/motion/up: 9672 B SPIR-V, 5996 B GPU code, wave32
+debug/motion/holes: 6128 B SPIR-V, 932 B GPU code, wave32
+debug/motion/resolve: 147832 B SPIR-V, 40680 B GPU code, wave32
+debug/motion/guard_ref: 2128 B SPIR-V, 396 B GPU code, wave32
+debug/motion/guard_mask: 2528 B SPIR-V, 1128 B GPU code, wave32
+debug/motion/guard_grow: 2248 B SPIR-V, 948 B GPU code, wave32
+debug/motion/guard_rec: 7196 B SPIR-V, 4164 B GPU code, wave32
+debug/motion/guard_apply: 7620 B SPIR-V, 1616 B GPU code, wave32
+debug/motion/ui_mask: 3332 B SPIR-V, 2072 B GPU code, wave32
+debug/motion/ui_hud0: 22612 B SPIR-V, 19356 B GPU code, wave32
+debug/motion/ui_hud1: 8528 B SPIR-V, 1552 B GPU code, wave32
+debug/motion/ui_check: 4936 B SPIR-V, 688 B GPU code, wave32
+debug/motion/ui_motion0: 50320 B SPIR-V, 19732 B GPU code, wave32
+debug/motion/ui_motion1: 12916 B SPIR-V, 3040 B GPU code, wave32
+debug/motion/resolve_hdr: 125344 B SPIR-V, 29480 B GPU code, wave32
+debug/post/sharpen: 5856 B SPIR-V, 1180 B GPU code, wave32
+debug/post/sharpen_hdr: 7376 B SPIR-V, 1484 B GPU code, wave32
+debug/probe/fill: 1464 B SPIR-V, 196 B GPU code, wave32
+debug/probe/copy: 1048 B SPIR-V, 124 B GPU code, wave32
+debug/probe/blend: 1280 B SPIR-V, 204 B GPU code, wave32
+debug/probe/overlay: 3680 B SPIR-V, 808 B GPU code, wave32
+debug/probe/overlay_hdr: 3716 B SPIR-V, 816 B GPU code, wave32
+debug/probe/view: 7696 B SPIR-V, 2152 B GPU code, wave32
+debug/prototipo/color: 117152 B SPIR-V, 27480 B GPU code, wave32
+debug/prototipo/vectores: 11392 B SPIR-V, 2276 B GPU code, wave32
+debug/text/text: 35168 B SPIR-V, 8336 B GPU code, wave32
+debug/text/text_hdr: 26380 B SPIR-V, 6252 B GPU code, wave32
+shaders: 57 of 57 passes to SPIR-V and PS5 GPU code
+for f in core/entry.c core/util.c core/probe.c core/show.c core/tests.c core/counter.c core/capture.c core/motion.c core/post.c core/ui.c gpu/ng_gpu_words.c common/ng_switch.c core/scene.c core/hdr.c core/fsr3.c core/text.c core/textgrid.c core/textinfo.c core/hitch.c core/antilag.c core/fx.c core/pace.c; do clang --target=x86_64-unknown-none-elf -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-jump-tables -Wall -Wextra -Werror -DNG_DEBUG_BUILD -fPIE -fvisibility=hidden -c $f -o build/debug/core/$(basename $f .c).o || exit 1; done
+entrada_test: bien
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o build/entrada/entrada.elf entrada/ps5.c entrada/entrada.c entrada/engancha.c entrada/nucleo.c entrada/comprueba.c \
+	    build/entrada/gen/lanza_bin.c build/entrada/gen/stub_bin.c build/entrada/gen/core_img.c
+carga_test: bien
+clang --target=x86_64-unknown-none-elf -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-jump-tables -Wall -Wextra -Werror -DNG_DEBUG_BUILD -fPIE -DNG_PROBE_VIEW='"build/debug/shaders/probe/view.ngs"' -DNG_POST_SHARPEN='"build/debug/shaders/post/sharpen.ngs"' -DNG_MOTION_RESOLVE='"build/debug/shaders/motion/resolve.ngs"' -DNG_MOTION_SNAP='"build/debug/shaders/motion/snap.ngs"' -DNG_MOTION_CLEAR='"build/debug/shaders/motion/clear.ngs"' -DNG_MOTION_PREP='"build/debug/shaders/motion/prep.ngs"' -DNG_MOTION_KEYS='"build/debug/shaders/motion/keys.ngs"' -DNG_MOTION_WRITE='"build/debug/shaders/motion/write.ngs"' -DNG_MOTION_DOWN='"build/debug/shaders/motion/down.ngs"' -DNG_MOTION_UP='"build/debug/shaders/motion/up.ngs"' -DNG_MOTION_HOLES='"build/debug/shaders/motion/holes.ngs"' -DNG_MOTION_GUARD_REF='"build/debug/shaders/motion/guard_ref.ngs"' -DNG_MOTION_GUARD_MASK='"build/debug/shaders/motion/guard_mask.ngs"' -DNG_MOTION_GUARD_GROW='"build/debug/shaders/motion/guard_grow.ngs"' -DNG_MOTION_GUARD_REC='"build/debug/shaders/motion/guard_rec.ngs"' -DNG_MOTION_GUARD_APPLY='"build/debug/shaders/motion/guard_apply.ngs"' -DNG_PROBE_FILL='"build/debug/shaders/probe/fill.ngs"' -DNG_PROBE_COPY='"build/debug/shaders/probe/copy.ngs"' -DNG_PROBE_BLEND='"build/debug/shaders/probe/blend.ngs"' -DNG_MOTION_UI_MASK='"build/debug/shaders/motion/ui_mask.ngs"' -DNG_MOTION_UI_CHECK='"build/debug/shaders/motion/ui_check.ngs"' -DNG_MOTION_UI_HUD0='"build/debug/shaders/motion/ui_hud0.ngs"' -DNG_MOTION_UI_HUD1='"build/debug/shaders/motion/ui_hud1.ngs"' -DNG_MOTION_UI_MOTION0='"build/debug/shaders/motion/ui_motion0.ngs"' -DNG_MOTION_UI_MOTION1='"build/debug/shaders/motion/ui_motion1.ngs"' -DNG_PROBE_OVERLAY='"build/debug/shaders/probe/overlay.ngs"' -DNG_FSR3_LUMA='"build/debug/shaders/fsr3/luma.ngs"' -DNG_FSR3_DOWN='"build/debug/shaders/fsr3/down.ngs"' -DNG_FSR3_SEARCH='"build/debug/shaders/fsr3/search.ngs"' -DNG_FSR3_SCALE='"build/debug/shaders/fsr3/scale.ngs"' -DNG_FSR3_OF_CLEAR='"build/debug/shaders/fsr3/of_clear.ngs"' -DNG_FSR3_OF_SCATTER='"build/debug/shaders/fsr3/of_scatter.ngs"' -DNG_FSR3_OF_RESOLVE='"build/debug/shaders/fsr3/of_resolve.ngs"' -DNG_FSR3_PREP='"build/debug/shaders/fsr3/prep.ngs"' -DNG_FSR3_SKEYS='"build/debug/shaders/fsr3/skeys.ngs"' -DNG_FSR3_SWRITE='"build/debug/shaders/fsr3/swrite.ngs"' -DNG_FSR3_DOWN4='"build/debug/shaders/fsr3/down4.ngs"' -DNG_FSR3_RESOLVE='"build/debug/shaders/fsr3/resolve.ngs"' -DNG_FSR3_CLEAR='"build/debug/shaders/fsr3/clear.ngs"' -DNG_FSR3_UP='"build/debug/shaders/fsr3/up.ngs"' -DNG_FSR3_HUD0='"build/debug/shaders/fsr3/hud0.ngs"' -DNG_FSR3_HUD1='"build/debug/shaders/fsr3/hud1.ngs"' -DNG_FSR3_UIMO0='"build/debug/shaders/fsr3/uimo0.ngs"' -DNG_FSR3_UIMO1='"build/debug/shaders/fsr3/uimo1.ngs"' -DNG_MOTION_RESOLVE_HDR='"build/debug/shaders/motion/resolve_hdr.ngs"' -DNG_POST_SHARPEN_HDR='"build/debug/shaders/post/sharpen_hdr.ngs"' -DNG_PROBE_OVERLAY_HDR='"build/debug/shaders/probe/overlay_hdr.ngs"' -DNG_TEXT_TEXT='"build/debug/shaders/text/text.ngs"' -DNG_TEXT_TEXT_HDR='"build/debug/shaders/text/text_hdr.ngs"' -DNG_TEXT_FONT='"build/text_font.bin"' -DNG_TEXT_PICTURE='"build/text_sunset.bin"' -DNG_TEXT_CARD='"assets/card_glyphs.bin"' -c core/blobs.S -o build/debug/core/blobs.o
+ld.lld -pie --no-dynamic-linker -z norelro -z notext --apply-dynamic-relocs -e ng_core_entry -T core/core.ld -o build/debug/core/core.elf build/debug/core/entry.o build/debug/core/util.o build/debug/core/probe.o build/debug/core/show.o build/debug/core/tests.o build/debug/core/counter.o build/debug/core/capture.o build/debug/core/motion.o build/debug/core/post.o build/debug/core/ui.o build/debug/core/ng_gpu_words.o build/debug/core/ng_switch.o build/debug/core/scene.o build/debug/core/hdr.o build/debug/core/fsr3.o build/debug/core/text.o build/debug/core/textgrid.o build/debug/core/textinfo.o build/debug/core/hitch.o build/debug/core/antilag.o build/debug/core/fx.o build/debug/core/pace.o build/debug/core/blobs.o
+llvm-objcopy -O binary build/debug/core/core.elf build/debug/core/core.whole
+python3 -I tools/check_blob.py cut build/debug/core/core.whole build/debug/core/core.img
+python3 -I tools/check_blob.py core build/debug/core/core.elf build/debug/core/core.img
+check_blob: core ok, file 595040 bytes, memory 632768 bytes, entry 0x20
+python3 -I tools/check_blob.py room core/core.h OFF_FSR3_CODE OFF_FSR3 0x100 FSR3_TABLE_STEP build/debug/shaders/fsr3/luma.ngs build/debug/shaders/fsr3/down.ngs build/debug/shaders/fsr3/search.ngs build/debug/shaders/fsr3/scale.ngs build/debug/shaders/fsr3/of_clear.ngs build/debug/shaders/fsr3/of_scatter.ngs build/debug/shaders/fsr3/of_resolve.ngs build/debug/shaders/fsr3/prep.ngs build/debug/shaders/fsr3/skeys.ngs build/debug/shaders/fsr3/swrite.ngs build/debug/shaders/fsr3/down4.ngs build/debug/shaders/fsr3/resolve.ngs build/debug/shaders/fsr3/clear.ngs build/debug/shaders/fsr3/up.ngs build/debug/shaders/fsr3/hud0.ngs build/debug/shaders/fsr3/hud1.ngs build/debug/shaders/fsr3/uimo0.ngs build/debug/shaders/fsr3/uimo1.ngs
+check_blob: room ok, 18 shaders, code 0x22400 of 0x28000 bytes, longest table 368 of 512
+python3 -I tools/bin2c.py ng_stub_bin build/debug/core/stub.bin build/debug/gen/stub_bin.c
+python3 -I tools/bin2c.py ng_regstub_bin build/debug/core/regstub.bin build/debug/gen/regstub_bin.c
+python3 -I tools/bin2c.py ng_applystub_bin build/debug/core/applystub.bin build/debug/gen/applystub_bin.c
+python3 -I tools/bin2c.py ng_sizestub_bin build/debug/core/sizestub.bin build/debug/gen/sizestub_bin.c
+python3 -I tools/bin2c.py ng_padstub_bin build/debug/core/padstub.bin build/debug/gen/padstub_bin.c
+python3 -I tools/bin2c.py ng_core_img build/debug/core/core.img build/debug/gen/core_img.c
+python3 -I tools/bin2c.py ng_card_licence assets/card_glyphs.LICENCE.txt build/debug/gen/card_licence.c
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -Os -ffunction-sections -fdata-sections -Wl,--gc-sections -DNG_DEBUG_BUILD -DNG_SWITCH_TEXT -o build/debug/ps5-fg-ng.elf loader/main.c loader/inject.c loader/life.c loader/blackbox.c loader/place.c loader/sensors.c loader/uiscan.c loader/text.c games/games.c games/gta6/game.c games/gta6/01.003.000/game.c common/ng_switch.c loader/patch.c loader/xml.c games/patch_sets.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/gametab.c loader/reset.c games/gametabs.c games/gta6/gametab_gen.c loader/extras.c loader/hitch.c loader/preset.c loader/report.c loader/screen.c loader/timeline.c loader/restart.c loader/live.c loader/budget.c loader/web.c common/ng_qr.c build/debug/gen/stub_bin.c build/debug/gen/regstub_bin.c build/debug/gen/applystub_bin.c build/debug/gen/sizestub_bin.c build/debug/gen/padstub_bin.c build/debug/gen/core_img.c build/debug/gen/card_licence.c build/gen/pause_pink_line_bin.c build/gen/pause_sunset_line_bin.c build/gen/pause_card_bin.c build/gen/pause_pink_x2_bin.c build/gen/pause_pink_x3_bin.c build/gen/pause_sunset_x2_bin.c build/gen/pause_sunset_x3_bin.c build/debug/gen/webui_bin.c 2> build/debug/ps5-fg-ng.elf.log; rc=$?; grep -v 'no version information' build/debug/ps5-fg-ng.elf.log; rm -f build/debug/ps5-fg-ng.elf.log; exit $rc
+carga_test: bien
+carga_test: bien
+dependencias/ps5-payload-sdk/bin/prospero-clang -Wall -Wextra -Werror -std=gnu11 -O2 -ffunction-sections -Wl,--gc-sections -o build/carga/carga.elf carga/ps5.c carga/carga.c carga/juzga.c carga/salida.c entrada/engancha.c entrada/nucleo.c \
+	    build/entrada/gen/lanza_bin.c build/entrada/gen/stub_bin.c build/carga/pieza_img.c
+build/debug/ps5-fg-ng.elf 1961896 bytes

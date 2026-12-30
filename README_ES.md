@@ -10,6 +10,11 @@ Bifurcación de [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) que es
 
 | Buscas | Ve a |
 |---|---|
+| **Cómo repetirlo**, paso a paso y con lo que tiene que salir | **[docs/fork/REPLICAR.md](docs/fork/REPLICAR.md)** |
+| **Los programas**, listos para usar y con sus sumas | **[Descargas](https://github.com/Sh4lba/PS5-FGNG-Pro/releases)** |
+| Toda la historia en dos páginas | [Informe general](docs/fork/INFORME.md) |
+| Cada prueba, en orden y con sus errores | [Informe interno completo](docs/fork/INFORME-INTERNO.md) |
+| Los registros en bruto de la consola y de las pruebas del Mac | [`registros/`](registros) |
 | **Las tablas**: qué hay en cada uno de los 34 CSV y de dónde sale | **[`data/README.md`](data/README.md#español)** |
 | Los resultados, explicados tabla a tabla | [BENCHMARKS.md](BENCHMARKS.md) |
 | Qué funciona en cada consola, firmware y versión del juego | [COMPATIBILITY.md](COMPATIBILITY.md) |
@@ -37,6 +42,7 @@ Bifurcación de [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) que es
 | Un modelo de la memoria directa de la consola, para ver si algo cabe | [`presupuesto/`](presupuesto) |
 | Comprobar que un programa de consola no puede escribir en otro proceso | [`tools/check_solo_lee.py`](tools/check_solo_lee.py) |
 | Comprobar la alineación que la consola exige a una aplicación | [`herramientas/revisar_ejecutable.py`](herramientas/revisar_ejecutable.py) |
+| Enviar una prueba a la consola una sola vez y guardar su registro hasta que el juego se cierre | [`herramientas/consola/`](herramientas/consola) |
 | Romper el código a propósito para ver si las pruebas se enteran | [`herramientas/errores_a_proposito.py`](herramientas/errores_a_proposito.py) |
 
 ## Estado
@@ -66,7 +72,7 @@ Los fotogramas **reales** los dibuja el juego. Los **interpolados** los calcula 
 
 1. FGNG lee y modifica el código del juego. En esta copia de tienda el código es solo ejecutable y no se puede leer.
 2. Las piezas de FGNG necesitan 4.208 bytes libres en el código. Esta versión tiene 1.876.
-3. Un diseño que se engancha por punteros de datos evita las dos cosas, y es el que generó fotogramas. Necesita cambiar punteros y tener memoria ejecutable dentro del juego en marcha. No se ofrece ninguna versión compilada que lo haga; el código de las pruebas puntuales que sí lo hacen (`arranque/`, `lectura/`, `entrada/`, `integra/`) se conserva como registro.
+3. Un diseño que se engancha por punteros de datos evita las dos cosas, y es el que generó fotogramas. Necesita cambiar punteros y tener memoria ejecutable dentro del juego en marcha. Los programas que lo hacen (`arranque/`, `lectura/`, `entrada/`, `carga/`, `integra/`) son pruebas, no un mod: se ejecutan una vez, durante minutos, y se retiran.
 
 Los detalles, con lo que falló, están en [RESEARCH.md](RESEARCH.md).
 
@@ -85,7 +91,8 @@ Los detalles, con lo que falló, están en [RESEARCH.md](RESEARCH.md).
 | `entrada/` | El núcleo de FGNG en el juego, con la generación en espera | Sí, en la RAM |
 | `carga/` | Mide el tiempo de GPU que deja libre el juego | Sí, en la RAM |
 | `integra/` | El cargador de integración: conecta, mide, vigila y se retira | Sí, en la RAM |
-| `herramientas/` | Los guiones que hacen las tablas, los errores a propósito y la emulación x86 de las piezas | No |
+| `registros/` | Los registros en bruto, con su índice | No |
+| `herramientas/` | Los guiones que hacen las tablas, empaquetan el prototipo y hablan con la consola, los errores a propósito y la emulación x86 de las piezas | No |
 | `tests/host/` | Las pruebas, las del original y estas | No |
 
 Archivos del original con cambios: `Makefile`, `common/ng_game.h`, `games/games.c`, `loader/inject.c`, `loader/main.c`, `tools/check_blob.py` y cuatro pruebas. Las posiciones del juego en la 01.003.000 están en `games/gta6/01.003.000/game.c` y `sonda/posiciones.h`.
@@ -105,7 +112,7 @@ make test
 
 En un Mac, antes `source herramientas/entorno.sh`; para los programas de consola hay que indicar `PS5_PAYLOAD_SDK`. Con Apple Silicon hay cuatro grupos de pruebas del original que no se pueden ejecutar ([problema 8](KNOWN_ISSUES.md)), y `make test` se para ahí.
 
-Aquí no se publica ningún programa compilado. Para ejecutar el prototipo en una consola hay que empaquetarlo además como aplicación; ese paso sigue ps5-native-app-boilerplate y no se incluye.
+Los programas compilados están en la [página de descargas](https://github.com/Sh4lba/PS5-FGNG-Pro/releases). Para ejecutar el prototipo en una consola hay que empaquetarlo además como aplicación: lo hace [`herramientas/empaqueta_app.sh`](herramientas/empaqueta_app.sh) con la herramienta de [ps5-native-app-boilerplate](https://github.com/drakmor/ps5-native-app-boilerplate).
 
 ## Licencia y créditos
 

@@ -1,0 +1,51 @@
+  same_place: overlay pixels lost: 0 (hud 2) 1200, 2 (hud 2) 0, 2 (mark) 1200, 1 (mark) 0 (of 1200)
+  hold_fix 1: exit band rows 490..523 held 0 of 20400 (hold_fix 0: 20400)
+  hold_fix 2: road held 0 of 89100 (hold_fix 1: 89100); shadow held 2800 of 2800 (hold_fix 1: 2800)
+  nearhud (5Y): corner kept 200 of 200 with the exact masks; top band matched 4320 of 4320
+  travel cue: shadow held 2800 of 2800 without a cue, the same picture travelling and with hold_fix 4, 0 held on foot (362667 pixels differ); latch driving 45, turning 0, walking 0
+  ui motion frame 10: element alone 2 (205 -9), beside text 1 (0 0); counts 0 24 515 4 0 0 12
+  ui motion frame 11: element alone 2 (205 -9), beside text 1 (0 0); counts 0 47 1028 12 0 0 18
+  ui motion: sum e61f84801d7090d0
+  fence, mean error bar / ring / gap: on foot 0.0 / 51.0 / 9.7, with pan_fix 64 0.0 / 0.0 / 0.0; in a car 62.8 / 51.0 / 21.2 (gap pixels held 39004), with pan_fix 1 + 64 0.0 / 0.1 / 11.5 (held 39007)
+  a car's blended outline crossing, mean error left / right / inside: 27.6 / 21.2 / 0.3, with pan_fix 64 10.7 / 21.2 / 0.3
+  a car's blended outline still in a pan, mean error left / right / inside: 18.5 / 20.2 / 0.0, with pan_fix 64 4.6 / 7.0 / 0.0
+  pan_fix 64 on the overlay scene: 1536 pixels changed, 1536 the rule's (view 17 cyan)
+  pan_fix 64 on the exit band: 0 pixels changed, 0 the rule's (view 17 cyan)
+  pan_fix 64 on the car's box: 0 pixels changed, 0 the rule's (view 17 cyan)
+  pan_fix 64 on the poles in the band: 0 pixels changed, 0 the rule's (view 17 cyan)
+  pan_fix 64 on the sky: 24 pixels changed, 594 the rule's (view 17 cyan)
+  pan_fix 64 on the still place: 0 pixels changed, 0 the rule's (view 17 cyan)
+  pan_fix 64 on the UI box: 0 pixels changed, 0 the rule's (view 17 cyan)
+  pan_fix 64 on the fence: 64136 pixels changed, 64146 the rule's (view 17 cyan)
+  pan_fix 64 on the crossing car: 390 pixels changed, 390 the rule's (view 17 cyan)
+  pan_fix 64 on the car in a pan: 1168 pixels changed, 2126 the rule's (view 17 cyan)
+  pan_fix 64 with B near at the ring: 0 of 3096 pixels the rule's (0 changed); beside it, B far: 3096
+  10-bit phone panel at 120 px a game frame, hud 0: mean error 0.00 with hud_fix 4, 24.43 with 0; 5402 pixels beside the box changed; the world in the box 17.22 / 6.48, far 0.00 / 0.00
+  10-bit phone panel at 120 px a game frame, hud 1: mean error 0.00 with hud_fix 4, 24.43 with 0; 5402 pixels beside the box changed; the world in the box 17.22 / 6.48, far 0.00 / 0.00
+  the phone's scene travelling, 120 px a game frame: the far world off by 5.74 in 10-bit frames, 5.74 in 8-bit frames
+  10-bit phone panel at  40 px a game frame, hud 0: mean error 0.00 with hud_fix 4, 23.68 with 0; 2585 pixels beside the box changed; the world in the box 20.98 / 5.29, far 0.00 / 0.00
+  10-bit phone panel at  40 px a game frame, hud 1: mean error 0.00 with hud_fix 4, 23.68 with 0; 2585 pixels beside the box changed; the world in the box 20.98 / 5.29, far 0.00 / 0.00
+  the phone's scene travelling,  40 px a game frame: the far world off by 0.00 in 10-bit frames, 0.00 in 8-bit frames
+  10-bit shadow hold, the coarse road at t 1/2: specks hold_fix 0 372, hold_fix 8 235 (the resolve before: 3324, 1482); before hold_fix 8 on the means 257; the plain road held 201076 (201076)
+  hold_fix 8 on the means, the coarse road, 8-bit, t 1/2: specks hold_fix 0 3968, hold_fix 8 1764 (before: 2249); the plain road held 634274 (before: 633871)
+  the contact shadow, 8-bit, t 0.33, hold_fix 9 / 25: light 34612 / 1008, dark 51 / 6 of 191014 road pixels; mean error on the 135389 of the contact shadow 3.45 / 1.18
+  the contact shadow, 10-bit, t 0.33, hold_fix 9 / 25: light 33352 / 942, dark 31 / 7 of 191014 road pixels; mean error on the 135389 of the contact shadow 3.31 / 1.18
+  the road at night, 8-bit, no car, hold_fix 9 / 25: held of the 661200 in the band under the car 1 / 1, outside it 0 / 0
+  the road at night, 10-bit, no car, hold_fix 9 / 25: held of the 661200 in the band under the car 10 / 10, outside it 0 / 0
+  the steep contact shadow, the car's lower part at 24, 8-bit, t 0.67:
+    hold_fix 9, road pixels 191014: held 119327 (the pixel 43340, hold_fix 8 2, means 14914, means by 16 0, half-way 61071, half-way by 16 0); not held: not asked 71687, the place's means moved 0, not still by the share 0, level 0, share 0, no car 0; lighter than the truth by 15 % 40488, darker 4688; mean error 5.58, mean over 1.35
+    hold_fix 9, the strip's 96228: held 34682 (the pixel 4661, hold_fix 8 2, means 5456, means by 16 0, half-way 24563, half-way by 16 0); not held: not asked 61546, the place's means moved 0, not still by the share 0, level 0, share 0, no car 0; lighter than the truth by 15 % 31261, darker 1557; mean error 6.51, mean over 2.38
+    hold_fix 25, road pixels 191014: held 160829 (the pixel 43340, hold_fix 8 2, means 14914, means by 16 62447, half-way 32297, half-way by 16 7829); not held: not asked 94, the place's means moved 1156, not still by the share 1886, level 9736, share 17313, no car 0; lighter than the truth by 15 % 12126, darker 5419; mean error 4.58, mean over 0.13
+    hold_fix 25, the strip's 96228: held 73968 (the pixel 4661, hold_fix 8 2, means 5456, means by 16 35990, half-way 20173, half-way by 16 7686); not held: not asked 94, the place's means moved 511, not still by the share 1811, level 2531, share 17313, no car 0; lighter than the truth by 15 % 4603, darker 2271; mean error 4.70, mean over 0.14
+  compass, 10-bit, 960 x 540: bar pixels off the newer frame 1518 (letters 224, line 1114), copies 101, world in the box 1.21; with hud_fix 16 0 (0, 0), 0, 13.75
+  compass at 40 / 10 px a game frame, 960 x 540 (below 4K: no rule): bar pixels off the newer frame 1226 (letters 112, line 1114), copies 107, world in the box 1.16; as without the rule 1226 (112, 1114), 107, 1.16
+  compass at 160 / 40 px a game frame, 3840 x 2160 (the rule runs): bar pixels off the newer frame 0 (letters 0, line 0), copies 0, world in the box 0.83 (5859 of 148113 not moving); without the rule 15150 (1792, 13358), 1259, 0.79 (0)
+  minimap, Large, 10-bit: by the Default rectangle (no layer in use) 7301 of 9030 pixels beyond it off; by B's mask the whole panel the newer frame's in 4 runs
+  minimap, Large, 10-bit: the popup on top of it, 8607 px: 0 off the newer frame by its box there, 4530 by the Default box
+  minimap, Large: panel 24088 px (9030 beyond Default's hold ring): off the newer frame 0 with the rule, 634 of the part beyond without; with blips and popup 0 and 0 of 204 blip px (without: 519, 24); the road beside it 5.52 off the truth, 16.20 off the newer frame
+  minimap, Default: 9 runs, none Large; sums 3727dcc4c77e1299 (8-bit), d961f5072aab938f (10-bit)
+  minimap, Large: the corner beside it: 200 of 200 band pixels kept by the Default corner, 200 blended by the Large one
+  minimap's rim, 10-bit: icon pixels off / road pixels with a piece of one: Large 0 of 204 / 0, Default 0 of 210 / 0 (before: 66 of 204 / 80, 48 of 210 / 74); 8-bit 0 / 0; after a gap 0 / 0, 0 panel pixels off (by the Default rectangle: 129 / 3169, 6382)
+  ui motion beside the minimap: Default 2 / 2, Large 1 / 2 (1 held, 2 moving)
+  sums of 96 runs: field aec324a08e751216, picture b9df76e79f4713f7; the 86 with 8-bit frames: picture e33befc3a54a5697
+ok motion_test: the MOTION shaders on the PC (a pan, same_place, hold_fix 1 and 2, nearhud, the travel cue, UI motion, pan_fix 64's ring, the phone's box with 10-bit frames, hold_fix 8 on the means, hold_fix 16's contact shadow, the compass per pixel, the minimap's two sizes, its rim with 10-bit frames; a sky and a still place for the sums)

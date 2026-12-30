@@ -1,0 +1,41 @@
+detectado: entra sin la espera puesta: generaria
+detectado: no mira si genera
+detectado: no mira si la espera sigue puesta
+detectado: no mira los dibujos mal
+detectado: no mira el reparto en pantalla
+detectado: no mira las palabras ajenas
+detectado: no mira si la GPU contesta
+detectado: da por bueno sin acabar los cien
+detectado: no saca el nucleo cuando algo va mal
+detectado: devuelve el puntero sin pedir que acabe
+detectado: no devuelve el puntero
+detectado: no repite las escrituras de la salida
+detectado: no pone los ceros detras del nucleo
+detectado: no comprueba el sitio del nucleo
+detectado: sigue sin permiso de ejecucion
+detectado: no mira si otro cambio el puntero
+detectado: sigue sin una funcion
+detectado: no reanuda el juego tras meter el nucleo
+detectado: el nucleo no puede devolver su memoria
+detectado: mete el nucleo con pantallas de 8 bits
+detectado: mete el nucleo sin las pantallas
+detectado: sigue sin memoria
+detectado: sigue sin recorte
+detectado: no cuenta los rechazos
+detectado: no mira el limite
+detectado: no se entera de que se cierra
+detectado: no comprueba la version
+detectado: no comprueba las vecinas
+detectado: no mira si la cola esta vacia
+detectado: no deshace los punteros
+detectado: deja la cola escrita al deshacer
+detectado: pone los punteros antes que el permiso
+detectado: acepta una pieza sin su marca
+detectado: no comprueba la imagen del nucleo
+detectado: escribe aunque no se haya parado
+detectado: no recorta lo previsto
+detectado: no espera a la reserva (el fallo del 29 de diciembre)
+detectado: no espera a las pantallas
+detectado: la espera de la reserva no empieza al registrar
+39 de 39 detectados
+python3 -I herramientas/errores_a_proposito.py  123.25s user 14.48s system 246% cpu 55.829 total

@@ -1,0 +1,177 @@
+{
+ "orden": "bash pruebas/todas.sh",
+ "archivos": [
+  "consola.sh",
+  "pruebas"
+ ],
+ "errores": [
+  {
+   "nombre": "CONTROL 1: solo un comentario",
+   "archivo": "consola.sh",
+   "antes": "# la consola tarda en apuntar el error, y",
+   "despues": "# la consola tarda en apuntarlo, y"
+  },
+  {
+   "nombre": "CONTROL 2: solo un comentario",
+   "archivo": "consola.sh",
+   "antes": "# una conexion muerta no avisa: se abre otra",
+   "despues": "# una conexion muerta no avisa"
+  },
+  {
+   "nombre": "como antes: para la vigilancia al acabar el programa",
+   "archivo": "consola.sh",
+   "antes": "  echo \"sigo guardando el registro hasta que se cierre el juego\"\n",
+   "despues": "  kill \"$(cat \"$carpeta/guardia.pid\")\"\n"
+  },
+  {
+   "nombre": "no vuelve a conectar tras un corte",
+   "archivo": "consola.sh",
+   "antes": "{ while kill -0 $$; do nc \"$HOST\" \"$PUERTO_REGISTRO\"; sleep \"$REINTENTO\"; done | tacha",
+   "despues": "{ nc \"$HOST\" \"$PUERTO_REGISTRO\" | tacha"
+  },
+  {
+   "nombre": "al reconectar borra lo guardado",
+   "archivo": "consola.sh",
+   "antes": "done | tacha >> \"$carpeta/sistema.log\"",
+   "despues": "done | tacha > \"$carpeta/sistema.log\""
+  },
+  {
+   "nombre": "no tacha el registro",
+   "archivo": "consola.sh",
+   "antes": "done | tacha >> \"$carpeta/sistema.log\"",
+   "despues": "done | cat >> \"$carpeta/sistema.log\""
+  },
+  {
+   "nombre": "no tacha el archivo de error",
+   "archivo": "consola.sh",
+   "antes": "\"$FTP$ERRORES/$n\" | tacha >",
+   "despues": "\"$FTP$ERRORES/$n\" | cat >"
+  },
+  {
+   "nombre": "no tacha los otros registros",
+   "archivo": "consola.sh",
+   "antes": "\"$FTP$f\" | tacha >",
+   "despues": "\"$FTP$f\" | cat >"
+  },
+  {
+   "nombre": "cuenta como nuevos los errores de antes",
+   "archivo": "consola.sh",
+   "antes": "lista \"$ERRORES\" | nombres | comm -13 <(nombres < \"$carpeta/errores.antes\") -",
+   "despues": "lista \"$ERRORES\" | nombres"
+  },
+  {
+   "nombre": "culpa al juego del error de otro programa",
+   "archivo": "consola.sh",
+   "antes": "  grep -q \"^$TITULO \" \"$carpeta/errores.txt\" 2>/dev/null\n}\n\nresume_cierre",
+   "despues": "  [ -s \"$carpeta/errores.txt\" ]\n}\n\nresume_cierre"
+  },
+  {
+   "nombre": "no contestar cuenta como cerrado",
+   "archivo": "consola.sh",
+   "antes": "*) contesta=0 cerradas=0;",
+   "despues": "*) contesta=0 cerradas=$((cerradas + 1));"
+  },
+  {
+   "nombre": "sin consola dice que no hay errores",
+   "archivo": "consola.sh",
+   "antes": "elif [ \"$contesta\" = 1 ]; then echo \"sin errores",
+   "despues": "elif true; then echo \"sin errores"
+  },
+  {
+   "nombre": "no espera a que la consola apunte el error",
+   "archivo": "consola.sh",
+   "antes": "duerme \"$REPOSO\"; errores_nuevos; }",
+   "despues": "errores_nuevos; }"
+  },
+  {
+   "nombre": "no vuelve a mirar los errores tras el cierre",
+   "archivo": "consola.sh",
+   "antes": "duerme \"$REPOSO\"; errores_nuevos; }",
+   "despues": "duerme \"$REPOSO\"; }"
+  },
+  {
+   "nombre": "no renueva una conexion atascada",
+   "archivo": "consola.sh",
+   "antes": "para_registro; lee_registro; quieto=$ahora",
+   "despues": "quieto=$ahora"
+  },
+  {
+   "nombre": "abre otra conexion sin cerrar la anterior",
+   "archivo": "consola.sh",
+   "antes": "para_registro; lee_registro; quieto=$ahora",
+   "despues": "lee_registro; quieto=$ahora"
+  },
+  {
+   "nombre": "envia aunque no llegue el registro",
+   "archivo": "consola.sh",
+   "antes": "[ \"$(bytes)\" != 0 ] || { borra_intento;",
+   "despues": "true || { borra_intento;"
+  },
+  {
+   "nombre": "envia sin lista de errores",
+   "archivo": "consola.sh",
+   "antes": "[ -n \"$antes\" ] || no \"no se puede leer la lista",
+   "despues": "true || no \"no se puede leer la lista"
+  },
+  {
+   "nombre": "mirar el estado vacia el registro",
+   "archivo": "consola.sh",
+   "antes": "estado)\n",
+   "despues": "estado)\n  nc -z \"$HOST\" \"$PUERTO_REGISTRO\"\n"
+  },
+  {
+   "nombre": "deja dos vigilancias a la vez",
+   "archivo": "consola.sh",
+   "antes": "2>/dev/null && no \"ya hay una vigilancia en marcha\"",
+   "despues": "2>/dev/null && true"
+  },
+  {
+   "nombre": "se rinde con el programa todavia en marcha",
+   "archivo": "consola.sh",
+   "antes": "if [ $visto = 0 ] && grep -q terminada \"$carpeta/horas.txt\" 2>/dev/null; then",
+   "despues": "if [ $visto = 0 ]; then"
+  },
+  {
+   "nombre": "el trozo del cierre empieza tarde",
+   "archivo": "consola.sh",
+   "antes": "MARGEN=4",
+   "despues": "MARGEN=1"
+  },
+  {
+   "nombre": "senala lo que sale en cualquier arranque",
+   "archivo": "consola.sh",
+   "antes": "      grep -avE \"SIGSEGV: +normal\" |",
+   "despues": "      cat |"
+  },
+  {
+   "nombre": "un error antiguo marcado como leido cuenta como nuevo",
+   "archivo": "consola.sh",
+   "antes": "lista \"$ERRORES\" | nombres | comm -13 <(nombres < \"$carpeta/errores.antes\") -",
+   "despues": "lista \"$ERRORES\" | comm -13 \"$carpeta/errores.antes\" - | nombres"
+  },
+  {
+   "nombre": "un error a medio escribir no se vuelve a leer",
+   "archivo": "consola.sh",
+   "antes": "mv \"$carpeta/$n.nuevo\" \"$carpeta/$n.ilegible\"; continue;",
+   "despues": "mv \"$carpeta/$n.nuevo\" \"$carpeta/$n\"; continue;"
+  },
+  {
+   "nombre": "calla que hay un error que no se puede leer",
+   "archivo": "consola.sh",
+   "antes": "elif [ -n \"$ilegibles\" ]; then",
+   "despues": "elif false; then"
+  },
+  {
+   "nombre": "el lector sigue para siempre si matan la vigilancia",
+   "archivo": "consola.sh",
+   "antes": "while kill -0 $$; do nc",
+   "despues": "while :; do nc"
+  },
+  {
+   "nombre": "al retomar deja conectado el lector anterior",
+   "archivo": "consola.sh",
+   "antes": " && kill -- \"-$l\"\n",
+   "despues": " && true\n"
+  }
+ ]
+}

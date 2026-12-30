@@ -1,0 +1,26 @@
+version: 2 de 2 tablas como en la 01.003.000
+escalador en uso: PSSR, objeto en 0xb32b650 (previsto 0xb32b650)
+enlaces: zona 0x9e24000-0xa348000, 0 trozos sin leer
+  sceVideoOutRegisterBuffers2: funcion encontrada, 1 enlaces 0xa342ad8
+  sceAgcDcbSetFlip: funcion encontrada, 1 enlaces 0xa343770
+  sceVideoOutRegisterBuffers: funcion encontrada, 0 enlaces
+  sceVideoOutSubmitFlip: funcion encontrada, 1 enlaces 0xa342b20
+  sceVideoOutSetFlipRate: funcion encontrada, 1 enlaces 0xa342b68
+  scePadReadState: funcion encontrada, 1 enlaces 0xa342830
+  sceKernelAllocateDirectMemory: funcion encontrada, 1 enlaces 0xa342360
+  sceKernelAllocateMainDirectMemory: funcion encontrada, 1 enlaces 0xa342338
+  sceKernelMapNamedDirectMemory: funcion encontrada, 0 enlaces
+  sceKernelMapDirectMemory: funcion encontrada, 1 enlaces 0xa342370
+  sceKernelGetDirectMemorySize: funcion encontrada, 1 enlaces 0xa342368
+  sceKernelAvailableDirectMemorySize: funcion encontrada, 0 enlaces
+cola de datos: 0xe6ddb28-0xe6e0000, 9432 bytes, 0 en uso (el primero en 0)
+memoria de GPU: 30 muestras, 30 con forma de cuenta, 22 cambios, 0 con rechazo
+  en uso 2984-3541 MiB, maximo 4545 MiB, limite de las otras versiones 6236 MiB
+ritmo del juego: intervalo 1, paso 0.333 ms
+RESULTADO: registro 1, imagen 1, cola libre 1, escalador 1, memoria 1: todo confirmado
+mapa: 1038 zonas, 10919 MiB en total, 0 MiB con permiso de GPU
+memoria directa vista desde la sonda: 13654 MiB, el mayor tramo libre 0 MiB (respuesta 0x8002000c)
+zona 0xa338000: guardada
+zona 0xb32a000: guardada
+zona 0xe2d5000: guardada
+zona 0xe475000: guardada

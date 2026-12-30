@@ -1,0 +1,21 @@
+detectado: acepta notas a medio escribir
+detectado: no lleva el orden de los fotogramas
+detectado: mide entre fotogramas que no son seguidos
+detectado: no cuenta los que se pierde
+detectado: mide desde el final de la llamada
+detectado: da por buena la lista cerrada
+detectado: cuenta como mala la que no se ha mirado
+detectado: olvida la reserva
+detectado: cuenta desde que se abrio el juego
+detectado: usa las cuentas de antes de escalar
+detectado: no obedece a parar
+detectado: no mira si el juego se cierra
+detectado: no se rinde si no se lee
+detectado: no tiene maximo
+detectado: toma un menu por lentitud
+detectado: sospecha siempre
+detectado: no sospecha nunca
+detectado: no comprueba la marca del bloque
+detectado: no comprueba donde estan las notas
+detectado: mira demasiado despacio
+20 de 20 detectados

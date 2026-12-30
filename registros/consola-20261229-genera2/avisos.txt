@@ -1,0 +1,3 @@
+jugando.txt 21:10:21
+sigue.txt 21:11:07
+21:12:51 quien juega: sin el minimapa a la vista queda un rastro raro en su sitio

@@ -1,0 +1,13 @@
+a toda velocidad: 11268581 llamadas, 12898264 notas aceptadas, 0 mezcladas
+a 30 por segundo: 364 llamadas, dentro validas 364; 275 muestras: dentro 275, desde fuera 46 (16.7 %)
+  de  0.0 a  3.3 ms: desde fuera 28 de 28
+  de  3.3 a  6.7 ms: desde fuera 11 de 27
+  de  6.7 a 10.0 ms: desde fuera 0 de 22
+  de 10.0 a 13.3 ms: desde fuera 0 de 26
+  de 13.3 a 16.7 ms: desde fuera 0 de 24
+  de 16.7 a 20.0 ms: desde fuera 0 de 33
+  de 20.0 a 23.3 ms: desde fuera 0 de 24
+  de 23.3 a 26.7 ms: desde fuera 0 de 36
+  de 26.7 a 30.0 ms: desde fuera 1 de 32
+  de 30.0 a 33.3 ms: desde fuera 6 de 23
+lectura_hilos_test: bien

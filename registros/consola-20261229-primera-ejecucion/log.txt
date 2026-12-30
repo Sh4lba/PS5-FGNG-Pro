@@ -1,0 +1,12 @@
+Prototipo FGNG 30 -> 60, 2 (aplicacion)
+Escena propia. No abre, lee ni modifica GTA VI, ViceTuner, partidas ni licencias.
+Probando 3840 x 2160 desde 2560 x 1440
+Memoria: 404 MiB en 200200000
+  Fotograma generado frente al real: 26.07 dB (en el Mac 27.83)
+  Repetir el anterior frente al real: 17.31 dB (en el Mac 17.54)
+  Escena + FGNG: 8.52 ms por fotograma
+Los fotogramas se muestran 1 refresco(s) despues de empezarlos
+Pantalla: 47.91 Hz
+Prototipo FGNG: la pantalla no va a 60 Hz (47.9). Se cierra.
+Fin
+Se puede cerrar desde el boton PS.

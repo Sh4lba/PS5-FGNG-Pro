@@ -1,0 +1,46 @@
+<118>[payload.elf] [integra] Prueba FGNG: lista, va a GENERAR fotogramas. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+<118>[payload.elf] [integra] integracion de FGNG: GENERA fotogramas dentro del juego
+<118>[payload.elf] [integra] piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+<118>[payload.elf] [integra] a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+<118>[payload.elf] [integra] sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+<118>[payload.elf] [integra] pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+<118>[payload.elf] [integra] Prueba FGNG: memoria conseguida. Espera en el menu, un minuto
+<118>[payload.elf] [integra] nucleo dentro, con la generacion en espera
+<118>[payload.elf] [integra] comprobaciones del nucleo: todas bien; hueco libre mas grande 400 MiB
+<118>[payload.elf] [integra] el juego: paso de 1/30, intervalo de pantalla 2
+<118>[payload.elf] [integra] conectado: ajustes, reparto regular y pieza del escalador. La generacion sigue en espera
+<118>[payload.elf] [integra] Prueba FGNG: todo conectado. Entra en la partida
+<118>[payload.elf] [integra]   segundo 2: el juego no usa su escalador en cada fotograma
+<118>[payload.elf] [integra] escalador: 29.9 llamadas y 29.9 fotogramas reales por segundo; imagenes como las espera FGNG
+<118>[payload.elf] [integra] esperando a que quien juega avise de que ya esta en la partida
+<118>[payload.elf] [integra] Prueba FGNG: cuando estes JUGANDO, dilo en el chat y empiezo. Aun no genero nada
+<118>[payload.elf] [integra]   segundo 27: ya se esta jugando
+<118>[payload.elf] [integra] escalador: 29.9 llamadas y 29.9 fotogramas reales por segundo; imagenes como las espera FGNG
+<118>[payload.elf] [integra] Prueba FGNG: GENERANDO fotogramas 15 segundos. Fijate en la imagen
+<118>[payload.elf] [integra] espera quitada en el segundo 32: FGNG empieza a generar
+<118>[payload.elf] [integra] primer tramo, 10 s: 30.01 reales + 30.01 interpolados (y 0.00 copias, 0.00 mezclas) = 59.90 mostrados por segundo; 0 de 10 segundos con menos de 56
+<118>[payload.elf] [integra]   GPU de FGNG: 1.421 ms por fotograma real (el peor segundo, 1.517)
+<118>[payload.elf] [integra]   de la entrega del juego a la pantalla: 44.0 ms
+<118>[payload.elf] [integra] Prueba FGNG: primer tramo hecho, en PAUSA. Di en el chat como se ha visto
+<118>[payload.elf] [integra]   segundo 94: se ha visto bien; siguen 5 tramos de 50 segundos
+<118>[payload.elf] [integra] Prueba FGNG: GENERANDO fotogramas 5 minutos, con pausas de 10 segundos. Juega normal
+<118>[payload.elf] [integra]   nucleo: estado 4, fallo 0 (0), copia 3 (0), cambios 4440, saltados 0, anillo lleno 0
+<118>[payload.elf] [integra]   movimiento: memoria 47104 KiB, fotografias 1315 (negadas 0), interpolados 1311, copias 231, mezclas 0, cortes 2, sin nuevo 225
+<118>[payload.elf] [integra]   escalador: llamadas 2356; por cambio de imagen 0: 226, 1: 1376, 2 o mas: 0
+<118>[payload.elf] [integra]   10 bits: 1, motivo 3, prueba 1, a la espera 47, pausas 0
+<118>[payload.elf] [integra]   pantalla: esperas 26611256 y 33307799 (0), VRR 1, medidas 2; ritmo pedido 0 (0), del juego 1 (suyo, 0)
+<118>[payload.elf] [integra]   reparto: estado 1 (0), regulares 1, rafagas 2, sin mostrar 0, negados 0 (0), desordenados 0, tarde 0 us, latencia dudosa 0
+<118>[payload.elf] [integra]   memoria de video del juego: 3820 MiB, maximo 5138, rechazos 0
+<118>[payload.elf] [integra] me retiro: se ha pedido parar
+<118>[payload.elf] [integra] nucleo retirado; memoria devuelta 0xb (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+<118>[payload.elf] [integra] el puntero del escalador vuelve a ser el del juego
+<118>[payload.elf] [integra] generando, 46 s: 29.97 reales + 25.04 interpolados (y 4.94 copias, 0.00 mezclas) = 59.93 mostrados por segundo; 0 de 46 segundos con menos de 56
+<118>[payload.elf] [integra]   GPU de FGNG: 1.156 ms por fotograma real (el peor segundo, 1.576)
+<118>[payload.elf] [integra]   de la entrega del juego a la pantalla: 56.0 ms
+<118>[payload.elf] [integra] en pausa, 44 s: 29.97 reales + 0.00 interpolados (y 0.00 copias, 0.00 mezclas) = 29.97 mostrados por segundo; 44 de 44 segundos con menos de 56
+<118>[payload.elf] [integra]   de la entrega del juego a la pantalla: 94.6 ms
+<118>[payload.elf] [integra] fotogramas interpolados: SI
+<118>[payload.elf] [integra] RESULTADO: retirado antes de tiempo; el juego sigue: se ha pedido parar
+<118>[payload.elf] [integra] Prueba FGNG: ha generado y se ha retirado antes de tiempo
+# process pid=680, payload.elf calls exit() exit_value=1.

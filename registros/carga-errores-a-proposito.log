@@ -1,0 +1,27 @@
+detectado: la pieza cambia la imagen del juego
+detectado: sigue mandando al pedirle que pare
+detectado: no espera a la GPU al salir
+detectado: devuelve memoria que la GPU aun usa
+detectado: no se da cuenta de la GPU callada
+detectado: los relojes al reves
+detectado: sin tope de vueltas
+detectado: no mira si un nivel esta permitido
+detectado: la imagen en otro sitio
+detectado: no mira cuanta memoria queda
+detectado: la fila se da por buena antes de tiempo
+detectado: tras un error no recoge lo pendiente
+detectado: cuenta el principio de cada tramo
+detectado: los retrasos no cuentan
+detectado: un paron cuenta como retraso
+detectado: da por libre una carga que retrasa
+detectado: no quita la carga que estropea el juego
+detectado: calibra sin comprobar
+detectado: mal las vueltas por milisegundo
+detectado: no comprueba donde estan los datos
+detectado: suma lo de antes de medir
+detectado: no saca la pieza
+detectado: lee filas a medio escribir
+detectado: el horario repite carga
+detectado: solo cuenta retrasos de un refresco entero
+25 de 25 detectados
+python3 -I herramientas/errores_a_proposito.py  226.29s user 6.20s system 233% cpu 1:39.57 total

@@ -1,0 +1,19 @@
+2026-12-29 03:18
+wrote 179336 bytes: ~/Documents/FGNG-PPSA01547-01.003.000/fuente/build/prototipo-app/eboot.elf
+sha256 aabce1ded2922b17a2dfb434e5eebd8927cf573de2d21abc015045a7f2da1719
+~/Documents/FGNG-PPSA01547-01.003.000/fuente/build/prototipo-app/eboot.elf: bien
+wrote 116567 bytes: ~/Documents/FGNG-PPSA01547-01.003.000/entrega/PPSA99360/eboot.bin
+sha256 58fc78dd24fc70db738794b736188e62cfd9303e6be974930bea2e951800a040
+file: eboot.bin
+container: signed, plaintext
+segments: 12
+authority: 0x3100000000000002
+program type: 0x0000000000000001
+app version: 0x0000000000000000
+firmware version: 0x0000000000000000
+digest: 9a3115795fba5b0348d938b3bee4d306d1acb1eb5018019f20710f58df813a52
+integrity: valid
+58fc78dd24fc70db738794b736188e62cfd9303e6be974930bea2e951800a040  ./eboot.bin
+e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036  ./sce_module/libc.prx
+f2d852ed466136166c78cfae052324b81dcf086c906bda0139ab760f5e0ae41e  ./sce_sys/icon0.png
+1a8f44b0ce8a518dce32ab619e1bf67d826dabac6fee9acd6836bb8e234976d0  ./sce_sys/param.json

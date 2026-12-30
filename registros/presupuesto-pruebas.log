@@ -1,0 +1,29 @@
+  recorte minimo, MOTION a 2560x1440: 438 MiB
+  recorte minimo, MOTION con mascaras a 2560x1440: 446 MiB
+  recorte minimo, MOTION con mascaras a 1920x1080: 368 MiB
+  recorte minimo, MOTION con mascaras a 3840x2160: 668 MiB
+  recorte minimo, FSR3: 294 MiB
+  recorte minimo, FSR3 con mascaras: 302 MiB
+  con 448, despues de arrancar el juego puede pedir 2 MiB mas (10 si no hay mascaras)
+  con 592, 146 MiB mas
+  448 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 471 negadas
+  448 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  464 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 410 negadas
+  464 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  512 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 206 negadas
+  512 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  544 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 188 negadas
+  544 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  576 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 106 negadas
+  576 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  592 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 0 negadas
+  592 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  608 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 0 negadas
+  608 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  640 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 0 negadas
+  640 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  1024 MiB, 5.000 paradas y cambios, empezando a cualquier resolucion: 0 negadas
+  1024 MiB, 5.000 paradas y cambios, empezando a 2560x1440: 0 negadas
+  el efecto L3+R3 con 448: no cabe (FGNG lo deja sin hacer)
+  la pieza, en este Mac: 11 ns por registro de pantallas (el juego hace uno al arrancar)
+presupuesto_test: bien

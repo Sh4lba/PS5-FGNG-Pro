@@ -1,0 +1,22 @@
+integracion de FGNG: todo conectado, sin generar fotogramas
+piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+nucleo dentro, con la generacion en espera
+comprobaciones del nucleo: todas bien; hueco libre mas grande 400 MiB
+el juego: paso de 1/30, intervalo de pantalla 2
+conectado: ajustes, reparto regular y pieza del escalador. La generacion sigue en espera
+  segundo 2: el juego no usa su escalador en cada fotograma
+escalador: 30.0 llamadas y 30.0 fotogramas reales por segundo; imagenes como las espera FGNG
+  nucleo: estado 4, fallo 0 (0), copia 11 (0), cambios 1640, saltados 0, anillo lleno 0
+  movimiento: memoria 0 KiB, fotografias 0 (negadas 0), interpolados 0, copias 0, mezclas 0, cortes 0, sin nuevo 0
+  escalador: llamadas 1075; por cambio de imagen 0: 0, 1: 0, 2 o mas: 0
+  10 bits: 0, motivo 0, prueba 3, a la espera 0, pausas 0
+  pantalla: esperas 0 y 0 (0), VRR 0, medidas 0; ritmo pedido 0 (0), del juego 0 (calculado, 0)
+  memoria de video del juego: 2810 MiB, maximo 2965, rechazos 0
+nucleo retirado; memoria devuelta 0x3 (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+el puntero del escalador vuelve a ser el del juego
+en espera, 30 s: 29.97 reales + 0.00 interpolados (y 0.00 copias, 0.00 mezclas) = 0.00 mostrados por segundo; 30 de 30 segundos con menos de 56
+fotogramas interpolados: ninguno
+RESULTADO: hasta el final, y retirado

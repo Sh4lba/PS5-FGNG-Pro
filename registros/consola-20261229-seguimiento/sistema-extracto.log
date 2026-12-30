@@ -1,0 +1,38 @@
+<118>[payload.elf] [seguimiento] Seguimiento FGNG: solo leo. Juega con normalidad
+<118>[payload.elf] [seguimiento] seguimiento: solo lee lo que ya cuentan las piezas; no escribe en el juego ni genera fotogramas
+<118>[payload.elf] [seguimiento] antes de empezar: 5188 llamadas, lista mirada en 5152, valida en 5152
+<118>[payload.elf] [seguimiento]     30 s: fotogramas reales 27.6 por segundo, cambios de imagen 30.0, tarde 3; lista valida en 829 de 829, sitio minimo 22120
+<118>[payload.elf] [seguimiento]     60 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]     90 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    120 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    150 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    180 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    210 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    240 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    270 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    300 s: fotogramas reales 27.4 por segundo, cambios de imagen 30.0, tarde 1; lista valida en 822 de 822, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    330 s: fotogramas reales 1.5 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 44 de 44, sitio minimo 22120
+<118>[payload.elf] [seguimiento]    360 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    390 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    420 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    450 s: fotogramas reales 30.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 900 de 900, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    480 s: fotogramas reales 19.8 por segundo, cambios de imagen 29.9, tarde 0; lista valida en 594 de 594, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    510 s: fotogramas reales 13.7 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 411 de 411, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    540 s: fotogramas reales 29.9 por segundo, cambios de imagen 29.9, tarde 0; lista valida en 899 de 899, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    570 s: fotogramas reales 22.6 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 679 de 679, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    600 s: fotogramas reales 0.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 0 de 0, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    630 s: fotogramas reales 0.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 0 de 0, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    660 s: fotogramas reales 0.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 0 de 0, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    690 s: fotogramas reales 15.7 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 471 de 471, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    720 s: fotogramas reales 29.9 por segundo, cambios de imagen 29.9, tarde 0; lista valida en 899 de 899, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    750 s: fotogramas reales 18.6 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 558 de 558, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    780 s: fotogramas reales 0.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 0 de 0, sitio minimo 21951
+<118>[payload.elf] [seguimiento]    810 s: fotogramas reales 0.0 por segundo, cambios de imagen 30.0, tarde 0; lista valida en 0 de 0, sitio minimo 21951
+<118>[payload.elf] [seguimiento] seguimiento: 17140 llamadas del escalador, lista mirada en 17140, valida para FGNG en 17140
+<118>[payload.elf] [seguimiento] desde que se abrio el juego: 22328 llamadas, mirada en 22292, valida en 22292
+<118>[payload.elf] [seguimiento] fotogramas vistos uno a uno 17144, sin ver 0, con la lista mal 0, sitio minimo 21951 palabras
+<118>[payload.elf] [seguimiento] tiempo de fotograma en refrescos de 60 Hz: 1 o menos 1, 2 17133, 3 4, 4 0, mas 0; pausas 5
+<118>[payload.elf] [seguimiento] tarde sin FGNG: 4 de 17138 (0.02 %)
+<118>[payload.elf] [seguimiento] FIN: parado porque lo has pedido
+<118>[payload.elf] [seguimiento] Seguimiento FGNG: terminado, parado porque lo has pedido
+# process pid=530, payload.elf calls exit() exit_value=0.

@@ -1,0 +1,28 @@
+<118>[payload.elf] [integra] Prueba FGNG: lista, sin generar. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+<118>[payload.elf] [integra] integracion de FGNG: todo conectado, sin generar fotogramas
+<118>[payload.elf] [integra] piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+<118>[payload.elf] [integra] a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+<118>[payload.elf] [integra] sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+<118>[payload.elf] [integra] pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+<118>[payload.elf] [integra] Prueba FGNG: memoria conseguida. Espera en el menu, un minuto
+<118>[payload.elf] [integra] nucleo dentro, con la generacion en espera
+<118>[payload.elf] [integra] comprobaciones del nucleo: todas bien; hueco libre mas grande 400 MiB
+<118>[payload.elf] [integra] el juego: paso de 1/30, intervalo de pantalla 2
+<118>[payload.elf] [integra] conectado: ajustes, reparto regular y pieza del escalador. La generacion sigue en espera
+<118>[payload.elf] [integra] Prueba FGNG: todo conectado. Entra en la partida
+<118>[payload.elf] [integra]   segundo 2: el juego no usa su escalador en cada fotograma
+<118>[payload.elf] [integra] escalador: 30.0 llamadas y 30.0 fotogramas reales por segundo; imagenes como las espera FGNG
+<118>[payload.elf] [integra]   nucleo: estado 4, fallo 0 (0), copia 11 (0), cambios 1640, saltados 0, anillo lleno 0
+<118>[payload.elf] [integra]   movimiento: memoria 0 KiB, fotografias 0 (negadas 0), interpolados 0, copias 0, mezclas 0, cortes 0, sin nuevo 0
+<118>[payload.elf] [integra]   escalador: llamadas 1075; por cambio de imagen 0: 0, 1: 0, 2 o mas: 0
+<118>[payload.elf] [integra]   10 bits: 0, motivo 0, prueba 3, a la espera 0, pausas 0
+<118>[payload.elf] [integra]   pantalla: esperas 0 y 0 (0), VRR 0, medidas 0; ritmo pedido 0 (0), del juego 0 (calculado, 0)
+<118>[payload.elf] [integra]   memoria de video del juego: 2810 MiB, maximo 2965, rechazos 0
+<118>[payload.elf] [integra] nucleo retirado; memoria devuelta 0x3 (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+<118>[payload.elf] [integra] el puntero del escalador vuelve a ser el del juego
+<118>[payload.elf] [integra] en espera, 30 s: 29.97 reales + 0.00 interpolados (y 0.00 copias, 0.00 mezclas) = 0.00 mostrados por segundo; 30 de 30 segundos con menos de 56
+<118>[payload.elf] [integra] fotogramas interpolados: ninguno
+<118>[payload.elf] [integra] RESULTADO: hasta el final, y retirado
+<118>[payload.elf] [integra] Prueba FGNG: todo conecta. No se ha generado nada
+# process pid=647, payload.elf calls exit() exit_value=0.

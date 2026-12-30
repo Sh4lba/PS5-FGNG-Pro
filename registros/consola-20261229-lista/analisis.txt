@@ -1,0 +1,18 @@
+filas 650 de 0 a 179842 ms; llamadas 7 a 4931
+lista_al_entrar {'sin leer': 4, 'bien': 646}
+lista_al_salir {'sin leer': 4, 'bien': 646}
+lista_desde_fuera {'cerrada': 597, 'bien': 53}
+imagenes_validas {'1': 650}
+corte {'0': 647, '1': 3}
+contextos 4 ['0x1005fa8100', '0x100609a100', '0x100618c100', '0x100627e100'] pasos ['0xf2000', '0xf2000', '0xf2000'] veces [155, 177, 149, 169]
+ llamada mod 2 : acierta 178 de 650
+ llamada mod 3 : acierta 177 de 650
+ llamada mod 4 : acierta 200 de 650
+ llamada mod 5 : acierta 199 de 650
+ llamada mod 6 : acierta 180 de 650
+ llamada mod 7 : acierta 205 de 650
+ llamada mod 8 : acierta 214 de 650
+palabras libres min/mediana/max 22120 22120.0 26568
+dentro_ms mediana 0.028 p99 0.053 max 0.423
+no bien al salir: [('1', '0', '0x100618c100', 'sin leer'), ('2', '237', '0x100609a100', 'sin leer'), ('4', '844', '0x1005fa8100', 'sin leer'), ('9', '2201', '0x100627e100', 'sin leer')]
+edad ms min/max 0.406 188.457

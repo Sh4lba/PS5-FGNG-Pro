@@ -22,7 +22,7 @@
 - **Simulated**: real FGNG code against a pretend game, GPU, screen or memory.
 - **Calculated**: arithmetic.
 
-Most files say it in their first column, `origen`. Where there is no such column, the lists below say it. Some rows name a source file under `registros/` or `resultados/`: those are the raw logs of a private console and are not published.
+Most files say it in their first column, `origen`. Where there is no such column, the lists below say it. Some rows name a source file under `registros/` or `resultados/`: the logs are in [`registros/`](../registros); what is under `resultados/` is not published, but its tables are the ones in this folder.
 
 ## Measured on the console
 
@@ -155,7 +155,7 @@ Repeated from this repository on 30 December 2026: the six memory tables, `vrr-r
 - **Simulado**: el código real de FGNG contra un juego, una GPU, una pantalla o una memoria de mentira.
 - **Calculado**: aritmética.
 
-Casi todos lo dicen en su primera columna, `origen`. Si no la tienen, lo dicen estas listas. Algunas filas nombran un archivo de `registros/` o `resultados/`: son los registros en bruto de una consola particular y no se publican.
+Casi todos lo dicen en su primera columna, `origen`. Si no la tienen, lo dicen estas listas. Algunas filas nombran un archivo de `registros/` o `resultados/`: los registros están en [`registros/`](../registros); lo de `resultados/` no se publica, pero sus tablas son las de esta carpeta.
 
 ### Medido en la consola
 

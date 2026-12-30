@@ -1,0 +1,29 @@
+Escena y FGNG en 8 ms de GPU:
+  ok   sin la pieza: termina bien y sin fallos de imagen
+  ok   con la pieza: termina bien y sin fallos de imagen
+  ok   FGNG tiene sus seis bloques y la memoria del nucleo
+  ok   la pantalla recibe las del prototipo y cuatro mas
+  ok   el cambio de imagen pasa al nucleo a media ejecucion
+  ok   FPS reales, interpolados y mostrados, latencia y regularidad: iguales linea por linea
+       | Tramo 1: 30 FPS sin generar
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               29.97
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):   29.97
+       |   FPS mostrados en pantalla:               59.94
+       |   Latencia que anade generar, frente a 30 FPS sin generar: +16.7 ms
+       | Tramo 3: 60 FPS reales (referencia)
+       |   FPS reales (dibujados por la escena):    59.94
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               59.94
+       | Prototipo FGNG terminado
+Reales 30.0 + interpolados 30.0 = mostrados 59.9 FPS
+Escena y FGNG en 15 ms de GPU:
+  ok   sin la pieza: termina bien y sin fallos de imagen
+  ok   con la pieza: termina bien y sin fallos de imagen
+  ok   FGNG tiene sus seis bloques y la memoria del nucleo
+  ok   la pantalla recibe las del prototipo y cuatro mas
+  ok   el cambio de imagen pasa al nucleo a media ejecucion
+  ok   FPS reales, interpolados y mostrados, latencia y regularidad: iguales linea por linea
+compacto_prototipo_test: bien

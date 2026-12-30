@@ -1,0 +1,20 @@
+detectado : toma la memoria en cada registro
+detectado : deja bloques a la vista
+detectado : no apunta por que se nego
+detectado : no olvida las pantallas
+detectado : primera imagen equivocada
+detectado : no pide la entera
+detectados 6 de 6
+detectado : da por buena una direccion nula
+detectado : deja direcciones viejas
+detectado : no compara la primera imagen
+detectado : registra otros bloques
+detectado : no recorta
+detectado : da la memoria del nucleo a la GPU
+detectados 6 de 6
+detectado : no devuelve lo que no pudo poner a la vista
+detectado : toma el nucleo sin bloques
+detectado : admite una imagen de mas
+detectado : no cuenta la ampliacion negada
+detectado : recorta otras reservas
+detectados 5 de 5

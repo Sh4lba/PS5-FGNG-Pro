@@ -1,0 +1,41 @@
+detectado: el programa que espera, genera
+detectado: no comprueba el paso de 30
+detectado: no comprueba de quien es el puntero del escalador
+detectado: escribe la pieza sin mirar si el hueco esta vacio
+detectado: conecta aunque falten funciones del reparto
+detectado: conecta con el nucleo sin espera
+detectado: la pieza sin la direccion de sus datos
+detectado: no para el juego para conectar
+detectado: deja el juego parado
+detectado: no da al nucleo el ritmo propio del juego
+detectado: acepta imagenes de medidas distintas
+detectado: acepta imagenes de 4K
+detectado: no devuelve el puntero del escalador
+detectado: pisa el puntero que ha puesto otro programa
+detectado: no saca el nucleo
+detectado: no hace caso de quien pide parar
+detectado: no juzga mientras genera
+detectado: empieza sin que el escalador vaya seguido
+detectado: no mira la memoria de video del juego
+detectado: no ve que la GPU no contesta
+detectado: no ve que los fotogramas salen desordenados
+detectado: no ve que el juego va lento
+detectado: no ve las mezclas
+detectado: no ve los colores de 8 bits
+detectado: no ve que no interpola
+detectado: toma una carga por un juego parado
+detectado: cuenta como mostradas las repeticiones
+detectado: el coste de la GPU, por fotograma mostrado
+detectado: la latencia, sin los que van en la lista
+detectado: no hace pausas
+detectado: empieza sin esperar a que avisen
+detectado: tras el aviso no vuelve a mirar el escalador
+detectado: el primer tramo dura como los demas
+detectado: sigue aunque nadie lo diga
+detectado: vale un aviso de antes de verlo
+detectado: da por bueno un primer tramo sin interpolados
+detectado: sigue generando mientras espera respuesta
+detectado: no dice que el mapa es el grande
+detectado: el mapa grande quita las cajas de la interfaz
+detectado: quita lo de antes: 592 MiB
+40 de 40 detectados

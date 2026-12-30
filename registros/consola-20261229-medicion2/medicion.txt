@@ -1,0 +1,40 @@
+medicion desde fuera (consola): solo lee; no genera fotogramas ni escribe en el juego
+  escalador +0x00c: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x010: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x014: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x018: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x01c: cambia 29.8 veces por segundo, separadas al menos 30.0 ms
+  escalador +0x020: cambia 29.8 veces por segundo, separadas al menos 30.0 ms
+  escalador +0x024: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x028: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x02c: cambia 1.8 veces por segundo, separadas al menos 65.3 ms
+  escalador +0x030: cambia 14.0 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x0e0: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x0e4: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x0e8: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x0ec: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x0f0: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x0f4: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x0f8: cambia 14.9 veces por segundo, separadas al menos 64.1 ms
+  escalador +0x0fc: cambia 14.9 veces por segundo, separadas al menos 63.8 ms
+  escalador +0x100: cambia 14.9 veces por segundo, separadas al menos 64.5 ms
+  escalador +0x104: cambia 14.9 veces por segundo, separadas al menos 64.5 ms
+  escalador +0x108: cambia 29.8 veces por segundo, separadas al menos 31.0 ms
+  escalador +0x10c: cambia 30.0 veces por segundo, separadas al menos 31.3 ms
+  escalador +0x1a0: cambia 29.8 veces por segundo, separadas al menos 31.0 ms
+  escalador +0x1a4: cambia 29.8 veces por segundo, separadas al menos 31.0 ms
+marca de fotograma: escalador +0x10c, 30.0 por segundo
+busqueda, memoria corriente: en total 166 MiB leidos y 0 sin poder leer, 1.8 s; 0 parecen hilos, 8 otros
+busqueda, memoria directa: en total 6563 MiB leidos y 0 sin poder leer, 70.8 s; 578 parecen hilos, 1014 otros
+  la funcion de la lista del 29-dic aparece 2 veces; sin sitio: 0 hilos, 0 otros
+  hilo 1: su lista estaba abierta en 240 de 240 pasadas
+medido: 26 s de juego, 38831 miradas, una cada 0.66 ms, 0 lecturas partidas y repetidas
+fotogramas: 514 (19.9 reales por segundo, 0 interpolados); juzgados 461, sin juicio por huecos 53
+  hilo 1: abierta en 100.0 % de los fotogramas, en 100.0 % de las marcas, 100.0 % del tiempo
+hilos cuya lista podria ser la del escalador: 0 de 1
+lista del hilo 1 abierta: en 100.0 % de los fotogramas, en 100.0 % de las marcas, 100.0 % del tiempo
+abierta en algun hilo: 100.0 % de los fotogramas; tras la marca sigue abierta 22.41 ms (mediana)
+la primera lectura, mirando una vez y tarde, la vio abierta el 14.0 % de las veces
+RESULTADO (consola): la lista falta en una parte de los fotogramas; hay que mirar fotogramas.csv
+fotogramas.csv: guardado, 0 filas sin sitio
+miradas.csv: guardado, 0 filas sin sitio

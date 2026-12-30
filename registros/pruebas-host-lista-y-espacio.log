@@ -1,0 +1,167 @@
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -DNG_DEBUG_BUILD -o build/debug/host/patch_test tests/host/patch_test.c loader/patch.c loader/xml.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror  -o build/release/host/patch_test tests/host/patch_test.c loader/patch.c loader/xml.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -o build/host/antilag_test tests/host/antilag_test.c core/antilag.c
+tests/host/patch_test.c:2116:14: warning: unused function 'f_of' [-Wunused-function]
+ 2116 | static float f_of(uint32_t u)
+      |              ^~~~
+tests/host/patch_test.c:2131:14: warning: unused function 'fov_want' [-Wunused-function]
+ 2131 | static float fov_want(float fov, int pct)
+      |              ^~~~~~~~
+tests/host/patch_test.c:2140:14: warning: unused function 'fov_page' [-Wunused-function]
+ 2140 | static void *fov_page(uint32_t off)
+      |              ^~~~~~~~
+tests/host/patch_test.c:2116:14: warning: unused function 'f_of' [-Wunused-function]
+ 2116 | static float f_of(uint32_t u)
+      |              ^~~~
+tests/host/patch_test.c:2131:14: warning: unused function 'fov_want' [-Wunused-function]
+ 2131 | static float fov_want(float fov, int pct)
+      |              ^~~~~~~~
+tests/host/patch_test.c:2140:14: warning: unused function 'fov_page' [-Wunused-function]
+ 2140 | static void *fov_page(uint32_t off)
+      |              ^~~~~~~~
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+3 errors generated.
+make: *** [build/host/antilag_test.ok] Error 1
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -Itests/host/stub -Wl,--wrap=clock_gettime -o build/host/sensors_test tests/host/sensors_test.c loader/sensors.c
+ld: unknown options: --wrap=clock_gettime 
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+make: *** [build/host/sensors_test.ok] Error 1
+<inline asm>:4:10: error: unknown token in expression
+    4 |     push %rbp
+      |          ^
+<inline asm>:4:10: error: invalid operand
+    4 |     push %rbp
+      |          ^
+<inline asm>:5:9: error: unknown token in expression
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:5:9: error: invalid operand
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:6:10: error: unknown token in expression
+    6 |     push %r15
+      |          ^
+<inline asm>:6:10: error: invalid operand
+    6 |     push %r15
+      |          ^
+<inline asm>:7:10: error: unknown token in expression
+    7 |     push %r14
+      |          ^
+<inline asm>:7:10: error: invalid operand
+    7 |     push %r14
+      |          ^
+<inline asm>:8:10: error: unknown token in expression
+    8 |     push %r13
+      |          ^
+<inline asm>:8:10: error: invalid operand
+    8 |     push %r13
+      |          ^
+<inline asm>:9:10: error: unknown token in expression
+    9 |     push %r12
+      |          ^
+<inline asm>:9:10: error: invalid operand
+    9 |     push %r12
+      |          ^
+<inline asm>:10:10: error: unknown token in expression
+   10 |     push %rbx
+      |          ^
+<inline asm>:10:10: error: invalid operand
+   10 |     push %rbx
+      |          ^
+<inline asm>:11:17: error: unknown token in expression
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:11:17: error: invalid operand
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:12:9: error: unknown token in expression
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:12:9: error: invalid operand
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:13:9: error: invalid token in expression
+   13 |     jmp *%rsi
+      |         ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+<inline asm>:4:10: error: unknown token in expression
+    4 |     push %rbp
+      |          ^
+<inline asm>:4:10: error: invalid operand
+    4 |     push %rbp
+      |          ^
+<inline asm>:5:9: error: unknown token in expression
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:5:9: error: invalid operand
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:6:10: error: unknown token in expression
+    6 |     push %r15
+      |          ^
+<inline asm>:6:10: error: invalid operand
+    6 |     push %r15
+      |          ^
+<inline asm>:7:10: error: unknown token in expression
+    7 |     push %r14
+      |          ^
+<inline asm>:7:10: error: invalid operand
+    7 |     push %r14
+      |          ^
+<inline asm>:8:10: error: unknown token in expression
+    8 |     push %r13
+      |          ^
+<inline asm>:8:10: error: invalid operand
+    8 |     push %r13
+      |          ^
+<inline asm>:9:10: error: unknown token in expression
+    9 |     push %r12
+      |          ^
+<inline asm>:9:10: error: invalid operand
+    9 |     push %r12
+      |          ^
+<inline asm>:10:10: error: unknown token in expression
+   10 |     push %rbx
+      |          ^
+<inline asm>:10:10: error: invalid operand
+   10 |     push %rbx
+      |          ^
+<inline asm>:11:17: error: unknown token in expression
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:11:17: error: invalid operand
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:12:9: error: unknown token in expression
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:12:9: error: invalid operand
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:13:9: error: invalid token in expression
+   13 |     jmp *%rsi
+      |         ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+3 warnings and 20 errors generated.
+3 warnings and 20 errors generated.
+make: *** [build/release/host/patch_test.ok] Error 1
+make: *** [build/debug/host/patch_test.ok] Error 1
+make: Target `test' not remade because of errors.
+fin 2

@@ -1,0 +1,4 @@
+registro: 2 pantallas del juego + 4 de FGNG; seis bloques y la memoria del nucleo
+registro sin memoria para el nucleo: se devuelve todo y el juego registra sus 2 pantallas
+reserva de 6236 MiB: se piden 5644; una de 68 MiB pasa igual
+emulacion de la pieza unica: bien

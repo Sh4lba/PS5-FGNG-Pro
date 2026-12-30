@@ -1,0 +1,36 @@
+integracion de FGNG: GENERA fotogramas dentro del juego
+piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+nucleo dentro, con la generacion en espera
+comprobaciones del nucleo: todas bien; hueco libre mas grande 400 MiB
+el juego: paso de 1/30, intervalo de pantalla 2
+conectado: ajustes, reparto regular y pieza del escalador. La generacion sigue en espera
+  segundo 2: el juego no usa su escalador en cada fotograma
+escalador: 29.9 llamadas y 29.9 fotogramas reales por segundo; imagenes como las espera FGNG
+esperando a que quien juega avise de que ya esta en la partida
+  segundo 27: ya se esta jugando
+escalador: 29.9 llamadas y 29.9 fotogramas reales por segundo; imagenes como las espera FGNG
+espera quitada en el segundo 32: FGNG empieza a generar
+primer tramo, 10 s: 30.01 reales + 30.01 interpolados (y 0.00 copias, 0.00 mezclas) = 59.90 mostrados por segundo; 0 de 10 segundos con menos de 56
+  GPU de FGNG: 1.421 ms por fotograma real (el peor segundo, 1.517)
+  de la entrega del juego a la pantalla: 44.0 ms
+  segundo 94: se ha visto bien; siguen 5 tramos de 50 segundos
+  nucleo: estado 4, fallo 0 (0), copia 3 (0), cambios 4440, saltados 0, anillo lleno 0
+  movimiento: memoria 47104 KiB, fotografias 1315 (negadas 0), interpolados 1311, copias 231, mezclas 0, cortes 2, sin nuevo 225
+  escalador: llamadas 2356; por cambio de imagen 0: 226, 1: 1376, 2 o mas: 0
+  10 bits: 1, motivo 3, prueba 1, a la espera 47, pausas 0
+  pantalla: esperas 26611256 y 33307799 (0), VRR 1, medidas 2; ritmo pedido 0 (0), del juego 1 (suyo, 0)
+  reparto: estado 1 (0), regulares 1, rafagas 2, sin mostrar 0, negados 0 (0), desordenados 0, tarde 0 us, latencia dudosa 0
+  memoria de video del juego: 3820 MiB, maximo 5138, rechazos 0
+me retiro: se ha pedido parar
+nucleo retirado; memoria devuelta 0xb (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+el puntero del escalador vuelve a ser el del juego
+generando, 46 s: 29.97 reales + 25.04 interpolados (y 4.94 copias, 0.00 mezclas) = 59.93 mostrados por segundo; 0 de 46 segundos con menos de 56
+  GPU de FGNG: 1.156 ms por fotograma real (el peor segundo, 1.576)
+  de la entrega del juego a la pantalla: 56.0 ms
+en pausa, 44 s: 29.97 reales + 0.00 interpolados (y 0.00 copias, 0.00 mezclas) = 29.97 mostrados por segundo; 44 de 44 segundos con menos de 56
+  de la entrega del juego a la pantalla: 94.6 ms
+fotogramas interpolados: SI
+RESULTADO: retirado antes de tiempo; el juego sigue: se ha pedido parar

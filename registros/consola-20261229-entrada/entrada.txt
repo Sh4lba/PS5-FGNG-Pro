@@ -1,0 +1,5 @@
+prueba de entrada: el nucleo de FGNG dentro del juego, sin generar fotogramas
+piezas dentro; esperando a que el juego registre sus pantallas
+a los 0 s: reserva recortada 0 de 0 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+RESULTADO: no hay memoria para FGNG

@@ -1,0 +1,282 @@
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C crt install
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o crt.o crt.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o syscall.o syscall.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o klog.o klog.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o nid.o nid.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o kernel.o kernel.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o rtld.o rtld.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o rtld_so.o rtld_so.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o rtld_sprx.o rtld_sprx.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o rtld_payload.o rtld_payload.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o rtld_dlfcn.o rtld_dlfcn.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o mdbg.o mdbg.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o patch.o patch.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o kernel_procio.o kernel_procio.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -o kernel_iommu.o kernel_iommu.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -fvisibility-nodllstorageclass=default -Wall -Werror -fms-extensions -Wno-microsoft-anon-tag -O1 -masm=intel -o _start.o _start.S
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -r -o crt1.o crt.o syscall.o klog.o nid.o kernel.o rtld.o rtld_so.o rtld_sprx.o rtld_payload.o rtld_dlfcn.o mdbg.o patch.o kernel_procio.o kernel_iommu.o _start.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crti.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crtn.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crtbegin.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crtend.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crtbeginS.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc crtendS.o
+install -d dependencias/ps5-payload-sdk/target/lib
+install crt1.o crti.o crtn.o crtbegin.o crtend.o crtbeginS.o crtendS.o dependencias/ps5-payload-sdk/target/lib
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C sce_stubs install
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceAgc.o libSceAgc.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceAgc.sprx -o libSceAgc.so libSceAgc.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceAgcDriver.o libSceAgcDriver.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceAgcDriver.sprx -o libSceAgcDriver.so libSceAgcDriver.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceIpmi.o libSceIpmi.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceIpmi.sprx -o libSceIpmi.so libSceIpmi.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceAppInstUtil.o libSceAppInstUtil.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceAppInstUtil.sprx -o libSceAppInstUtil.so libSceAppInstUtil.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceAudioOut.o libSceAudioOut.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceAudioOut.sprx -o libSceAudioOut.so libSceAudioOut.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceFsInternalForVsh.o libSceFsInternalForVsh.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceFsInternalForVsh.sprx -o libSceFsInternalForVsh.so libSceFsInternalForVsh.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceGLSlimVSH.o libSceGLSlimVSH.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceGLSlimVSH.sprx -o libSceGLSlimVSH.so libSceGLSlimVSH.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceGnmDriver.o libSceGnmDriver.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceGnmDriver.sprx -o libSceGnmDriver.so libSceGnmDriver.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceGnmDriverForNeoMode.o libSceGnmDriverForNeoMode.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceGnmDriverForNeoMode.sprx -o libSceGnmDriverForNeoMode.so libSceGnmDriverForNeoMode.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceHttp.o libSceHttp.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceHttp.sprx -o libSceHttp.so libSceHttp.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceHttp2.o libSceHttp2.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceHttp2.sprx -o libSceHttp2.so libSceHttp2.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceImeDialog.o libSceImeDialog.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceImeDialog.sprx -o libSceImeDialog.so libSceImeDialog.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceKeyboard.o libSceKeyboard.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceKeyboard.sprx -o libSceKeyboard.so libSceKeyboard.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceLibcInternal.o libSceLibcInternal.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceLibcInternal.sprx -o libSceLibcInternal.so libSceLibcInternal.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceNet.o libSceNet.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceNet.sprx -o libSceNet.so libSceNet.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceNetCtl.o libSceNetCtl.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceNetCtl.sprx -o libSceNetCtl.so libSceNetCtl.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceNotification.o libSceNotification.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceNotification.sprx -o libSceNotification.so libSceNotification.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libScePad.o libScePad.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libScePad.sprx -o libScePad.so libScePad.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libScePosixForWebKit.o libScePosixForWebKit.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libScePosixForWebKit.sprx -o libScePosixForWebKit.so libScePosixForWebKit.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceRandom.o libSceRandom.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceRandom.sprx -o libSceRandom.so libSceRandom.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceRegMgr.o libSceRegMgr.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceRegMgr.sprx -o libSceRegMgr.so libSceRegMgr.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceRemoteplay.o libSceRemoteplay.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceRemoteplay.sprx -o libSceRemoteplay.so libSceRemoteplay.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceSsl.o libSceSsl.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceSsl.sprx -o libSceSsl.so libSceSsl.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceSysCore.o libSceSysCore.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceSysCore.sprx -o libSceSysCore.so libSceSysCore.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceSysmodule.o libSceSysmodule.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceSysmodule.sprx -o libSceSysmodule.so libSceSysmodule.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceSystemService.o libSceSystemService.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceSystemService.sprx -o libSceSystemService.so libSceSystemService.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceUserService.o libSceUserService.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceUserService.sprx -o libSceUserService.so libSceUserService.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libSceVideoOut.o libSceVideoOut.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libSceVideoOut.sprx -o libSceVideoOut.so libSceVideoOut.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libkernel.o libkernel.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libkernel.sprx -o libkernel.so libkernel.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libkernel_sys.o libkernel_sys.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libkernel_sys.sprx -o libkernel_sys.so libkernel_sys.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libkernel_web.o libkernel_web.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libkernel_web.sprx -o libkernel_web.so libkernel_web.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -c -ffreestanding -fno-builtin -nostdlib -fPIC -target x86_64-sie-ps5 -fno-plt -fno-stack-protector -Wall -Werror -fvisibility-nodllstorageclass=default -o libmonosgen-2.0.o libmonosgen-2.0.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/ld.lld -m elf_x86_64 -shared -soname libmonosgen-2.0.sprx -o libmonosgen-2.0.so libmonosgen-2.0.o
+install -d dependencias/ps5-payload-sdk/target/lib
+install libSceAgc.so libSceAgcDriver.so libSceAppInstUtil.so libSceAudioOut.so libSceFsInternalForVsh.so libSceGLSlimVSH.so libSceGnmDriver.so libSceGnmDriverForNeoMode.so libSceHttp.so libSceHttp2.so libSceImeDialog.so libSceIpmi.so libSceKeyboard.so libSceLibcInternal.so libSceNet.so libSceNetCtl.so libSceNotification.so libScePad.so libScePosixForWebKit.so libSceRandom.so libSceRegMgr.so libSceRemoteplay.so libSceSsl.so libSceSysCore.so libSceSysmodule.so libSceSystemService.so libSceUserService.so libSceVideoOut.so libkernel.so libkernel_sys.so libkernel_web.so libmonosgen-2.0.so dependencias/ps5-payload-sdk/target/lib
+ln -sf libkernel_web.so dependencias/ps5-payload-sdk/target/lib/libkernel_stub_weak.so
+ln -sf libSceLibcInternal.so dependencias/ps5-payload-sdk/target/lib/libc_stub_weak.so
+rm libSceAppInstUtil.o libSceFsInternalForVsh.o libSceIpmi.o libSceGnmDriverForNeoMode.o libSceRemoteplay.o libSceSysCore.o libScePosixForWebKit.o libSceGnmDriver.o libSceRandom.o libSceHttp.o libSceAudioOut.o libSceAgc.o libSceSsl.o libSceSysmodule.o libSceSystemService.o libSceImeDialog.o libSceNet.o libSceAgcDriver.o libmonosgen-2.0.o libSceRegMgr.o libSceGLSlimVSH.o libSceLibcInternal.o libSceVideoOut.o libkernel_web.o libkernel.o libSceKeyboard.o libSceUserService.o libSceHttp2.o libScePad.o libSceNetCtl.o libSceNotification.o libkernel_sys.o
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C libc install
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o __flt_rounds.o __flt_rounds.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o __xuname.o __xuname.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o arc4random.o arc4random.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o asctime_r.o asctime_r.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o assert.o assert.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o backtrace.o backtrace.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o call_once.o call_once.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o cnd.o cnd.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o ctime_r.o ctime_r.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o dirfd.o dirfd.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o dlfcn.o dlfcn.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o emutls.o emutls.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o execlp.o execlp.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o fflush_unlocked.o fflush_unlocked.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o ffs.o ffs.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o ffsl.o ffsl.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o ffsll.o ffsll.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o fls.o fls.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o flsl.o flsl.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o flsll.o flsll.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o fnmatch.o fnmatch.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o fts.o fts.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o getloadavg.o getloadavg.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o getmntinfo.o getmntinfo.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o gmtime.o gmtime.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o grp.o grp.c
+grp.c:24:2: warning: "getgrnam() not implemented" [-W#warnings]
+   24 | #warning "getgrnam() not implemented"
+      |  ^
+grp.c:31:2: warning: "getgrgid() not implemented" [-W#warnings]
+   31 | #warning "getgrgid() not implemented"
+      |  ^
+grp.c:39:2: warning: "getgrnam_r() not implemented" [-W#warnings]
+   39 | #warning "getgrnam_r() not implemented"
+      |  ^
+grp.c:48:2: warning: "getgrgid_r() not implemented" [-W#warnings]
+   48 | #warning "getgrgid_r() not implemented"
+      |  ^
+4 warnings generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o if_indextoname.o if_indextoname.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o if_nametoindex.o if_nametoindex.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o isatty.o isatty.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o killpg.o killpg.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o localtime.o localtime.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o mbsnrtowcs.o mbsnrtowcs.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o memccpy.o memccpy.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o mktemp.o mktemp.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o mman.o mman.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o mount.o mount.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o mtx.o mtx.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o netdb.o netdb.c
+netdb.c:586:2: warning: "getservbyname_r() not implemented" [-W#warnings]
+  586 | #warning "getservbyname_r() not implemented"
+      |  ^
+1 warning generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o nftw.o nftw.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o nl_langinfo.o nl_langinfo.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o no-locale.o no-locale.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o passwd.o passwd.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o pipe2.o pipe2.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o pmadvise.o pmadvise.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o popen.o popen.c
+popen.c:22:2: warning: "popen() not implemented" [-W#warnings]
+   22 | #warning "popen() not implemented"
+      |  ^
+popen.c:29:2: warning: "pclose() not implemented" [-W#warnings]
+   29 | #warning "pclose() not implemented"
+      |  ^
+2 warnings generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o qsort_r.o qsort_r.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o reallocarray.o reallocarray.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o recvmmsg.o recvmmsg.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o regcomp.o regcomp.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o regerror.o regerror.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o regexec.o regexec.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o regfree.o regfree.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o scandir.o scandir.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o sendmmsg.o sendmmsg.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o setbuffer.o setbuffer.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o strcasecmp.o strcasecmp.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o strcasestr.o strcasestr.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o strsignal.o strsignal.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o syscalls.o syscalls.c
+syscalls.c:220:1: warning: incompatible redeclaration of library function 'vfork' [-Wincompatible-library-redeclaration]
+  220 | vfork() {
+      | ^
+syscalls.c:220:1: note: 'vfork' is a builtin with type 'int (void)'
+1 warning generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o syslog.o syslog.c
+syslog.c:23:2: warning: "vsyslog() not implemented" [-W#warnings]
+   23 | #warning "vsyslog() not implemented"
+      |  ^
+syslog.c:39:2: warning: "openlog() not implemented" [-W#warnings]
+   39 | #warning "openlog() not implemented"
+      |  ^
+syslog.c:45:2: warning: "closelog() not implemented" [-W#warnings]
+   45 | #warning "closelog() not implemented"
+      |  ^
+syslog.c:51:2: warning: "setlogmask() not implemented" [-W#warnings]
+   51 | #warning "setlogmask() not implemented"
+      |  ^
+4 warnings generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tdelete.o tdelete.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o termios.o termios.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tfind.o tfind.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o thrd.o thrd.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o times.o times.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tmpfile.o tmpfile.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tmpnam.o tmpnam.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tsearch.o tsearch.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o tss.o tss.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o twalk.o twalk.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o wcsnrtombs.o wcsnrtombs.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1   -c -o _setjmp.o _setjmp.S
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc libc.a __flt_rounds.o __xuname.o arc4random.o asctime_r.o assert.o backtrace.o call_once.o cnd.o ctime_r.o dirfd.o dlfcn.o emutls.o execlp.o fflush_unlocked.o ffs.o ffsl.o ffsll.o fls.o flsl.o flsll.o fnmatch.o fts.o getloadavg.o getmntinfo.o gmtime.o grp.o if_indextoname.o if_nametoindex.o isatty.o killpg.o localtime.o mbsnrtowcs.o memccpy.o mktemp.o mman.o mount.o mtx.o netdb.o nftw.o nl_langinfo.o no-locale.o passwd.o pipe2.o pmadvise.o popen.o qsort_r.o reallocarray.o recvmmsg.o regcomp.o regerror.o regexec.o regfree.o scandir.o sendmmsg.o setbuffer.o strcasecmp.o strcasestr.o strsignal.o syscalls.o syslog.o tdelete.o termios.o tfind.o thrd.o times.o tmpfile.o tmpnam.o tsearch.o tss.o twalk.o wcsnrtombs.o _setjmp.o
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc libdl.a
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc libpthread.a
+install -d dependencias/ps5-payload-sdk/target/lib
+install libc.a dependencias/ps5-payload-sdk/target/lib
+install libdl.a dependencias/ps5-payload-sdk/target/lib
+install libpthread.a dependencias/ps5-payload-sdk/target/lib
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C libufs install
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1 -D_LIBUFS   -c -o block.o block.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1 -D_LIBUFS   -c -o cgroup.o cgroup.c
+cgroup.c:103:25: warning: passing 'u_int32_t[8]' (aka 'unsigned int[8]') to parameter of type 'int32_t *' (aka 'int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+  103 |                 ffs_fragacct(fs, blk, cgp->cg_frsum, -1);
+      |                                       ^~~~~~~~~~~~~
+../include/freebsd/libufs.h:142:45: note: passing argument to parameter here
+  142 | void    ffs_fragacct(struct fs *, int, int32_t [], int);
+      |                                                ^
+cgroup.c:117:25: warning: passing 'u_int32_t[8]' (aka 'unsigned int[8]') to parameter of type 'int32_t *' (aka 'int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+  117 |                 ffs_fragacct(fs, blk, cgp->cg_frsum, 1);
+      |                                       ^~~~~~~~~~~~~
+../include/freebsd/libufs.h:142:45: note: passing argument to parameter here
+  142 | void    ffs_fragacct(struct fs *, int, int32_t [], int);
+      |                                                ^
+2 warnings generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1 -D_LIBUFS   -c -o inode.o inode.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1 -D_LIBUFS   -c -o sblock.o sblock.c
+sblock.c:118:20: warning: assigning to 'int32_t *' (aka 'int *') from 'uint32_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+  118 |         fs->fs_maxcluster = (uint32_t *)space;
+      |                           ^ ~~~~~~~~~~~~~~~~~
+1 warning generated.
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/clang -target x86_64-sie-ps5 -fPIC  -fno-plt -fno-stack-protector -nobuiltininc -isystem ../include/freebsd -fvisibility-nodllstorageclass=default -O1 -D_LIBUFS   -c -o type.o type.c
+/opt/homebrew/Cellar/llvm@18/18.1.8/bin/llvm-ar -rsc libufs.a block.o cgroup.o inode.o sblock.o type.o
+install -d dependencias/ps5-payload-sdk/target/lib
+install libufs.a dependencias/ps5-payload-sdk/target/lib
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C include install
+install -d dependencias/ps5-payload-sdk/target/include
+cp -r freebsd/. dependencias/ps5-payload-sdk/target/include
+cp -r khronos/. dependencias/ps5-payload-sdk/target/include
+cp -r ps5/. dependencias/ps5-payload-sdk/target/include/ps5
+install -d dependencias/ps5-payload-sdk/target/user/homebrew/include
+ln -sfn user/homebrew/include dependencias/ps5-payload-sdk/target/include_common
+/Library/Developer/CommandLineTools/usr/bin/make -j1 -C host install
+install -d dependencias/ps5-payload-sdk
+install -d dependencias/ps5-payload-sdk/bin
+install bin/prospero-cmake bin/prospero-llvm bin/prospero-meson bin/prospero-llvm-config bin/prospero-clang bin/prospero-clang++ bin/prospero-deploy bin/prospero-lld bin/prospero-pkg-config bin/prospero-nid bin/prospero-fetchpkg bin/prospero-cross-fix-root dependencias/ps5-payload-sdk/bin
+install -d dependencias/ps5-payload-sdk
+install -d dependencias/ps5-payload-sdk/bin
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/llvm-ar
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/llvm-nm
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/llvm-objcopy
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/llvm-ranlib
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/llvm-strip
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/clang
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/clang++
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/clang-cpp
+ln -sf prospero-llvm dependencias/ps5-payload-sdk/bin/ld.lld
+ln -sf llvm-ar dependencias/ps5-payload-sdk/bin/prospero-ar
+ln -sf llvm-nm dependencias/ps5-payload-sdk/bin/prospero-nm
+ln -sf llvm-objcopy dependencias/ps5-payload-sdk/bin/prospero-objcopy
+ln -sf llvm-ranlib dependencias/ps5-payload-sdk/bin/prospero-ranlib
+ln -sf llvm-strip dependencias/ps5-payload-sdk/bin/prospero-strip
+ln -sf prospero-clang dependencias/ps5-payload-sdk/bin/prospero-as
+install -d dependencias/ps5-payload-sdk
+install -d dependencias/ps5-payload-sdk/ldscripts
+install elf_x86_64.x dependencias/ps5-payload-sdk/ldscripts
+install -d dependencias/ps5-payload-sdk/target/lib
+ln -sf ../../ldscripts/elf_x86_64.x dependencias/ps5-payload-sdk/target/lib/main.script
+ln -sf ../../ldscripts/elf_x86_64.x dependencias/ps5-payload-sdk/target/lib/prx.script
+install -d dependencias/ps5-payload-sdk
+install -d dependencias/ps5-payload-sdk/toolchain
+install toolchain/prospero.sh toolchain/prospero.mk toolchain/prospero.cmake toolchain/prospero.ini dependencias/ps5-payload-sdk/toolchain
+cp -r samples/. dependencias/ps5-payload-sdk/samples
+make DESTDIR=$P/dependencias/ps5-payload-sdk install  3.79s user 1.21s system 90% cpu 5.518 total

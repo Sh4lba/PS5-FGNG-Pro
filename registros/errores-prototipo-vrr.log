@@ -1,0 +1,26 @@
+detectado: nunca reparte el tiempo
+detectado: el real sale un intervalo entero despues
+detectado: nunca da una imagen por ocupada
+detectado: sin tope de 30 por segundo
+detectado: siempre la version tal cual
+detectado: el generado lleva el nombre del anterior
+detectado: la carga no descuenta la escena
+detectado: los vectores del anterior, los de otro
+detectado: el real, dos huecos despues
+detectado: no para si la pantalla no suelta imagenes
+detectado: no hace caso de una imagen rechazada
+detectado: no cuenta los reales sin ensenar
+detectado: dibuja sin esperar a que la imagen del real quede libre
+detectado: la hora de la pantalla, sin quitar el retraso
+detectado: una repetida es solo la que dura el doble
+detectado: cuenta tambien el arranque
+detectado: el peor 1 % es el mejor
+detectado: sigue sin VRR
+detectado: sin FGNG, una imagen por refresco
+detectado: la latencia, contra el primer tramo siempre
+detectado: cierra sin esperar a la GPU
+detectado: el giro de antes no se aplica
+detectado: la copia a la mitad, con el tamano entero
+detectado: la espera cuenta los generados
+24 de 24 detectados
+python3 -I herramientas/errores_a_proposito.py  3  360.73s user 95.03s system 210% cpu 3:36.43 total

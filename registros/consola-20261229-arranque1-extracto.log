@@ -1,0 +1,21 @@
+04:59:20 [mac] enviados 145968 bytes
+04:59:21 <118>[payload.elf] [arranque] Prueba FGNG: lista. Abre GTA VI ahora
+04:59:32 <118>[payload.elf] [arranque] prueba de arranque: solo memoria, no genera fotogramas
+04:59:33 <118>[payload.elf] [arranque]   sceKernelAllocateDirectMemory: puntero en 0xa342360
+04:59:33 <118>[payload.elf] [arranque]   sceKernelAllocateMainDirectMemory: puntero en 0xa342338
+04:59:33 <118>[payload.elf] [arranque]   sceAmprAmmGiveDirectMemory: no encontrada 0
+04:59:33 <118>[payload.elf] [arranque]   sceKernelGiveDirectMemoryToMapper: el juego no la usa 0
+04:59:33 <118>[payload.elf] [arranque]   sceKernelMapDirectMemory: puntero en 0xa342370
+04:59:33 <118>[payload.elf] [arranque] piezas dentro; esperando a que el juego pida su reserva
+04:59:33 <118>[payload.elf] [arranque]   peticion 1: sceKernelAllocateDirectMemory, pide 1207.0 MiB, se piden 1207.0, respuesta 0, en 0
+04:59:33 <118>[payload.elf] [arranque]   peticion 2: sceKernelMapDirectMemory, pide 1207.0 MiB, se piden 1207.0, respuesta 0, en 0x1000000000
+04:59:33 <118>[payload.elf] [arranque]   peticion 3: sceKernelAllocateDirectMemory, pide 3143.0 MiB, se piden 3143.0, respuesta 0, en 0x4b700000
+04:59:33 <118>[payload.elf] [arranque]   peticion 4: sceKernelMapDirectMemory, pide 3143.0 MiB, se piden 3143.0, respuesta 0, en 0x104b700000
+04:59:33 <118>[payload.elf] [arranque]   peticion 5: sceKernelAllocateDirectMemory, pide 998.0 MiB, se piden 998.0, respuesta 0, en 0x10fe00000
+04:59:33 <118>[payload.elf] [arranque]   peticion 6: sceKernelAllocateDirectMemory, pide 1043.0 MiB, se piden 1043.0, respuesta 0, en 0x14e400000
+04:59:33 <118>[payload.elf] [arranque]   peticion 7: sceKernelMapDirectMemory, pide 1043.0 MiB, se piden 1043.0, respuesta 0, en 0x114e400000
+04:59:35 <118>[payload.elf] [arranque]   peticion 8: sceKernelAllocateMainDirectMemory, pide 68.0 MiB, se piden 68.0, respuesta 0, en 0x34d000000
+04:59:35 <118>[payload.elf] [arranque]   peticion 9: sceKernelAllocateMainDirectMemory, pide 66.0 MiB, se piden 66.0, respuesta 0, en 0x351400000
+05:02:34 <118>[payload.elf] [arranque] RESULTADO: 13662 llamadas por las piezas y ninguna pide entre 6000 y 6400 MiB
+05:02:34 <118>[payload.elf] [arranque] Prueba FGNG: terminada. No he visto la reserva de memoria
+05:02:41 [mac] fin

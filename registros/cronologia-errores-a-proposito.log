@@ -1,0 +1,32 @@
+detectado: cuenta una lista abierta en los dos fotogramas
+detectado: pierde lo que se cierra justo en la marca
+detectado: juzga fotogramas con huecos
+detectado: no apunta el hueco
+detectado: no repite una lectura partida
+detectado: no mira si el juego se cierra
+detectado: no para si el juego va lento
+detectado: para al primer bajon
+detectado: culpa al juego de sus propios huecos
+detectado: cuenta un menu como juego
+detectado: un menu no se distingue
+detectado: sigue sin fin en un menu
+detectado: sigue leyendo donde ya no se puede
+detectado: no mira el reloj
+detectado: no refresca el mapa
+detectado: no vigila lo que tarda
+detectado: da por buena una medida con pocos fotogramas
+detectado: mira un hilo de cada vez
+detectado: llama siempre a tres de cada cuatro
+detectado: mide menos tiempo
+detectado: el fotograma empieza sin marca
+detectado: lee codigo
+detectado: lee paginas cerradas
+detectado: pierde el hilo entre dos trozos
+detectado: mira a intervalos fijos
+detectado: acepta una funcion ajena
+detectado: no comprueba el orden de la lista
+detectado: toma por marca algo que cambia demasiado
+detectado: no exige que la marca vaya separada
+detectado: no comprueba la version
+detectado: no comprueba que se use PSSR
+31 de 31 detectados

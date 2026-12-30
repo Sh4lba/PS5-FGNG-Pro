@@ -10,6 +10,11 @@ A fork of [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) that studies
 
 | You are looking for | Go to |
 |---|---|
+| **How to replicate it**, step by step, with what to expect at each one | **[docs/fork/REPLICATE.md](docs/fork/REPLICATE.md)** |
+| **The programs**, ready to use, with checksums | **[Releases](https://github.com/Sh4lba/PS5-FGNG-Pro/releases)** |
+| The whole story in two pages | [General report](docs/fork/REPORT.md) |
+| Every test, in order, with its mistakes | [Full notebook, in Spanish](docs/fork/INFORME-INTERNO.md) |
+| The raw logs of the console and of the Mac tests | [`registros/`](registros) |
 | **The tables**: what each of the 34 CSV files holds, what its columns mean, what made it | **[`data/README.md`](data/README.md)** |
 | The results, explained table by table | [BENCHMARKS.md](BENCHMARKS.md) |
 | What works on which console, firmware and game version | [COMPATIBILITY.md](COMPATIBILITY.md) |
@@ -37,6 +42,7 @@ A fork of [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) that studies
 | A model of the console's direct memory, to see whether something fits | [`presupuesto/`](presupuesto) |
 | A check that a console program cannot write to another process | [`tools/check_solo_lee.py`](tools/check_solo_lee.py) |
 | A check of the page alignment the console asks of an application | [`herramientas/revisar_ejecutable.py`](herramientas/revisar_ejecutable.py) |
+| Sending a test to the console once and keeping its log until the game closes | [`herramientas/consola/`](herramientas/consola) |
 | Breaking the code on purpose to see whether the tests notice | [`herramientas/errores_a_proposito.py`](herramientas/errores_a_proposito.py) |
 
 ## Status
@@ -66,7 +72,7 @@ A fork of [Swordpdf/ps5-fgng](https://github.com/Swordpdf/ps5-fgng) that studies
 
 1. FGNG reads and patches the game's code. On this retail copy the code is execute-only and cannot be read.
 2. FGNG's pieces need 4,208 bytes of padding in the code. This version has 1,876.
-3. A design that hooks through data pointers avoids both, and is the one that generated frames. It still needs writable hooks and executable memory inside the running game. No build that does this is offered; the source of the one-off tests that do (`arranque/`, `lectura/`, `entrada/`, `integra/`) is kept for the record.
+3. A design that hooks through data pointers avoids both, and is the one that generated frames. It still needs writable hooks and executable memory inside the running game. The programs that do it (`arranque/`, `lectura/`, `entrada/`, `carga/`, `integra/`) are tests, not a mod: they run once, for minutes, and withdraw.
 
 See [RESEARCH.md](RESEARCH.md), including what failed.
 
@@ -85,7 +91,8 @@ Folder names, comments and messages are mostly in Spanish. `core/`, `gpu/`, `swi
 | `entrada/` | FGNG's core in the game, generation held off | Yes, in RAM |
 | `carga/` | Measures the GPU time the game leaves free | Yes, in RAM |
 | `integra/` | The integration loader: connects, measures, watches and withdraws | Yes, in RAM |
-| `herramientas/` | Scripts that make the tables, deliberate errors, x86 emulation of the pieces | No |
+| `registros/` | Raw logs, see its index | No |
+| `herramientas/` | Scripts that make the tables, package the prototype and talk to the console, deliberate errors, x86 emulation of the pieces | No |
 | `tests/host/` | Tests, upstream's and these | No |
 
 Upstream files with changes: `Makefile`, `common/ng_game.h`, `games/games.c`, `loader/inject.c`, `loader/main.c`, `tools/check_blob.py` and four tests. The game's places for 01.003.000 are in `games/gta6/01.003.000/game.c` and `sonda/posiciones.h`.
@@ -105,7 +112,7 @@ make test
 
 On a Mac, `source herramientas/entorno.sh` first; set `PS5_PAYLOAD_SDK` for the console programs. On Apple Silicon four of upstream's test groups cannot run ([known issue 8](KNOWN_ISSUES.md)), so `make test` stops there.
 
-No compiled program is published here. To run on a console the prototype also has to be packaged as an application; that step follows ps5-native-app-boilerplate and is not included.
+The compiled programs are on the [releases page](https://github.com/Sh4lba/PS5-FGNG-Pro/releases). To run on a console the prototype also has to be packaged as an application: [`herramientas/empaqueta_app.sh`](herramientas/empaqueta_app.sh) does it with the tool from [ps5-native-app-boilerplate](https://github.com/drakmor/ps5-native-app-boilerplate).
 
 ## Licence and credits
 

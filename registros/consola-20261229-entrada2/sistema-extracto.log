@@ -1,0 +1,38 @@
+<118>[payload.elf] [entrada] Prueba FGNG: lista. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+<118>[payload.elf] [entrada] prueba de entrada: el nucleo de FGNG dentro del juego, sin generar fotogramas
+<118>[payload.elf] [entrada] piezas dentro; esperando a que el juego registre sus pantallas y pida su memoria de video
+<118>[payload.elf] [entrada] a los 0 s: reserva recortada 1 de 1 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+<118>[payload.elf] [entrada] sitio en la memoria fisica: bloques desde 0x1c6200000 hasta 0x1d0160000, nucleo 0x1d2140000 (a la vista en 0x20bf60000)
+<118>[payload.elf] [entrada] pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+<118>[payload.elf] [entrada] Prueba FGNG: memoria conseguida. Espera en el menu, un minuto
+<118>[payload.elf] [entrada] nucleo dentro, con la generacion en espera
+<118>[payload.elf] [entrada]   0 ms: estado 3, dibujos 0, copia 0
+<118>[payload.elf] [entrada]   100 ms: estado 4, dibujos 1, copia 0
+<118>[payload.elf] [entrada]   13200 ms: estado 4, dibujos 100, copia 1
+<118>[payload.elf] [entrada]   13300 ms: estado 4, dibujos 100, copia 9
+<118>[payload.elf] [entrada]   13400 ms: estado 4, dibujos 100, copia 11
+<118>[payload.elf] [entrada] comprobaciones: todas bien
+<118>[payload.elf] [entrada]   estado 4, fallo 0 (0), cambios de imagen 406
+<118>[payload.elf] [entrada]   memoria de GPU: 2048 KiB, peticion 1; sitio en la lista: 0 palabras de diferencia
+<118>[payload.elf] [entrada]   dibujos: 100 bien de 100, diferencia maxima 1, puntos mal 0; respuesta en 2 cambios de imagen
+<118>[payload.elf] [entrada]   copia: estado 11 (0), palabras mal 0, respuesta en 2 cambios de imagen
+<118>[payload.elf] [entrada]   reparto en pantalla: probado, puntos mal 0, palabras ajenas cambiadas 0
+<118>[payload.elf] [entrada]   hueco libre mas grande al entrar: 400 MiB; para generar harian falta 252
+<118>[payload.elf] [entrada]   fotogramas generados: 0; mostrados desde memoria de FGNG: 0
+<118>[payload.elf] [entrada] nucleo retirado; memoria devuelta 0x3 (negativa 0); el puntero del cambio de imagen vuelve a ser el del juego
+<118>[payload.elf] [entrada] Prueba FGNG: comprobaciones bien. Juega 10 minutos con normalidad
+<118>[payload.elf] [entrada]   minuto 0: en uso 3406 MiB, maximo 4027 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 1: en uso 3400 MiB, maximo 4027 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 2: en uso 3344 MiB, maximo 4027 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 3: en uso 2579 MiB, maximo 4027 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 4: en uso 4021 MiB, maximo 4397 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 5: en uso 4198 MiB, maximo 4397 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 6: en uso 3816 MiB, maximo 4418 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 7: en uso 4322 MiB, maximo 4418 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 8: en uso 3948 MiB, maximo 4418 de 5644, rechazos 0
+<118>[payload.elf] [entrada]   minuto 9: en uso 4606 MiB, maximo 4789 de 5644, rechazos 0
+<118>[payload.elf] [entrada] diez minutos: maximo 4789 MiB de 5644, rechazos 0 en 300 lecturas; registros de pantalla 1
+<118>[payload.elf] [entrada] RESULTADO: el nucleo se ejecuta, la GPU cumple sus ordenes y el juego va con 592 MiB menos. Sin generar nada
+<118>[payload.elf] [entrada] Prueba FGNG: superada. El nucleo se ejecuta y la GPU le responde
+# process pid=573, payload.elf calls exit() exit_value=0.

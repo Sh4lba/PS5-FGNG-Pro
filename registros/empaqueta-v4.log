@@ -1,0 +1,18 @@
+wrote 213120 bytes: fuente/build/vrr/app/eboot.elf
+sha256 d13fff86ec604598dd79502ce3fdf2ee0e56c8d49259946d5c792d1daea3aab0
+fuente/build/vrr/app/eboot.elf: bien
+wrote 173511 bytes: entrega/PPSA99361/eboot.bin
+sha256 25c42c089b35abb5bee17a322e9cfa267d6404bb1cf9191b33c7d244429eaa1b
+file: eboot.bin
+container: signed, plaintext
+segments: 12
+authority: 0x3100000000000002
+program type: 0x0000000000000001
+app version: 0x0000000000000000
+firmware version: 0x0000000000000000
+digest: 2924f12f0349cc84b42e9e9082f083d7811817a0e924a17cc142ceeb4da8a8c2
+integrity: valid
+25c42c089b35abb5bee17a322e9cfa267d6404bb1cf9191b33c7d244429eaa1b  ./eboot.bin
+e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036  ./sce_module/libc.prx
+14fd09b35ed8842035c2f4cc547ca8af1c2667fb71cf311f3c3fd66c837bd81f  ./sce_sys/icon0.png
+0252d5ca48ed97902500554b0d327f0aeac14ff4f210a5886d1e36a7eccf08ed  ./sce_sys/param.json

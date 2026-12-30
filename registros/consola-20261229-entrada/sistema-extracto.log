@@ -1,0 +1,9 @@
+<118>[payload.elf] [entrada] Prueba FGNG: lista. Abre GTA VI ahora
+<118>[SceLncService] launchApp(PPSA01547)
+W:/Build/J04032699/sys/mp4/x86/kernel/modules/a53mm/a53mm.c(468) a53mm_prepare_pid2 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@<118>[payload.elf] [entrada] prueba de entrada: el nucleo de FGNG dentro del juego, sin generar fotogramas
+<118>[payload.elf] [entrada] piezas dentro; esperando a que el juego registre sus pantallas
+<118>[payload.elf] [entrada] a los 0 s: reserva recortada 0 de 0 (negativa 0); bloques 6 de 6 (negativa 0); memoria del nucleo tomada (0)
+<118>[payload.elf] [entrada] pantallas: 2 del juego y las cuatro de FGNG (respuesta 0, negadas 0); formato 0x81, 3840x2160
+<118>[payload.elf] [entrada] RESULTADO: no hay memoria para FGNG
+<118>[payload.elf] [entrada] Prueba FGNG: terminada. No queda sitio para FGNG
+# process pid=533, payload.elf calls exit() exit_value=1.

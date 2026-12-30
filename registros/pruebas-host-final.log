@@ -1,0 +1,285 @@
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -DNG_DEBUG_BUILD -o build/debug/host/patch_test tests/host/patch_test.c loader/patch.c loader/xml.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror  -o build/release/host/patch_test tests/host/patch_test.c loader/patch.c loader/xml.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -o build/host/antilag_test tests/host/antilag_test.c core/antilag.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -O1 -g -Wall -Wextra -Werror -Itests/host/stub -Wl,--wrap=clock_gettime -o build/host/sensors_test tests/host/sensors_test.c loader/sensors.c
+tests/host/patch_test.c:tests/host/patch_test.c:2116:14: warning: unused function 'f_of' [-Wunused-function]
+2116 :14: warning: unused function 'f_of' [-Wunused-function]
+2116 | static float f_of(uint32_t u)
+      |              ^~~~
+ 2116 | static float f_of(uinttests/host/patch_test.c:2131:14: warning: unused function 'fov_want' [-Wunused-function]
+32_t u)
+      |              ^~~~
+ 2131 | sttests/host/patch_test.c:2131:14: warning: unused function 'fov_want' [-Wunused-function]
+atic f 2131 | static float fov_want(float fov, int pct)
+      |              ^~~~~~~~
+loat fov_want(tests/host/patch_test.c:2140:14: warning: unused function 'fov_page' [-Wunused-function]
+float f 2140 | static void *fov_page(uint32_t off)
+      |              ^~~~~~~~
+ov, int pct)
+      |              ^~~~~~~~
+tests/host/patch_test.c:2140:14: warning: unused function 'fov_page' [-Wunused-function]
+ 2140 | static void *fov_page(uint32_t off)
+      |              ^~~~~~~~
+ld: unknown options: --wrap=clock_gettime 
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+make: *** [build/host/sensors_test.ok] Error 1
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+3 errors generated.
+make: *** [build/host/antilag_test.ok] Error 1
+<inline asm>:4:10: error: unknown token in expression
+    4 |     push %rbp
+      |          ^
+<inline asm>:4:10: error: invalid operand
+    4 |     push %rbp
+      |          ^
+<inline asm>:5:9: error: unknown token in expression
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:5:9: error: invalid operand
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:6:10: error: unknown token in expression
+    6 |     push %r15
+      |          ^
+<inline asm>:6:10: error: invalid operand
+    6 |     push %r15
+      |          ^
+<inline asm>:7:10: error: unknown token in expression
+    7 |     push %r14
+      |          ^
+<inline asm>:7:10: error: invalid operand
+    7 |     push %r14
+      |          ^
+<inline asm>:8:10: error: unknown token in expression
+    8 |     push %r13
+      |          ^
+<inline asm>:8:10: error: invalid operand
+    8 |     push %r13
+      |          ^
+<inline asm>:9:10: error: unknown token in expression
+    9 |     push %r12
+      |          ^
+<inline asm>:9:10: error: invalid operand
+    9 |     push %r12
+      |          ^
+<inline asm>:10:10: error: unknown token in expression
+   10 |     push %rbx
+      |          ^
+<inline asm>:10:10: error: invalid operand
+   10 |     push %rbx
+      |          ^
+<inline asm>:11:17: error: unknown token in expression
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:11:17: error: invalid operand
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:12:9: error: unknown token in expression
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:12:9: error: invalid operand
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:13:9: error: invalid token in expression
+   13 |     jmp *%rsi
+      |         ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+<inline asm>:4:10: error: unknown token in expression
+    4 |     push %rbp
+      |          ^
+<inline asm>:4:10: error: invalid operand
+    4 |     push %rbp
+      |          ^
+<inline asm>:5:9: error: unknown token in expression
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:5:9: error: invalid operand
+    5 |     mov %rsp, %rbp
+      |         ^
+<inline asm>:6:10: error: unknown token in expression
+    6 |     push %r15
+      |          ^
+<inline asm>:6:10: error: invalid operand
+    6 |     push %r15
+      |          ^
+<inline asm>:7:10: error: unknown token in expression
+    7 |     push %r14
+      |          ^
+<inline asm>:7:10: error: invalid operand
+    7 |     push %r14
+      |          ^
+<inline asm>:8:10: error: unknown token in expression
+    8 |     push %r13
+      |          ^
+<inline asm>:8:10: error: invalid operand
+    8 |     push %r13
+      |          ^
+<inline asm>:9:10: error: unknown token in expression
+    9 |     push %r12
+      |          ^
+<inline asm>:9:10: error: invalid operand
+    9 |     push %r12
+      |          ^
+<inline asm>:10:10: error: unknown token in expression
+   10 |     push %rbx
+      |          ^
+<inline asm>:10:10: error: invalid operand
+   10 |     push %rbx
+      |          ^
+<inline asm>:11:17: error: unknown token in expression
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:11:17: error: invalid operand
+   11 |     sub $0x118, %rsp
+      |                 ^
+<inline asm>:12:9: error: unknown token in expression
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:12:9: error: invalid operand
+   12 |     mov %rdi, %rbx
+      |         ^
+<inline asm>:13:9: error: invalid token in expression
+   13 |     jmp *%rsi
+      |         ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+3 warnings and 20 errors generated.
+3 warnings and 20 errors generated.
+c++ -ffp-contract=off -std=gnu++20 -O1 -g -Wall -Wextra -Werror -Itests/host -o build/host/prototipo_consola_test tests/host/prototipo_consola_test.cpp \
+	    prototipo/mac/consola_falsa.cpp build/host/consola/gpu.o build/host/consola/pantalla.o build/host/consola/taller.o build/host/consola/principal.o build/host/consola/enlaces.o build/host/consola/cuenta.o build/host/consola/plan.o build/host/consola/ng_gpu_words.o \
+	    build/host/prototipo/color.o build/host/prototipo/vectores.o build/host/prototipo/snap.o build/host/prototipo/prep.o build/host/prototipo/clear.o build/host/prototipo/keys.o build/host/prototipo/write.o build/host/prototipo/down.o build/host/prototipo/up.o build/host/prototipo/holes.o build/host/prototipo/resolve.o
+make: *** [build/debug/host/patch_test.ok] Error 1
+make: *** [build/release/host/patch_test.ok] Error 1
+build/host/prototipo_consola_test build/release/shaders
+Un fotograma por las ordenes de GPU de la consola, 640 x 360:
+  ok   la memoria y los shaders se preparan
+       generado 26.44 dB, repetir 17.80 dB
+  ok   el fotograma generado se parece al real, como en la medida del Mac
+  ok   comprobacion: sin escribir en imagenes a la vista, sin mezclar fotogramas
+El programa entero, GPU con tiempo de sobra (8 ms):
+  ok   el programa termina con 0
+       | Prototipo FGNG 30 -> 60, sin version
+       | Escena propia. No abre, lee ni modifica GTA VI, ViceTuner, partidas ni licencias.
+       | Probando 3840 x 2160 desde 2560 x 1440
+       | No se puede guardar /data/fgng-prototipo/generado.ppm
+       | No se puede guardar /data/fgng-prototipo/real.ppm
+       |   Fotograma generado frente al real: 99.00 dB (en el Mac 27.83)
+       |   Repetir el anterior frente al real: 38.59 dB (en el Mac 17.54)
+       |   Escena + FGNG: 8.01 ms por fotograma
+       | Los fotogramas se muestran 1 refresco(s) despues de empezarlos
+       | Pantalla: 59.94 Hz
+       |  
+       | Tramo 1: 30 FPS sin generar
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               29.97
+       |   Entre imagenes: media 33.37 ms, desviacion 0.00 ms, peor 33.37 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 0, 299, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+       |   GPU por fotograma real: escena 1.50 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+       |  
+       | Tramo 2: 30 -> 60 con FGNG
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):   29.97
+       |   FPS mostrados en pantalla:               59.94
+       |   Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.68 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 598, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 33.8 ms
+       |   Latencia que anade generar, frente a 30 FPS sin generar: +16.7 ms
+       |   GPU por fotograma real: escena 3.00 ms, copia de vectores 0.21 ms, FGNG 4.79 ms
+       |  
+       | Tramo 3: 60 FPS reales (referencia)
+       |   FPS reales (dibujados por la escena):    59.94
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               59.94
+       |   Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.68 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 599, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+       |   GPU por fotograma real: escena 1.50 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+       |  
+       | Resultado de la prueba 30 -> 60: REGULAR
+       | Es la escena del prototipo. No demuestra que FGNG funcione dentro de GTA VI.
+       | Prototipo FGNG terminado
+Reales 30.0 + interpolados 30.0 = mostrados 59.9 FPS
+       | Fin
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   lo que tarda en verse: 1 refresco sin generar, 2 generando
+  ok   regular
+  ok   8 ms: sin escribir en imagenes a la vista, sin mezclar fotogramas
+GPU justa (15 ms): un refresco mas de margen:
+  ok   el programa termina con 0
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   lo que tarda en verse generando: 3 refrescos
+  ok   15 ms: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Un fotograma lento en el tramo 30 -> 60, y la pantalla no da la hora:
+  ok   el programa termina con 0
+  ok   el retraso se cuenta y no se queda
+  ok   se dice con que reloj se mide
+  ok   fotograma lento: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Lo que puede faltar:
+  ok   el programa termina con 0
+  ok   a 4K no llega: sigue a 1080p
+  ok   1080p: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   el programa termina con 0
+  ok   sin memoria para 4K: sigue a 1080p
+  ok   el programa termina con 1
+  ok   sin memoria: avisa y no envia nada a la GPU
+  ok   el programa termina con 1
+  ok   con GTA VI abierto: avisa, sin tocar memoria ni GPU
+  ok   el programa termina con 3
+  ok   la GPU no responde: se cierra sin enviar nada mas
+  ok   el programa termina con 1
+  ok   una pantalla a 120 Hz se rechaza
+Los finales con un fallo a medias:
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 2: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 3: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 100: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 101: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 400: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 401: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 402: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 403: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 0
+  ok   sin datos de la pantalla: dice que no hay medida, no ceros
+  ok   sin datos de la pantalla: sin escribir en imagenes a la vista, sin mezclar fotogramas
+ok prototipo_consola_test
+make: Target `test' not remade because of errors.
+salida 2

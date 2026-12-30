@@ -1,0 +1,26 @@
+lectura de imagenes: solo lee sus fichas, no genera fotogramas
+  escalador PSSR: puntero en 0xa2a4558
+  escalador TAA2U: puntero en 0xa2a45f8
+  registro de pantallas: puntero en 0xa342ad8
+  cambio de imagen: puntero en 0xa343770
+piezas dentro; esperando a que el juego dibuje
+pantallas: 3840 x 2160, formato 0x81 (10 bits), 2 imagenes desde la 0, conjunto 0
+  en 0x1056520000, 0x1058500000, 0; atributo 0 0xf0000000000 0x870 0 0x8100070422000000
+cambio de imagen: pantalla 1309671936, imagen 0, modo 1
+el juego usa el escalador PSSR
+imagenes, forma 1 (vista 0.866):
+  color: 2560 x 1440, formato 71 (RGBA16 flotante), tipo 9, teselado 27, en 0x105cf60000
+    objeto 0x1005ca54d0 palabras 105cf600 c4700000 0167c27f 91b00fac 00000000 00700000 00000000 00000000
+  profundidad: 2560 x 1440, formato 22 (R32 flotante), tipo 9, teselado 24, en 0x105f860000
+    objeto 0x10017886a0 palabras 105f8600 c1600000 0167c27f 91800204 00000000 00700000 00280000 001060b2
+  movimiento: 2560 x 1440, formato 29 (RG16 flotante), tipo 9, teselado 27, en 0xfb90cd0000
+    objeto 0x1019abcb00 palabras fb90cd00 c1d00000 0167c27f 91b0022c 00000000 00700000 006b0000 00fb91bd
+  lista de ordenes: 0x104bc20080 a 0x104bc36570, va por 0x104bc25370, funcion del juego 0x6fbc10
+  a los 30 s: el escalador trabaja 30.1 veces por segundo, cambios de imagen 30.1
+  a los 60 s: el escalador trabaja 30.0 veces por segundo, cambios de imagen 30.0
+  a los 90 s: el escalador trabaja 30.0 veces por segundo, cambios de imagen 29.9
+  a los 120 s: el escalador trabaja 29.9 veces por segundo, cambios de imagen 30.0
+  a los 150 s: el escalador trabaja 30.0 veces por segundo, cambios de imagen 30.0
+muestras 679: imagenes validas 679, sin poder leerlas 0, lista de ordenes 95
+formas distintas 1, cortes de camara 1, vista de 0.137 a 0.885
+RESULTADO: las imagenes estan donde FGNG las busca; la lista de ordenes del hilo de dibujo, no

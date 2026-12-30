@@ -1,0 +1,17 @@
+prueba de arranque: solo memoria, no genera fotogramas
+  sceKernelAllocateDirectMemory: puntero en 0xa342360
+  sceKernelAllocateMainDirectMemory: puntero en 0xa342338
+  sceAmprAmmGiveDirectMemory: no encontrada 0
+  sceKernelGiveDirectMemoryToMapper: el juego no la usa 0
+  sceKernelMapDirectMemory: puntero en 0xa342370
+piezas dentro; esperando a que el juego pida su reserva
+  peticion 1: sceKernelAllocateDirectMemory, pide 1207.0 MiB, se piden 1207.0, respuesta 0, en 0
+  peticion 2: sceKernelMapDirectMemory, pide 1207.0 MiB, se piden 1207.0, respuesta 0, en 0x1000000000
+  peticion 3: sceKernelAllocateDirectMemory, pide 3143.0 MiB, se piden 3143.0, respuesta 0, en 0x4b700000
+  peticion 4: sceKernelMapDirectMemory, pide 3143.0 MiB, se piden 3143.0, respuesta 0, en 0x104b700000
+  peticion 5: sceKernelAllocateDirectMemory, pide 998.0 MiB, se piden 998.0, respuesta 0, en 0x10fe00000
+  peticion 6: sceKernelAllocateDirectMemory, pide 1043.0 MiB, se piden 1043.0, respuesta 0, en 0x14e400000
+  peticion 7: sceKernelMapDirectMemory, pide 1043.0 MiB, se piden 1043.0, respuesta 0, en 0x114e400000
+  peticion 8: sceKernelAllocateMainDirectMemory, pide 68.0 MiB, se piden 68.0, respuesta 0, en 0x34d000000
+  peticion 9: sceKernelAllocateMainDirectMemory, pide 66.0 MiB, se piden 66.0, respuesta 0, en 0x351400000
+RESULTADO: 13662 llamadas por las piezas y ninguna pide entre 6000 y 6400 MiB

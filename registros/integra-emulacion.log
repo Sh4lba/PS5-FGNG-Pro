@@ -1,0 +1,5 @@
+en espera: apunta las tres imagenes y no llama al nucleo
+generando: el nucleo entra una vez, despues del juego, con el contexto de su hilo
+sin imagen de movimiento: queda como no dada
+sin entrada: solo pasa la llamada
+emulacion de la pieza del escalador: bien

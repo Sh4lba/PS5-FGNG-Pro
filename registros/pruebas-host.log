@@ -1,0 +1,136 @@
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/switch_test tests/host/switch_test.c common/ng_switch.c
+cc -O1 -g -Wall -Wextra -Werror -o build/host/gpu_test tests/host/gpu_test.c gpu/ng_gpu_words.c
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/patch_test tests/host/patch_test.c loader/patch.c loader/xml.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c
+tests/host/patch_test.c:2116:14: error: unused function 'f_of' [-Werror,-Wunused-function]
+ 2116 | static float f_of(uint32_t u)
+      |              ^~~~
+tests/host/patch_test.c:2131:14: error: unused function 'fov_want' [-Werror,-Wunused-function]
+ 2131 | static float fov_want(float fov, int pct)
+      |              ^~~~~~~~
+tests/host/patch_test.c:2140:14: error: unused function 'fov_page' [-Werror,-Wunused-function]
+ 2140 | static void *fov_page(uint32_t off)
+      |              ^~~~~~~~
+3 errors generated.
+loader/patch.c:425:62: error: no member named 'st_mtim' in 'struct stat'
+  425 |     const int64_t at[4] = { (int64_t)st.st_size, (int64_t)st.st_mtim.tv_sec, (int64_t)st.st_mtim.tv_nsec, (int64_t)st.st_ino };
+      |                                                           ~~ ^
+loader/patch.c:425:90: error: no member named 'st_mtim' in 'struct stat'
+  425 |     const int64_t at[4] = { (int64_t)st.st_size, (int64_t)st.st_mtim.tv_sec, (int64_t)st.st_mtim.tv_nsec, (int64_t)st.st_ino };
+      |                                                                                       ~~ ^
+2 errors generated.
+build/release/host/switch_test
+build/host/gpu_test
+make: *** [build/release/host/patch_test.ok] Error 1
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/gametab_test tests/host/gametab_test.c loader/gametab.c loader/reset.c games/gametabs.c games/gta6/gametab_gen.c loader/preset.c loader/patch.c loader/xml.c games/patch_sets.c games/gta6/patches.c games/gta6/patches_gen.c games/gta6/patches_vipatch.c loader/place.c games/gta6/game.c common/ng_switch.c build/gen/pause_pink_line_bin.c build/gen/pause_sunset_line_bin.c build/gen/pause_card_bin.c build/gen/pause_pink_x2_bin.c build/gen/pause_pink_x3_bin.c build/gen/pause_sunset_x2_bin.c build/gen/pause_sunset_x3_bin.c
+ok switch_test (release): 76 switches
+ok gpu_test
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/life_test tests/host/life_test.c loader/life.c loader/blackbox.c loader/preset.c games/gta6/game.c common/ng_switch.c
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/extras_test tests/host/extras_test.c loader/hitch.c loader/preset.c loader/report.c loader/screen.c loader/timeline.c loader/restart.c common/ng_switch.c
+loader/preset.c:386:32: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                             ~~ ^
+loader/preset.c:386:72: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                                                                     ~~ ^
+2 errors generated.
+make: *** [build/release/host/life_test.ok] Error 1
+cc -O1 -g -Wall -Wextra -Werror  -o build/release/host/web_test tests/host/web_test.c loader/web.c common/ng_qr.c loader/preset.c common/ng_switch.c build/release/gen/webui_bin.c
+loader/preset.c:386:32: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                             ~~ ^
+loader/preset.c:386:72: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                                                                     ~~ ^
+2 errors generated.
+loader/preset.c:386:32: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                             ~~ ^
+loader/preset.c:386:72: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                                                                     ~~ ^
+2 errors generated.
+make: *** [build/release/host/web_test.ok] Error 1
+cc -O1 -g -Wall -Wextra -Werror -o build/host/text_test tests/host/text_test.c core/textgrid.c core/textinfo.c common/ng_qr.c
+make: *** [build/release/host/extras_test.ok] Error 1
+cc -O1 -g -Wall -Wextra -Werror -o build/host/hold_test tests/host/hold_test.c
+build/host/hold_test
+ok hold_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/blackbox_test tests/host/blackbox_test.c loader/blackbox.c
+build/host/blackbox_test build/host/blackbox
+build/host/text_test build/text_sunset.bin shaders/post/sharpen.comp core/textinfo.c assets/card_glyphs.bin
+loader/preset.c:386:32: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                             ~~ ^
+loader/preset.c:386:72: error: no member named 'st_mtim' in 'struct stat'
+  386 |         o->sec = (long long)st.st_mtim.tv_sec, o->nsec = (long long)st.st_mtim.tv_nsec, o->size = (long long)st.st_size;
+      |                                                                     ~~ ^
+2 errors generated.
+loader/patch.c:425:62: error: no member named 'st_mtim' in 'struct stat'
+  425 |     const int64_t at[4] = { (int64_t)st.st_size, (int64_t)st.st_mtim.tv_sec, (int64_t)st.st_mtim.tv_nsec, (int64_t)st.st_ino };
+      |                                                           ~~ ^
+loader/patch.c:425:90: error: no member named 'st_mtim' in 'struct stat'
+  425 |     const int64_t at[4] = { (int64_t)st.st_size, (int64_t)st.st_mtim.tv_sec, (int64_t)st.st_mtim.tv_nsec, (int64_t)st.st_ino };
+      |                                                                                       ~~ ^
+2 errors generated.
+ok blackbox_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/uiscan_test tests/host/uiscan_test.c loader/uiscan.c
+ok text_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/hud_test tests/host/hud_test.c
+build/host/uiscan_test
+build/host/hud_test core/ui.c shaders/motion/resolve.comp shaders/motion/hdr.glsl shaders/motion/uihud.comp shaders/motion/uiexact.glsl shaders/motion/hold.glsl shaders/motion/uimotion.comp shaders/fsr3/hud.comp shaders/fsr3/fi_resolve.comp shaders/fsr3/uimotion.comp shaders/post/sharpen.comp core/post.c core/fsr3.c
+ok uiscan_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/qr_test tests/host/qr_test.c common/ng_qr.c
+build/host/qr_test
+ok hud_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/layout_test tests/host/layout_test.c
+build/host/layout_test
+make: *** [build/release/host/gametab_test.ok] Error 1
+ok qr_test (83 codes read back, 8 of the 8 masks chosen)
+python3 -I tests/host/qr_decode.py build/host/qr_test
+cc -O1 -g -Wall -Wextra -Werror -o build/host/spare_test tests/host/spare_test.c
+build/host/spare_test
+note: no OpenCV for Python: the library's reader is not run
+ok qr_decode (not run)
+cc -O1 -g -Wall -Wextra -Werror -o build/host/antilag_test tests/host/antilag_test.c core/antilag.c
+ok layout_test
+ok spare_test: the pacer's block at 0xcd8, 40 bytes, after struct ng_live's end 0xcd8 and before struct ng_ui at 0xd00
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+core/antilag.c:25:26: error: unrecognized instruction mnemonic
+   25 |         __asm__ volatile("pause");
+      |                          ^
+<inline asm>:1:2: note: instantiated into assembly here
+    1 |         pause
+      |         ^
+3 errors generated.
+make: *** [build/host/antilag_test.ok] Error 1
+cc -O1 -g -Wall -Wextra -Werror -o build/host/fx_test tests/host/fx_test.c core/fx.c
+ok layout_test: 6 moved regions refused
+python3 -I tests/host/gametab_gen_test.py switches/switches.def games/gta6 games/gta6/gametab_gen.c
+build/host/fx_test
+ok spare_test: 6 moved blocks refused
+python3 -I tests/host/pause_image_test.py build/pause_pink_line.bin build/pause_sunset_line.bin build/pause_card.bin build/pause_pink_x2.bin build/pause_pink_x3.bin build/pause_sunset_x2.bin build/pause_sunset_x3.bin games/gta6
+fx_test: ok (no flip asked the system about more than 24 mappings; 64 allowed)
+cc -O1 -g -Wall -Wextra -Werror -Itests/host/stub -Wl,--wrap=clock_gettime -o build/host/sensors_test tests/host/sensors_test.c loader/sensors.c
+ld: unknown options: --wrap=clock_gettime 
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+make: *** [build/host/sensors_test.ok] Error 1
+note: no objdump: the text piece is not run
+note: not an x86-64 PC: attr_note is not run
+note: no objdump: the code is not disassembled
+note: LISTPROBE_JSON not set: the borrowed lists are not compared with the console's registry read
+note: not an x86-64 PC: NG's attribute objects are not run
+note: not an x86-64 PC with clang: the pause image's pieces are not run
+note: not an x86-64 PC with clang: the pause image's pieces are not run
+ok gametab_gen_test (48 rows: 18 in the image, 30 in the menu block; 183 texts, 70 of them the second tab's; text piece not run (no objdump))
+ok pause_image_test (the one-line mark FGNG in the pink outline and the sunset look at the VI's top and laid out for a quad grown 2 and 3 times, and the test card, BC7 in the game's tiling)

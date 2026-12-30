@@ -1,0 +1,222 @@
+node tools/mac/un_shader.js carga/carga.comp build/release/gen build/carga/carga.ngs
+make: `build/host/prototipo_test.ok' is up to date.
+make: `build/host/prototipo_vrr_test.ok' is up to date.
+make: `build/host/ritmo_vrr_test.ok' is up to date.
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -ffp-contract=off -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Werror -o build/host/prototipo_ps5_test \
+	    tests/host/prototipo_ps5_test.c prototipo/enlaces.c prototipo/cuenta.c prototipo/plan.c gpu/ng_gpu_words.c -lm
+c++ -ffp-contract=off -std=gnu++20 -O1 -g -Wall -Wextra -Werror -Itests/host -o build/host/prototipo_consola_test tests/host/prototipo_consola_test.cpp \
+	    prototipo/mac/consola_falsa.cpp build/host/consola/gpu.o build/host/consola/pantalla.o build/host/consola/taller.o build/host/consola/principal.o build/host/consola/enlaces.o build/host/consola/cuenta.o build/host/consola/plan.o build/host/consola/ng_gpu_words.o \
+	    build/host/prototipo/color.o build/host/prototipo/vectores.o build/host/prototipo/snap.o build/host/prototipo/prep.o build/host/prototipo/clear.o build/host/prototipo/keys.o build/host/prototipo/write.o build/host/prototipo/down.o build/host/prototipo/up.o build/host/prototipo/holes.o build/host/prototipo/resolve.o
+build/host/prototipo_ps5_test build/release/shaders
+carga.ngs: 1828 B SPIR-V, 364 B de GPU, wave32
+      a 4K frame: 26 passes, 1742 words, 13552 bytes of blocks and tables
+ok prototipo_ps5_test
+clang --target=x86_64-unknown-none-elf -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-jump-tables -Wall -Wextra -Werror -fPIE -fvisibility=hidden -c carga/pieza.c -o build/carga/pieza.o
+clang --target=x86_64-unknown-none-elf -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-jump-tables -Wall -Wextra -Werror -fPIE -fvisibility=hidden -c gpu/ng_gpu_words.c -o build/carga/palabras.o
+clang --target=x86_64-unknown-none-elf -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-jump-tables -Wall -Wextra -Werror -fPIE -DCAR_SHADER='"build/carga/carga.ngs"' -c carga/shader.S -o build/carga/shader.o
+ld.lld -pie --no-dynamic-linker -z norelro -z notext --apply-dynamic-relocs -e ng_core_entry -T core/core.ld \
+	    -o build/carga/pieza.elf build/carga/pieza.o build/carga/palabras.o build/carga/shader.o
+llvm-objcopy -O binary build/carga/pieza.elf build/carga/pieza.whole
+python3 -I tools/check_blob.py cut build/carga/pieza.whole build/carga/pieza.img
+python3 -I tools/check_blob.py core build/carga/pieza.elf build/carga/pieza.img
+check_blob: core ok, file 6864 bytes, memory 269904 bytes, entry 0x20
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=function -fno-sanitize-recover=all -Wall -Wextra -Werror -DCP_EN_EL_MAC \
+	    -DCAR_EN_EL_MAC -DCAR_SHADER='"build/carga/carga.ngs"' -Icore -o build/host/carga_test tests/host/carga_test.c carga/carga.c carga/juzga.c carga/salida.c entrada/engancha.c entrada/nucleo.c carga/pieza.c \
+	    compacto/lanza.c gpu/ng_gpu_words.c build/entrada/nativo/stub.o
+build/host/prototipo_consola_test build/release/shaders
+Un fotograma por las ordenes de GPU de la consola, 640 x 360:
+  ok   la memoria y los shaders se preparan
+       generado 26.44 dB, repetir 17.80 dB
+  ok   el fotograma generado se parece al real, como en la medida del Mac
+  ok   comprobacion: sin escribir en imagenes a la vista, sin mezclar fotogramas
+El programa entero, GPU con tiempo de sobra (8 ms):
+  ok   el programa termina con 0
+       | Prototipo FGNG 30 -> 60, sin version
+       | Escena propia. No abre, lee ni modifica GTA VI, ViceTuner, partidas ni licencias.
+       | Probando 3840 x 2160 desde 2560 x 1440
+       | No se puede guardar /data/fgng-prototipo/generado.ppm
+       | No se puede guardar /data/fgng-prototipo/real.ppm
+       |   Fotograma generado frente al real: 99.00 dB (en el Mac 27.83)
+       |   Repetir el anterior frente al real: 38.59 dB (en el Mac 17.54)
+       |   Escena + FGNG: 8.01 ms por fotograma
+       | Los fotogramas se muestran 1 refresco(s) despues de empezarlos
+       | Pantalla: 59.94 Hz con una imagen en cada refresco, 59.94 Hz sin enviar nada
+       |  
+       | Tramo 1: 30 FPS sin generar
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               29.97
+       |   Entre imagenes: media 33.37 ms, desviacion 0.00 ms, peor 33.37 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 0, 299, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+       |   GPU por fotograma real: escena 1.50 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+       |  
+       | Tramo 2: 30 -> 60 con FGNG
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):   29.97
+       |   FPS mostrados en pantalla:               59.94
+       |   Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.68 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 598, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 33.9 ms
+       |   Latencia que anade generar, frente a 30 FPS sin generar: +16.7 ms
+       |   GPU por fotograma real: escena 3.00 ms, copia de vectores 0.21 ms, FGNG 4.79 ms
+       |  
+       | Tramo 3: 60 FPS reales (referencia)
+       |   FPS reales (dibujados por la escena):    59.94
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               59.94
+       |   Entre imagenes: media 16.68 ms, desviacion 0.00 ms, peor 16.68 ms (hora de la pantalla)
+       |   Mantenidas 1, 2, 3, 4, 5, 6 o mas refrescos: 599, 0, 0, 0, 0, 0. Tarde: 0. Fuera de orden: 0
+       |   Desde que empieza un fotograma real hasta que se ve: 17.2 ms
+       |   GPU por fotograma real: escena 1.50 ms, copia de vectores 0.00 ms, FGNG 0.00 ms
+       |  
+       | Resultado de la prueba 30 -> 60: REGULAR
+       | Es la escena del prototipo. No demuestra que FGNG funcione dentro de GTA VI.
+       | Prototipo FGNG terminado
+Reales 30.0 + interpolados 30.0 = mostrados 59.9 FPS
+       | Fin
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   lo que tarda en verse: 1 refresco sin generar, 2 generando
+  ok   regular
+  ok   8 ms: sin escribir en imagenes a la vista, sin mezclar fotogramas
+GPU justa (15 ms): un refresco mas de margen:
+  ok   el programa termina con 0
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   lo que tarda en verse generando: 3 refrescos
+  ok   15 ms: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Un fotograma lento en el tramo 30 -> 60, y la pantalla no da la hora:
+  ok   el programa termina con 0
+  ok   el retraso se cuenta y no se queda
+  ok   se dice con que reloj se mide
+  ok   fotograma lento: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Con VRR, de 48 a 60 Hz:
+  ok   el programa termina con 0
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   regular
+  ok   se dice a cuanto va con imagenes y sin ellas
+  ok   VRR: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Y la pantalla no admite repetir una imagen:
+  ok   el programa termina con 1
+  ok   con VRR: avisa y dice que probar
+  ok   VRR sin repetir: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   el programa termina con 0
+  ok   30 sin generar: 30 reales, 0 interpolados, 30 mostrados
+  ok   30 -> 60: 30 reales, 30 interpolados, 60 mostrados
+  ok   referencia: 60 reales, 0 interpolados, 60 mostrados
+  ok   latencia anadida: 16.700000 ms
+  ok   sin VRR y sin repetir: sin escribir en imagenes a la vista, sin mezclar fotogramas
+Lo que puede faltar:
+  ok   el programa termina con 0
+  ok   a 4K no llega: sigue a 1080p
+  ok   1080p: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   el programa termina con 0
+  ok   sin memoria para 4K: sigue a 1080p
+  ok   el programa termina con 1
+  ok   sin memoria: avisa y no envia nada a la GPU
+  ok   el programa termina con 1
+  ok   con GTA VI abierto: avisa, sin tocar memoria ni GPU
+  ok   el programa termina con 3
+  ok   la GPU no responde: se cierra sin enviar nada mas
+  ok   el programa termina con 1
+  ok   una pantalla a 120 Hz se rechaza
+Los finales con un fallo a medias:
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 2: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 3: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 100: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 101: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 400: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 401: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 402: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 1
+  ok   la pantalla deja de aceptar imagenes en la 403: sin escribir en imagenes a la vista, sin mezclar fotogramas
+  ok   avisa en pantalla
+  ok   el programa termina con 0
+  ok   sin datos de la pantalla: dice que no hay medida, no ceros
+  ok   sin datos de la pantalla: sin escribir en imagenes a la vista, sin mezclar fotogramas
+ok prototipo_consola_test
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -std=gnu11 -O1 -g -Wall -Wextra -Werror -DCP_EN_EL_MAC -c -o build/host/consola/lanza.o compacto/lanza.c
+cc -Dst_mtim=st_mtimespec -Wno-error=unused-function -ffp-contract=off -std=gnu11 -O1 -g -Wall -Wextra -Werror -Iprototipo/mac/x86 -Dmain=prototipo_main -Dusleep=falsa_usleep -Dpthread_create=falsa_thread -Dpthread_join=falsa_join -DPROTOTIPO_APP -c -o build/host/consola/principal_app.o prototipo/ps5/principal.c
+make: `build/host/prototipo_consola_test.ok' is up to date.
+c++ -ffp-contract=off -std=gnu++20 -O1 -g -Wall -Wextra -Werror -Itests/host -o build/host/compacto_prototipo_test tests/host/compacto_prototipo_test.cpp \
+	    prototipo/mac/consola_falsa.cpp build/host/consola/lanza.o build/host/consola/gpu.o build/host/consola/pantalla.o build/host/consola/taller.o build/host/consola/principal.o build/host/consola/enlaces.o build/host/consola/cuenta.o build/host/consola/plan.o build/host/consola/ng_gpu_words.o \
+	    build/host/prototipo/color.o build/host/prototipo/vectores.o build/host/prototipo/snap.o build/host/prototipo/prep.o build/host/prototipo/clear.o build/host/prototipo/keys.o build/host/prototipo/write.o build/host/prototipo/down.o build/host/prototipo/up.o build/host/prototipo/holes.o build/host/prototipo/resolve.o
+c++ -ffp-contract=off -std=gnu++20 -O1 -g -Wall -Wextra -Werror -Itests/host -o build/host/prototipo_app_test tests/host/prototipo_app_test.cpp \
+	    prototipo/mac/consola_falsa.cpp build/host/consola/principal_app.o \
+	    build/host/consola/gpu.o build/host/consola/pantalla.o build/host/consola/taller.o build/host/consola/enlaces.o build/host/consola/cuenta.o build/host/consola/plan.o build/host/consola/ng_gpu_words.o \
+	    build/host/prototipo/color.o build/host/prototipo/vectores.o build/host/prototipo/snap.o build/host/prototipo/prep.o build/host/prototipo/clear.o build/host/prototipo/keys.o build/host/prototipo/write.o build/host/prototipo/down.o build/host/prototipo/up.o build/host/prototipo/holes.o build/host/prototipo/resolve.o
+carga_test: bien
+build/host/prototipo_app_test build/release/shaders
+build/host/compacto_prototipo_test build/release/shaders
+La prueba entera:
+  ok   termina con 0 y sin fallos de imagen
+  ok   se queda abierta hasta que el usuario la cierre
+  ok   con la ultima imagen en pantalla
+  ok   regular
+Sin memoria:
+  ok   termina con 1 y sin fallos de imagen
+  ok   se queda abierta hasta que el usuario la cierre
+  ok   avisa y no usa ni la GPU ni la pantalla
+La pantalla deja de aceptar imagenes:
+  ok   termina con 1 y sin fallos de imagen
+  ok   se queda abierta hasta que el usuario la cierre
+  ok   avisa en pantalla
+La pantalla no va a 60 Hz:
+  ok   termina con 1 y sin fallos de imagen
+  ok   se queda abierta hasta que el usuario la cierre
+  ok   avisa, sin hablar de websrv
+ok prototipo_app_test
+Escena y FGNG en 8 ms de GPU:
+  ok   sin la pieza: termina bien y sin fallos de imagen
+  ok   con la pieza: termina bien y sin fallos de imagen
+  ok   FGNG tiene sus seis bloques y la memoria del nucleo
+  ok   la pantalla recibe las del prototipo y cuatro mas
+  ok   el cambio de imagen pasa al nucleo a media ejecucion
+  ok   FPS reales, interpolados y mostrados, latencia y regularidad: iguales linea por linea
+       | Tramo 1: 30 FPS sin generar
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               29.97
+       |   FPS reales (dibujados por la escena):    29.97
+       |   FPS interpolados (generados por FGNG):   29.97
+       |   FPS mostrados en pantalla:               59.94
+       |   Latencia que anade generar, frente a 30 FPS sin generar: +16.7 ms
+       | Tramo 3: 60 FPS reales (referencia)
+       |   FPS reales (dibujados por la escena):    59.94
+       |   FPS interpolados (generados por FGNG):    0.00
+       |   FPS mostrados en pantalla:               59.94
+       | Prototipo FGNG terminado
+Reales 30.0 + interpolados 30.0 = mostrados 59.9 FPS
+Escena y FGNG en 15 ms de GPU:
+  ok   sin la pieza: termina bien y sin fallos de imagen
+  ok   con la pieza: termina bien y sin fallos de imagen
+  ok   FGNG tiene sus seis bloques y la memoria del nucleo
+  ok   la pantalla recibe las del prototipo y cuatro mas
+  ok   el cambio de imagen pasa al nucleo a media ejecucion
+  ok   FPS reales, interpolados y mostrados, latencia y regularidad: iguales linea por linea
+compacto_prototipo_test: bien
+carga_test: bien
+carga_test: bien
+make -k -j3 ${=T}  58.85s user 5.85s system 272% cpu 23.706 total

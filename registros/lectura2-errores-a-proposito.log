@@ -1,0 +1,35 @@
+ 1 detectado: deja una vecina sin mirar
+ 1 detectado: no comprueba la tabla del escalador
+ 1 detectado: no comprueba las vecinas
+ 2 detectado: no devuelve el ultimo puntero
+ 2 detectado: no mira si la cola esta vacia
+ 2 detectado: vacia la cola con un puntero sin devolver
+ 3 detectado: busca el movimiento en otro sitio
+ 3 detectado: deja el juego parado
+ 3 detectado: los ganchos comparten las notas
+ 4 detectado: no compara las dos lecturas
+ 4 detectado: no comprueba el orden de la lista
+ 4 detectado: sigue mal la cadena de punteros
+ 5 detectado: cuenta la edad desde antes de escalar
+ 5 detectado: no comprueba el tamano de la lista
+ 5 detectado: no comprueba la funcion de la lista
+ 6 detectado: da por bueno un contexto sin comprobar
+ 6 detectado: decide con lo visto desde fuera
+ 6 detectado: no mira las cuentas de todas las llamadas
+ 7 detectado: cuenta listas que la pieza no ha leido
+ 7 detectado: escribe el contexto sin parar el juego
+ 7 detectado: sigue un contexto sin comprobar
+ 8 detectado: da por buena cualquier imagen
+ 8 detectado: mira la lista solo antes de la funcion
+ 8 detectado: no compara los altos
+ 9 detectado: ancho equivocado en uno
+ 9 detectado: lee la vista en otro sitio
+ 9 detectado: no mira si el formato sirve para esa imagen
+10 detectado: cambia dos argumentos del escalador
+10 detectado: copia mas de lo pedido
+10 detectado: sigue punteros sin alinear
+11 detectado: cambia dos argumentos de las demas
+11 detectado: cuenta como miradas las que no lo son
+11 detectado: no usa todas las notas
+codigo actual: pasa
+detectados 11 de 11
